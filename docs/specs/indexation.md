@@ -117,7 +117,8 @@ Une application répète sur presque tous ses écrans ses barres d'onglets, menu
   Elle reste dans le texte stocké, donc dans l'index plein texte et dans l'affichage.
 - **Mémoire vive, amorcée depuis la base.** Aucun contenu n'est écrit hors de la base (INV-06). À la
   première capture d'un paquet depuis le démarrage du processus, son historique est relu dans la base :
-  le texte de ses `recurringWindow` dernières captures (`CaptureStore.recentTexts`), de la plus ancienne
+  le texte de ses `recurringWindow` captures vues le plus récemment (`CaptureStore.recentTexts`, par
+  `last_seen_at` : une capture ancienne revue récemment en fait partie), de la plus ancienne
   à la plus récente. Le filtre ne repart donc pas de zéro à chaque démarrage. Au plus 64 paquets sont
   suivis, le moins récemment vu étant oublié en premier, puis relu s'il revient.
   `IngestService.forget()` oublie aussi ces lignes, après toute suppression de captures : l'historique
@@ -139,8 +140,13 @@ Ensuite, hors transaction : si des fragments sont en attente, s'assurer que le t
 implémentation WorkManager arrive avec `EmbeddingWorker` (M4-05).
 
 Le cache des empreintes par paquet est vidé par `IngestService.forget()` après toute suppression de
-captures (journal, « tout effacer ») : un nouvel écran ne doit jamais être rattaché à une capture
-supprimée.
+captures : un nouvel écran ne doit jamais être rattaché à une capture supprimée.
+
+Dans `:app`, les écrans qui suppriment (détail, journal, Réglages › Données) reçoivent le magasin des
+captures par `DeletableCaptures`. Après chaque `delete`, `deleteByPackage` ou `deleteByRange`, même en
+échec, ce magasin appelle `CaptureForgetting.afterDeletion()`, qui poste `forget()` sur le fil de capture,
+le seul qui touche l'`IngestService` de `StoredCaptureSink` (`ForgettingCaptureStoreTest`). « Tout
+effacer » n'en a pas besoin : l'application se ferme.
 
 ## 7. Calcul différé des vecteurs
 

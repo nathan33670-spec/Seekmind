@@ -2,6 +2,7 @@ package fr.corsicajack.seekmind
 
 import android.app.UiAutomation
 import android.os.ParcelFileDescriptor
+import android.os.SystemClock
 import androidx.test.platform.app.InstrumentationRegistry
 import dagger.hilt.android.EntryPointAccessors
 import fr.corsicajack.seekmind.core.database.DatabaseHandle
@@ -61,12 +62,37 @@ class CaptureHarness : ExternalResource() {
         graph.settings().setPausedUntil(null)
         shell("settings put secure enabled_accessibility_services $service")
         shell("settings put secure accessibility_enabled 1")
+        awaitRouterOpen()
+    }
+
+    /**
+     * Waits until the router lets events through. The settings reach it through a flow, after they are
+     * written: a screen opened before would meet the gate still closed, and a static screen sends no
+     * other event (E2E-11 after E2E-13, the main thread held by a dead window).
+     */
+    fun awaitRouterOpen() = awaitRouter(open = true)
+
+    /** The other way: after consent is withdrawn or a pause starts, until the router lets nothing through. */
+    fun awaitRouterClosed() = awaitRouter(open = false)
+
+    private fun awaitRouter(open: Boolean) =
+        awaitUntil("router still ${if (open) "closed" else "open"}") { graph.router().isOpen() == open }
+
+    private fun awaitUntil(what: String, condition: () -> Boolean) {
+        val deadline = SystemClock.elapsedRealtime() + TIMEOUT_MS
+        while (!condition()) {
+            check(SystemClock.elapsedRealtime() < deadline) { "$what: ${graph.router().diagnostics()}" }
+            SystemClock.sleep(POLL_MS)
+        }
     }
 
     override fun after() = runBlocking<Unit> {
         shell("am force-stop $FIXTURE")
         restore("enabled_accessibility_services", services)
         restore("accessibility_enabled", accessibility)
+        // The system unbinds the service on its own time, slower while a dead window holds the main
+        // thread: unbound late, during the next test, the service would miss that test's first screen.
+        if (services?.contains(service) != true) awaitUntil("service still connected") { !graph.router().isConnected() }
         database().appRules.remove(FIXTURE)
         graph.settings().reset()
         scope.cancel()
@@ -100,7 +126,11 @@ class CaptureHarness : ExternalResource() {
                 event
             }
         } catch (e: TimeoutCancellationException) {
-            throw AssertionError("timed out waiting for $what; events seen: $skipped", e)
+            throw AssertionError(
+                "timed out waiting for $what; events seen: $skipped; " +
+                    "${graph.router().diagnostics()}; ${graph.loop().diagnostics()}",
+                e,
+            )
         }
     }
 
@@ -151,6 +181,7 @@ class CaptureHarness : ExternalResource() {
     companion object {
         const val FIXTURE = "fr.corsicajack.seekmind.fixture"
         const val TIMEOUT_MS = 60_000L
+        private const val POLL_MS = 20L
         private const val LIMIT = 50
     }
 }
