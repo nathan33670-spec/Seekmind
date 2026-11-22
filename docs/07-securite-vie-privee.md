@@ -120,7 +120,7 @@ Plan du document à publier sur le site (rédaction : ticket M11-02, relecture j
 8. Codes d'activation : vérifiés sur l'appareil ; aucune donnée transmise.
 9. Mineurs ; modifications de la politique ; droit applicable.
 
-Version 2 (M11-02, à la demande du porteur, 21 novembre 2026), qui ajoute :
+Deuxième rédaction (M11-02, à la demande du porteur, 21 novembre 2026), publiée comme version 1, qui ajoute :
 
 - un encadré « L'essentiel » ;
 - le tableau des données (finalité, lieu, durée, transmission) ;

@@ -48,7 +48,7 @@ prépare les contenus et les artefacts.
 3. Workflow `pages` : publication de `site/` sur GitHub Pages.
 4. Modèle de fichier `app-ads.txt` et marche à suivre pour le placer à la racine du site du compte
    (prérequis §2.1).
-5. Conditions d'utilisation (FR et EN), et politique renforcée (version 2 : tableau des données, base
+5. Conditions d'utilisation (FR et EN), et politique renforcée (deuxième rédaction, publiée comme version 1 : tableau des données, base
    légale, sécurité, autorisations, droits, suppression), à la demande du porteur.
 
 **Critères d'acceptation**
