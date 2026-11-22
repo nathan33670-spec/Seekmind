@@ -23,7 +23,7 @@
 <body>
 <nav><a href="index.html">Accueil</a><a href="faq.html">FAQ</a><a href="assistance.html">Assistance</a><a href="confidentialite.html">Confidentialité</a><a href="conditions.html">Conditions d’utilisation</a><a href="privacy.html" hreflang="en">English</a></nav>
 <h1>Politique de confidentialité de SeekMind</h1>
-<p class="small">En vigueur le <span class="todo">[À COMPLÉTER : date]</span>. Version 2.</p>
+<p class="small">En vigueur le 1<sup>er</sup> janvier 2026. Version 2.</p>
 
 <div class="key">
 <h2>L’essentiel</h2>
@@ -38,7 +38,7 @@
 </div>
 
 <h2>1. Qui édite l’application</h2>
-<p>SeekMind est éditée par <span class="todo">[À COMPLÉTER : nom de l’éditeur]</span>. Contact pour toute question sur vos données : <span class="todo">[À COMPLÉTER : adresse e-mail d’assistance]</span>.</p>
+<p>SeekMind est éditée par Nathan TUTARD. Contact pour toute question sur vos données : <a href="mailto:nathan@corsicajack.fr">nathan@corsicajack.fr</a>.</p>
 <p>Ce que SeekMind mémorise est traité uniquement sur votre téléphone, sous votre seul contrôle : l’éditeur n’y a pas accès et n’en reçoit aucune copie. Le code source de l’application est public, sur <a href="https://github.com/nathan33670-spec/Seekmind">GitHub</a>, ce qui permet à chacun de vérifier ces engagements.</p>
 
 <h2>2. Ce que SeekMind lit, et pourquoi</h2>
@@ -57,6 +57,7 @@
 <tr><td>Image d’un écran, pour en reconnaître le texte</td><td>Lire le texte des images</td><td>Mémoire vive seulement</td><td>Le temps de l’analyse, jamais enregistrée</td><td>Jamais</td></tr>
 <tr><td>Représentation du sens des textes (vecteurs)</td><td>Recherche par le sens</td><td>Téléphone, base chiffrée</td><td>Comme le texte dont ils sont tirés</td><td>Jamais</td></tr>
 <tr><td>Historique de vos recherches</td><td>Retrouver vos recherches</td><td>Téléphone, base chiffrée</td><td>90 jours ; désactivable et effaçable</td><td>Jamais</td></tr>
+<tr><td>Liste des applications installées (nom et identifiant)</td><td>Afficher Réglages › Applications et classer les applications par famille</td><td>Mémoire vive, le temps de l’affichage</td><td>Jamais enregistrée</td><td>Jamais</td></tr>
 <tr><td>Vos réglages et la date de votre accord</td><td>Respecter vos choix</td><td>Téléphone</td><td>Jusqu’à « Tout effacer » ou la désinstallation</td><td>Jamais</td></tr>
 <tr><td>Compteurs de diagnostic (nombres seulement, aucun texte)</td><td>Comprendre un problème</td><td>Téléphone, base chiffrée</td><td>30 jours</td><td>Seulement si vous les partagez vous-même</td></tr>
 <tr><td>Crédits de recherche et code d’activation</td><td>Fonctionnement des crédits</td><td>Téléphone, base chiffrée</td><td>Jusqu’à « Tout effacer » ou la désinstallation</td><td>Jamais</td></tr>
@@ -70,7 +71,7 @@
 <h2>5. Sécurité</h2>
 <ul>
 <li>Base de données chiffrée (SQLCipher, AES-256, intégrité contrôlée page par page). Sa clé est elle-même chiffrée par une clé matérielle du téléphone, que le système ne laisse pas sortir (Android Keystore, puce sécurisée quand elle existe).</li>
-<li>Verrouillage de l’application par empreinte, visage ou code du téléphone, activé par défaut.</li>
+<li>Verrouillage de l’application par empreinte, visage ou code du téléphone : proposé à l’accueil, et actif par défaut quand le téléphone a un verrouillage d’écran.</li>
 <li>Sauvegardes et transferts automatiques d’Android désactivés : vos données ne partent pas dans une sauvegarde en ligne.</li>
 <li>Aucun journal technique ne contient de texte lu, de titre, d’adresse ou de recherche.</li>
 <li>Rien n’est copié dans le presse-papiers sans une action de votre part.</li>
@@ -82,7 +83,7 @@
 <p>À cette occasion, le SDK de Google collecte des données, selon vos choix : identifiant publicitaire de l’appareil, données techniques (modèle, système, langue), adresse IP (dont une localisation approximative peut être déduite) et interactions avec l’annonce. Google traite ces données comme responsable de traitement, y compris hors de l’Union européenne, comme décrit dans la page <a href="https://policies.google.com/technologies/partner-sites">« Comment Google utilise les informations des sites ou applications qui utilisent ses services »</a> et dans les <a href="https://policies.google.com/privacy">règles de confidentialité de Google</a>.</p>
 <p>Dans l’Espace économique européen, au Royaume-Uni et en Suisse, une fenêtre de consentement s’affiche avant la première annonce. Vous pouvez modifier vos choix à tout moment dans Réglages › Activation › Confidentialité des publicités. Vous pouvez aussi réinitialiser ou supprimer votre identifiant publicitaire dans les réglages d’Android.</p>
 <p><strong>Ce que SeekMind a mémorisé n’est jamais transmis au réseau publicitaire</strong> : le module publicitaire est isolé du reste de l’application et ne reçoit aucune donnée de l’utilisateur ; aucune requête d’annonce ne porte de mot-clé, d’adresse ni de ciblage issu de vos écrans ou de vos recherches. Tant que la feuille « Continuer à chercher » n’a pas été ouverte, l’application n’émet rien sur le réseau.</p>
-<p>Une version sans publicité ni accès à Internet existe ; elle ne se connecte jamais au réseau.</p>
+<p>Une variante sans publicité ni accès à Internet est maintenue en solution de repli ; elle n’est pas distribuée aujourd’hui.</p>
 
 <h2>7. Packs de langue</h2>
 <p>Les packs de langue facultatifs sont téléchargés par Google Play, à votre demande seulement. Google Play traite ce téléchargement comme celui de toute application ; SeekMind n’y joint aucune donnée.</p>
@@ -109,7 +110,7 @@
 <li>Protéger l’application par votre empreinte ou votre code.</li>
 <li>Désactiver le service d’accessibilité, ce qui arrête toute lecture.</li>
 </ul>
-<p>Vous disposez des droits d’accès, de rectification, d’effacement, de limitation, d’opposition et de portabilité prévus par le RGPD. Comme vos données ne sont que sur votre téléphone, vous les exercez directement dans l’application : l’éditeur ne détient aucune donnée vous concernant et ne peut donc ni les consulter, ni les communiquer. Pour les données publicitaires, adressez-vous à Google. Pour toute question, écrivez à l’adresse du §1. Vous pouvez aussi introduire une réclamation auprès de l’autorité de protection des données de votre pays (en France, la <a href="https://www.cnil.fr/">CNIL</a>).</p>
+<p>Vous disposez des droits d’accès, de rectification, d’effacement, de limitation, d’opposition et de portabilité prévus par le RGPD. Comme vos données ne sont que sur votre téléphone, vous les exercez directement dans l’application (consultation dans le journal ; suppression ; une capture inexacte se rectifie en la supprimant, l’écran étant mémorisé de nouveau à sa prochaine consultation) : l’éditeur ne détient aucune donnée vous concernant et ne peut donc ni les consulter, ni les communiquer. Pour les données publicitaires, adressez-vous à Google. Pour toute question, écrivez à l’adresse du §1. Vous pouvez aussi introduire une réclamation auprès de l’autorité de protection des données de votre pays (en France, la <a href="https://www.cnil.fr/">CNIL</a>).</p>
 
 <h2 id="suppression">11. Supprimer vos données</h2>
 <p>SeekMind ne crée aucun compte et ne conserve rien en dehors de votre téléphone : il n’y a rien à supprimer ailleurs.</p>
@@ -125,7 +126,7 @@
 <p>Ce site est hébergé par GitHub Pages. Comme tout hébergeur, GitHub enregistre l’adresse IP des visiteurs dans ses journaux techniques, selon sa propre politique de confidentialité. Le site ne dépose aucun cookie, n’exécute aucun script de mesure et ne charge rien d’ailleurs.</p>
 
 <h2>13. Mineurs, modifications, droit applicable</h2>
-<p>SeekMind n’est pas destinée aux enfants ; elle s’adresse aux adultes. Toute modification de cette politique est publiée sur cette page, avec sa date et son numéro de version ; si elle change ce que l’application lit, l’application vous demande de nouveau votre accord. Droit applicable : <span class="todo">[À COMPLÉTER : droit applicable et autorité de contrôle, après relecture juridique]</span>.</p>
+<p>SeekMind n’est pas destinée aux enfants ; elle s’adresse aux adultes. Toute modification de cette politique est publiée sur cette page, avec sa date et son numéro de version ; si elle change ce que l’application lit, l’application vous demande de nouveau votre accord. Cette politique est soumise au droit français. L’autorité de contrôle compétente est la Commission nationale de l’informatique et des libertés (<a href="https://www.cnil.fr/">CNIL</a>), 3 place de Fontenoy, TSA 80715, 75334 Paris Cedex 07.</p>
 <p class="small">Voir aussi les <a href="conditions.html">conditions d’utilisation</a>.</p>
 </body>
 </html>

@@ -18,10 +18,10 @@ liens d'activation (`a.html`, M8-05), et sans aucune ressource externe :
 stricte, ne charge rien d'ailleurs et n'a pas de script. Avec `--release`, il refuse aussi les
 emplacements restés à compléter, surlignés en jaune dans les pages.
 
-**Emplacements à compléter par le porteur** avant la publication (M11-06) : nom de l'éditeur, adresse
-e-mail d'assistance, dates d'entrée en vigueur, droit applicable et autorité de contrôle, juridiction et
-médiation de la consommation (conditions d'utilisation). Les trois derniers points sont fixés après la
-relecture juridique. Le workflow `pages` refuse de publier tant qu'il en reste un.
+**Emplacements remplis** (porteur, 22 novembre 2026) : éditeur Nathan TUTARD, assistance
+nathan@corsicajack.fr, entrée en vigueur le 1er janvier 2026, droit français et CNIL. Le workflow `pages`
+refuse de publier une page où il en resterait un (`check-site.sh --release`). Les clauses sur le droit
+applicable, la médiation de la consommation et le droit de rectification attendent la relecture juridique.
 
 Les chemins des réglages cités dans la FAQ et dans la politique (Réglages › Applications, Réglages ›
 Données) sont ceux de [ui-ux §3.5](../specs/ui-ux.md). Ils sont à revérifier dans l'application, une fois
