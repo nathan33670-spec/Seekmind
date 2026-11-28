@@ -422,7 +422,8 @@ private fun SearchResultItem.toCardModel(zone: ZoneId, now: Long): ResultCardMod
 }
 
 /**
- * « 21:12 » today, « hier 21:12 », « mardi 21:12 » within a week, « 3 nov. 21:12 » before: in the order and
+ * « 21:12 » today, « hier 21:12 », « mardi 21:12 » within a week, « 3 nov. 21:12 » before, « 3 nov. 2025, 21:12 »
+ * in another year: in the order and
  * the 12/24-hour clock of the user's locale and phone ([rememberDateFormats]).
  */
 @Composable
@@ -434,8 +435,14 @@ private fun timeLabel(at: Long, now: Long, zone: ZoneId): String {
     val days = ChronoUnit.DAYS.between(time.toLocalDate(), today)
     return when {
         days <= 0L -> clock
+
         days == 1L -> stringResource(R.string.search_yesterday_at, clock)
+
         days < 7L -> time.format(formats.weekdayAndTime)
+
+        // Another year: with it, so that two captures of the same day a year apart stay apart.
+        time.year != today.year -> time.format(formats.dateAndTime)
+
         else -> time.format(formats.dayAndTime)
     }
 }

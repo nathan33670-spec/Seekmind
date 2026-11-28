@@ -134,4 +134,6 @@ dependencies {
     androidTestImplementation(libs.kotlinx.coroutines.core)
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.compose.ui.test.junit4.accessibility)
+    // The empty activity of createComposeRule, declared in the test APK only.
+    androidTestImplementation(libs.androidx.compose.ui.test.manifest)
 }

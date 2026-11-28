@@ -23,8 +23,14 @@ class OnboardingVariantsTest {
 
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
 
-    private fun step(step: OnboardingStep, action: Int) = compose.inEveryVariant(check = {
-        compose.onNode(hasText(context.getString(action)) and hasClickAction()).performScrollTo().assertIsDisplayed()
+    /**
+     * [scrolls]: the action is inside the scrolling content of the step; otherwise it stays fixed below a
+     * scrolling text (disclosure, families) and must be on screen as it is.
+     */
+    private fun step(step: OnboardingStep, action: Int, scrolls: Boolean = true) = compose.inEveryVariant(check = {
+        val node = compose.onNode(hasText(context.getString(action)) and hasClickAction())
+        if (scrolls) node.performScrollTo()
+        node.assertIsDisplayed()
     }) {
         OnboardingScreen(
             state = OnboardingUiState(step, families = AppFamily.entries.toSet()),
@@ -47,10 +53,10 @@ class OnboardingVariantsTest {
     fun intro() = step(OnboardingStep.INTRO, R.string.onboarding_next)
 
     @Test
-    fun disclosure() = step(OnboardingStep.DISCLOSURE, R.string.onboarding_disclosure_refuse)
+    fun disclosure() = step(OnboardingStep.DISCLOSURE, R.string.onboarding_disclosure_refuse, scrolls = false)
 
     @Test
-    fun families() = step(OnboardingStep.FAMILIES, R.string.onboarding_continue)
+    fun families() = step(OnboardingStep.FAMILIES, R.string.onboarding_continue, scrolls = false)
 
     @Test
     fun activate() = step(OnboardingStep.ACTIVATE, R.string.onboarding_activate_open)

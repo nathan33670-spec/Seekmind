@@ -202,8 +202,10 @@ Toute chaîne ajoutée est fournie en français et en anglais dès son ticket ; 
 
 **Critères d'acceptation**
 
-- [ ] `lint` sans chaîne manquante ni texte en dur.
-- [ ] Contrôles automatiques d'accessibilité verts sur tous les écrans testés.
+- [x] `lint` sans chaîne manquante ni texte en dur (`MissingTranslation`, `ExtraTranslation`, `HardcodedText`
+      et `MissingQuantity` en erreur ; `verifyNoHardcodedUiText`).
+- [x] Contrôles automatiques d'accessibilité verts sur tous les écrans testés (tests `*VariantsTest` : clair et
+      sombre, 100 % et 200 %, à partir de l'API 34).
 
 **Validation manuelle** — parcours P1, P2 et P5 avec TalkBack, puis à 200 % de taille de police ;
 liste des défauts corrigés dans la PR.
