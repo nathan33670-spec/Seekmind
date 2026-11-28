@@ -58,13 +58,13 @@ import fr.corsicajack.seekmind.core.designsystem.component.EmptyState
 import fr.corsicajack.seekmind.core.designsystem.component.FilterChipItem
 import fr.corsicajack.seekmind.core.designsystem.component.FilterChipRow
 import fr.corsicajack.seekmind.core.designsystem.preview.SeekMindPreviews
+import fr.corsicajack.seekmind.core.designsystem.text.DateFormats
+import fr.corsicajack.seekmind.core.designsystem.text.rememberDateFormats
 import fr.corsicajack.seekmind.core.designsystem.theme.SeekMindTheme
 import fr.corsicajack.seekmind.core.designsystem.theme.Spacing
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import java.util.Locale
 
 /** Test tag of the list. */
@@ -198,11 +198,18 @@ private fun JournalList(
     onOpen: (Long) -> Unit,
 ) {
     val locale = LocalConfiguration.current.locales[0]
-    val timeFormat = remember(locale) { DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale) }
+    val formats = rememberDateFormats()
+    val timeFormat = formats.time
     LazyColumn(state = listState, modifier = Modifier.fillMaxSize().testTag(JOURNAL_LIST_TAG)) {
         state.days.forEach { day ->
             stickyHeader(key = "day-${day.date}", contentType = "day") {
-                DayHeader(date = day.date, today = today(), locale = locale, onDeleteDay = onDeleteDay)
+                DayHeader(
+                    date = day.date,
+                    today = today(),
+                    locale = locale,
+                    formats = formats,
+                    onDeleteDay = onDeleteDay,
+                )
             }
             items(day.entries, key = { it.captureId }, contentType = { "entry" }) { entry ->
                 SwipeToDeleteRow(
@@ -226,10 +233,16 @@ private fun JournalList(
 }
 
 @Composable
-private fun DayHeader(date: LocalDate, today: LocalDate, locale: Locale, onDeleteDay: (LocalDate) -> Unit) {
+private fun DayHeader(
+    date: LocalDate,
+    today: LocalDate,
+    locale: Locale,
+    formats: DateFormats,
+    onDeleteDay: (LocalDate) -> Unit,
+) {
     var menu by remember { mutableStateOf(false) }
     var confirming by rememberSaveable { mutableStateOf(false) }
-    val label = dayLabel(date, today, locale)
+    val label = dayLabel(date, today, locale, formats)
     Surface(color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.heightIn(min = Spacing.minTouchTarget).padding(start = Spacing.l),
@@ -348,14 +361,14 @@ private fun JournalRow(entry: JournalEntry, time: String, onOpen: (Long) -> Unit
 
 /** « Aujourd'hui », « Hier », or the day in full, with the year when it is not the current one. */
 @Composable
-private fun dayLabel(date: LocalDate, today: LocalDate, locale: Locale): String = when (date) {
+private fun dayLabel(date: LocalDate, today: LocalDate, locale: Locale, formats: DateFormats): String = when (date) {
     today -> stringResource(R.string.journal_today)
 
     today.minusDays(1) -> stringResource(R.string.journal_yesterday)
 
     else -> {
-        val pattern = if (date.year == today.year) "EEEE d MMMM" else "EEEE d MMMM yyyy"
-        DateTimeFormatter.ofPattern(pattern, locale).format(date).replaceFirstChar { it.titlecase(locale) }
+        formats.weekdayAndDay(withYear = date.year != today.year).format(date)
+            .replaceFirstChar { it.titlecase(locale) }
     }
 }
 

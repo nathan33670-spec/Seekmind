@@ -73,27 +73,34 @@ fun OnboardingScreen(
         verticalArrangement = Arrangement.spacedBy(Spacing.l),
     ) {
         when (state.step) {
-            OnboardingStep.INTRO -> Intro(state.introPage, onNextIntro, onSkipIntro)
+            OnboardingStep.INTRO -> Scrolling { Intro(state.introPage, onNextIntro, onSkipIntro) }
 
             OnboardingStep.DISCLOSURE -> Disclosure(onAccept, onRefuse)
 
             OnboardingStep.FAMILIES -> Families(state.families, familyApps, onToggleFamily, onConfirmFamilies)
 
-            OnboardingStep.ACTIVATE -> Activate(onOpenSettings, onHelp)
+            OnboardingStep.ACTIVATE -> Scrolling { Activate(onOpenSettings, onHelp) }
 
-            OnboardingStep.CONFIRMED -> Single(
-                R.string.onboarding_confirmed_title,
-                R.string.onboarding_continue,
-                onContinueAfterConfirmation,
-            )
+            OnboardingStep.CONFIRMED -> Scrolling {
+                Single(R.string.onboarding_confirmed_title, R.string.onboarding_continue, onContinueAfterConfirmation)
+            }
 
-            OnboardingStep.LOCK -> Lock(onChooseLock)
+            OnboardingStep.LOCK -> Scrolling { Lock(onChooseLock) }
 
-            OnboardingStep.LANGUAGE_PACK -> LanguagePack(onChoosePack)
+            OnboardingStep.LANGUAGE_PACK -> Scrolling { LanguagePack(onChoosePack) }
 
             OnboardingStep.DONE -> Unit
         }
     }
+}
+
+/** A step that scrolls when it does not fit, at large font sizes (docs/specs/ui-ux.md §5). */
+@Composable
+private fun androidx.compose.foundation.layout.ColumnScope.Scrolling(content: @Composable () -> Unit) {
+    Column(
+        modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(Spacing.l),
+    ) { content() }
 }
 
 @Composable

@@ -17,11 +17,10 @@ import fr.corsicajack.seekmind.core.database.store.StorageStats
 import fr.corsicajack.seekmind.core.designsystem.component.ConfirmDialog
 import fr.corsicajack.seekmind.core.designsystem.component.SettingRow
 import fr.corsicajack.seekmind.core.designsystem.preview.SeekMindPreviews
+import fr.corsicajack.seekmind.core.designsystem.text.rememberDateFormats
 import fr.corsicajack.seekmind.core.designsystem.theme.SeekMindTheme
 import java.time.Instant
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 
 /** Test tag of the retention row. */
 const val RETENTION_ROW_TAG = "settings_retention"
@@ -210,7 +209,7 @@ private fun usedLabel(stats: StorageStats, zone: ZoneId): String {
     val count = pluralStringResource(R.plurals.settings_data_count, stats.captureCount, stats.captureCount)
     val size = sizeLabel(stats.sizeBytes)
     val oldest = stats.oldestCaptureAt ?: return stringResource(R.string.settings_data_used_summary, count, size)
-    val date = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).format(Instant.ofEpochMilli(oldest).atZone(zone))
+    val date = rememberDateFormats().date.format(Instant.ofEpochMilli(oldest).atZone(zone))
     return stringResource(R.string.settings_data_used_since, count, size, date)
 }
 

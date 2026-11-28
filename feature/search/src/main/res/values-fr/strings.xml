@@ -25,7 +25,7 @@
     <string name="search_no_result_message">Retirez un filtre ou essayez d\'autres mots.</string>
     <string name="search_not_charged">Cette recherche ne vous a pas été décomptée.</string>
     <string name="search_no_credit_title">Plus de recherche aujourd\'hui</string>
-    <string name="search_no_credit_message">Vous pouvez obtenir d\'autres recherches depuis la feuille de crédits.</string>
+    <string name="search_no_credit_message">Vous pouvez obtenir d\'autres recherches depuis « Continuer à chercher ».</string>
     <string name="search_unavailable_title">Votre mémoire ne peut pas être ouverte</string>
     <string name="search_unavailable_message">SeekMind ne peut pas lire ses données sur ce téléphone. Le réinitialiser efface ce qui a été mémorisé.</string>
     <string name="search_reset">Réinitialiser SeekMind</string>
@@ -71,14 +71,17 @@
     <string name="search_last_capture_now">Dernière mémorisation à l\'instant</string>
     <plurals name="search_last_capture_minutes">
         <item quantity="one">Dernière mémorisation il y a %1$d min</item>
+        <item quantity="many">Dernière mémorisation il y a %1$d min</item>
         <item quantity="other">Dernière mémorisation il y a %1$d min</item>
     </plurals>
     <plurals name="search_last_capture_hours">
         <item quantity="one">Dernière mémorisation il y a %1$d heure</item>
+        <item quantity="many">Dernière mémorisation il y a %1$d heures</item>
         <item quantity="other">Dernière mémorisation il y a %1$d heures</item>
     </plurals>
     <plurals name="search_last_capture_days">
         <item quantity="one">Dernière mémorisation il y a %1$d jour</item>
+        <item quantity="many">Dernière mémorisation il y a %1$d jours</item>
         <item quantity="other">Dernière mémorisation il y a %1$d jours</item>
     </plurals>
     <string name="search_no_credit_action">Obtenir des recherches</string>

@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -54,7 +56,8 @@ fun CreditsSheet(
 @Composable
 fun CreditsSheetContent(state: CreditsSheetState, dailyFreeCredits: Int, onWatch: () -> Unit, onCode: () -> Unit) {
     Column(
-        modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(
+        // Scrolls at large font sizes, so that both buttons stay reachable (docs/specs/ui-ux.md §5).
+        modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(
             horizontal = Spacing.xl,
             vertical = Spacing.l,
         ),

@@ -191,7 +191,7 @@ Toute chaîne ajoutée est fournie en français et en anglais dès son ticket ; 
 
 | Statut | Dépend de | Modules | Référence |
 |---|---|---|---|
-| À faire | M6-02 à M6-07 | `feature:*`, `core:designsystem` | [ui-ux §5, §6](../specs/ui-ux.md) · ENF-A11Y-01 · ENF-I18N-01 |
+| Fait — validation manuelle reportée à M10-01 | M6-02 à M6-07 | `feature:*`, `core:designsystem` | [ui-ux §5, §6](../specs/ui-ux.md) · ENF-A11Y-01 · ENF-I18N-01 |
 
 **À faire**
 

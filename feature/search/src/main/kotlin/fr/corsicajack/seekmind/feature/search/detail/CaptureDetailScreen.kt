@@ -21,12 +21,10 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboard
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
@@ -40,6 +38,7 @@ import fr.corsicajack.seekmind.core.designsystem.SeekMindIcons
 import fr.corsicajack.seekmind.core.designsystem.component.ConfirmDialog
 import fr.corsicajack.seekmind.core.designsystem.component.EmptyState
 import fr.corsicajack.seekmind.core.designsystem.component.HighlightedText
+import fr.corsicajack.seekmind.core.designsystem.text.rememberDateFormats
 import fr.corsicajack.seekmind.core.designsystem.theme.Spacing
 import fr.corsicajack.seekmind.core.model.Capture
 import fr.corsicajack.seekmind.core.model.SourceRef
@@ -49,8 +48,6 @@ import fr.corsicajack.seekmind.feature.search.canOpen
 import fr.corsicajack.seekmind.feature.search.sourceLabel
 import java.time.Instant
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 
 /** Test tag of the whole text. */
 const val DETAIL_TEXT_TAG = "detail_text"
@@ -125,11 +122,7 @@ private fun Detail(
     modifier: Modifier,
 ) {
     val context = LocalContext.current
-    val locale = LocalConfiguration.current.locales[0]
-    val formatter =
-        remember(locale) {
-            DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT).withLocale(locale)
-        }
+    val formatter = rememberDateFormats().dateAndTime
     fun format(at: Long) = Instant.ofEpochMilli(at).atZone(zone).format(formatter)
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     val clipLabel = stringResource(R.string.detail_clip_label)
