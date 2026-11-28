@@ -19,7 +19,7 @@ stricte, ne charge rien d'ailleurs et n'a pas de script. Avec `--release`, il re
 emplacements restés à compléter, surlignés en jaune dans les pages.
 
 **Emplacements remplis** (porteur, 22 novembre 2026) : éditeur Nathan TUTARD, assistance
-nathan@corsicajack.fr, entrée en vigueur le 1er janvier 2026, droit français et CNIL. Le workflow `pages`
+nathan@corsicajack.fr, entrée en vigueur le 28 novembre 2026 (date de mise en ligne), droit français et CNIL. Le workflow `pages`
 refuse de publier une page où il en resterait un (`check-site.sh --release`). Les clauses sur le droit
 applicable, la médiation de la consommation et le droit de rectification attendent la relecture juridique.
 
