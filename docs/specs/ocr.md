@@ -121,6 +121,21 @@ Capture impossible (limite de débit signalée par le système, erreur interne) 
 `probeAlwaysPackages`, la capture est **rejetée** (`SECURE_WINDOW`) ; pour les autres, elle se poursuit
 sans OCR. Le limiteur interne ne produit plus ce cas : il attend la fin de l'intervalle (§2).
 
+Pour un paquet de `probeAlwaysPackages`, une capture qui échoue pour une raison passagère est demandée une
+seconde fois avant de conclure à `Unknown` :
+
+- raisons passagères : le système n'a pas répondu dans les 5 s (`-2`), erreur interne, intervalle du système ;
+- refus d'une fenêtre sécurisée, fenêtre disparue ou changée (`-3`), absence d'accès : la réponse est
+  définitive ;
+- la seconde demande attend l'intervalle du limiteur (§2) ; si elle échoue aussi, la capture est rejetée
+  comme avant ;
+- dans le pire cas, l'étape 6 dure environ 11 s (deux délais de 5 s et l'intervalle), et le chien de garde
+  de la capture peut alors signaler `capture_stalled`.
+
+Sans cette seconde demande, une page de navigateur statique dont la capture d'écran n'a pas abouti à
+temps serait perdue, faute d'événement qui la ferait capturer de nouveau (observé sur l'émulateur API 36,
+fenêtre WebView).
+
 `rejects(meta, result)` rend cette décision : vrai pour `Secure`, et pour `Unknown` sur un paquet de
 `probeAlwaysPackages`.
 
