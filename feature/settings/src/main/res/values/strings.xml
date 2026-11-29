@@ -56,6 +56,8 @@
     <string name="settings_memorisation_paused_until">Paused until %1$s</string>
     <string name="settings_memorisation_resume">Resume memorisation</string>
     <string name="settings_memorisation_disabled">Service off</string>
+    <string name="settings_memorisation_blocked">Service blocked</string>
+    <string name="settings_memorisation_blocked_summary">Advanced Protection is on: Android doesn\'t allow the service while it stays on</string>
     <string name="settings_memorisation_activate">Turn it back on in the accessibility settings</string>
     <string name="settings_memorisation_no_consent">Memorisation not allowed</string>
     <string name="settings_memorisation_no_consent_summary">Read and accept the disclosure for SeekMind to remember your screens.</string>

@@ -40,6 +40,7 @@ import fr.corsicajack.seekmind.core.model.AppFamily
 const val DISCLOSURE_TEXT_TAG = "onboarding_disclosure_text"
 const val DISCLOSURE_ACCEPT_TAG = "onboarding_disclosure_accept"
 const val DISCLOSURE_REFUSE_TAG = "onboarding_disclosure_refuse"
+const val BLOCKED_CONTINUE_TAG = "onboarding_blocked_continue"
 
 /** An installed application shown next to its family (docs/specs/ui-ux.md §3.1). */
 data class FamilyApp(val label: String, val icon: ImageBitmap?)
@@ -79,7 +80,9 @@ fun OnboardingScreen(
 
             OnboardingStep.FAMILIES -> Families(state.families, familyApps, onToggleFamily, onConfirmFamilies)
 
-            OnboardingStep.ACTIVATE -> Scrolling { Activate(onOpenSettings, onHelp) }
+            OnboardingStep.ACTIVATE -> Scrolling {
+                if (state.serviceBlocked) Blocked(onLeave) else Activate(onOpenSettings, onHelp)
+            }
 
             OnboardingStep.CONFIRMED -> Scrolling {
                 Single(R.string.onboarding_confirmed_title, R.string.onboarding_continue, onContinueAfterConfirmation)
@@ -229,6 +232,21 @@ private fun Activate(onOpenSettings: () -> Unit, onHelp: () -> Unit) {
         Text(stringResource(R.string.onboarding_activate_open))
     }
     TextButton(onClick = onHelp) { Text(stringResource(R.string.onboarding_activate_help)) }
+}
+
+/**
+ * Advanced Protection is on (Android 17+): the service cannot be turned on, so nothing sends the user to
+ * the settings. « Continuer » ends the flow with the consent and the families kept; SeekMind starts
+ * memorising once the mode is turned off and the service enabled (M10-08).
+ */
+@Composable
+private fun Blocked(onContinue: () -> Unit) {
+    Title(stringResource(R.string.onboarding_blocked_title))
+    Text(stringResource(R.string.onboarding_blocked_body))
+    Text(stringResource(R.string.onboarding_blocked_later))
+    Button(onClick = onContinue, modifier = Modifier.fillMaxWidth().testTag(BLOCKED_CONTINUE_TAG)) {
+        Text(stringResource(R.string.onboarding_continue))
+    }
 }
 
 @Composable

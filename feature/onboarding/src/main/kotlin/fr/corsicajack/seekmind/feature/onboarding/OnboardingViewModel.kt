@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -29,6 +30,11 @@ data class OnboardingUiState(
     val refused: Boolean = false,
     /** « Télécharger » on the language pack screen; only meaningful once [step] is [OnboardingStep.DONE]. */
     val downloadPack: Boolean = false,
+    /**
+     * The system forbids enabling the service (Advanced Protection, Android 17+): the activation screen
+     * explains it and does not send the user to the settings (M10-08).
+     */
+    val serviceBlocked: Boolean = false,
 )
 
 /**
@@ -50,6 +56,7 @@ class OnboardingViewModel(
      * §5.4). Nothing is downloaded from here: the choice goes to the caller.
      */
     private val offerLanguagePack: Boolean = false,
+    serviceBlocked: Flow<Boolean> = flowOf(false),
 ) : ViewModel() {
     private val mutable = MutableStateFlow(
         OnboardingUiState(if (start == OnboardingStart.WELCOME) OnboardingStep.INTRO else OnboardingStep.DISCLOSURE),
@@ -64,6 +71,9 @@ class OnboardingViewModel(
     private var enabled = false
 
     init {
+        viewModelScope.launch {
+            serviceBlocked.collect { blocked -> mutable.update { it.copy(serviceBlocked = blocked) } }
+        }
         viewModelScope.launch {
             serviceEnabled.collect { on ->
                 enabled = on
@@ -132,8 +142,13 @@ class OnboardingViewModel(
         mutable.update { it.copy(step = next) }
     }
 
-    /** Whether the activation screen may send the user to the system settings (INV-04). */
-    fun mayOpenSystemSettings(): Boolean = mutable.value.step == OnboardingStep.ACTIVATE
+    /**
+     * Whether the activation screen may send the user to the system settings: once the consent and the
+     * families are recorded (INV-04), and never where the service cannot be turned on (M10-08).
+     */
+    fun mayOpenSystemSettings(): Boolean = mutable.value.let {
+        it.step == OnboardingStep.ACTIVATE && !it.serviceBlocked
+    }
 
     /** « Continuer » after the confirmation: the lock is offered when the phone has a screen lock. */
     fun continueAfterConfirmation() = write {

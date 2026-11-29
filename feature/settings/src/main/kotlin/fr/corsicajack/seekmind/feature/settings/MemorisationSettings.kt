@@ -70,6 +70,12 @@ fun MemorisationSettingsSection(
                 onClick = onActivate,
             )
 
+            // Not clickable: the settings would not let the user turn the service on (M10-08).
+            CaptureStatus.ServiceBlocked -> SettingRow(
+                title = stringResource(R.string.settings_memorisation_blocked),
+                summary = stringResource(R.string.settings_memorisation_blocked_summary),
+            )
+
             CaptureStatus.ConsentMissing -> SettingRow(
                 title = stringResource(R.string.settings_memorisation_no_consent),
                 summary = stringResource(R.string.settings_memorisation_no_consent_summary),

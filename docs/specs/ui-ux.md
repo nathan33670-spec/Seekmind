@@ -77,6 +77,12 @@ seulement et si aucune langue du téléphone n'est le français. `onboardingDone
 « Télécharger » lance le téléchargement par Google Play, qui est donc l'action de l'utilisateur, puis ouvre
 les Réglages. Hors Google Play, rien n'est téléchargé : les Réglages proposent l'import d'un fichier.
 
+**Protection avancée (M10-08).** Sous Android 17, quand ce mode est actif, l'écran d'activation ne propose
+pas d'ouvrir les réglages, où le service ne pourrait pas être activé. Il explique pourquoi SeekMind ne peut
+pas fonctionner et propose « Continuer », qui termine le parcours sans perdre le consentement ni les
+familles. Si le mode est désactivé pendant que l'écran est ouvert, les étapes d'activation reviennent.
+Dans les Réglages, la rubrique Mémorisation affiche « Service bloqué », sans action.
+
 ### 3.2 Recherche (`feature:search`)
 
 De haut en bas :
@@ -128,6 +134,7 @@ inconnu ou `Active` n'affiche rien.
 |---|---|---|
 | `Paused(until)` | « Mémorisation en pause », ou « … jusqu'à 14:30 » (date et heure si ce n'est pas le jour même) | « Reprendre » : fin de la pause |
 | `ServiceDisabled` | « Service désactivé » | « Réactiver » : réglages d'accessibilité du système ; lien « Le service s'arrête tout seul ? » vers la page d'aide |
+| `ServiceBlocked` | « Protection avancée activée : Android ne permet pas à SeekMind de mémoriser » | Aucune : les réglages ne permettraient pas d'activer le service (M10-08) |
 | `ConsentMissing` | « La mémorisation n'est pas activée » | « Activer la mémorisation » : divulgation (M6-02). Tant qu'elle n'existe pas, le bandeau n'a pas de bouton |
 
 - **Ordre des contrôles.** Le consentement est vérifié en premier (capture §8). « Réactiver » n'ouvre

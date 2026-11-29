@@ -27,27 +27,28 @@ class OnboardingVariantsTest {
      * [scrolls]: the action is inside the scrolling content of the step; otherwise it stays fixed below a
      * scrolling text (disclosure, families) and must be on screen as it is.
      */
-    private fun step(step: OnboardingStep, action: Int, scrolls: Boolean = true) = compose.inEveryVariant(check = {
-        val node = compose.onNode(hasText(context.getString(action)) and hasClickAction())
-        if (scrolls) node.performScrollTo()
-        node.assertIsDisplayed()
-    }) {
-        OnboardingScreen(
-            state = OnboardingUiState(step, families = AppFamily.entries.toSet()),
-            familyApps = emptyMap(),
-            onNextIntro = {},
-            onSkipIntro = {},
-            onAccept = {},
-            onRefuse = {},
-            onToggleFamily = {},
-            onConfirmFamilies = {},
-            onOpenSettings = {},
-            onHelp = {},
-            onContinueAfterConfirmation = {},
-            onChooseLock = {},
-            onLeave = {},
-        )
-    }
+    private fun step(step: OnboardingStep, action: Int, scrolls: Boolean = true, blocked: Boolean = false) =
+        compose.inEveryVariant(check = {
+            val node = compose.onNode(hasText(context.getString(action)) and hasClickAction())
+            if (scrolls) node.performScrollTo()
+            node.assertIsDisplayed()
+        }) {
+            OnboardingScreen(
+                state = OnboardingUiState(step, families = AppFamily.entries.toSet(), serviceBlocked = blocked),
+                familyApps = emptyMap(),
+                onNextIntro = {},
+                onSkipIntro = {},
+                onAccept = {},
+                onRefuse = {},
+                onToggleFamily = {},
+                onConfirmFamilies = {},
+                onOpenSettings = {},
+                onHelp = {},
+                onContinueAfterConfirmation = {},
+                onChooseLock = {},
+                onLeave = {},
+            )
+        }
 
     @Test
     fun intro() = step(OnboardingStep.INTRO, R.string.onboarding_next)
@@ -60,6 +61,10 @@ class OnboardingVariantsTest {
 
     @Test
     fun activate() = step(OnboardingStep.ACTIVATE, R.string.onboarding_activate_open)
+
+    @Test
+    fun activationBlockedByAdvancedProtection() =
+        step(OnboardingStep.ACTIVATE, R.string.onboarding_continue, blocked = true)
 
     @Test
     fun confirmed() = step(OnboardingStep.CONFIRMED, R.string.onboarding_continue)

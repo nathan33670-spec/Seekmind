@@ -48,6 +48,9 @@ protocole et l'outillage, puis corrige d'après les résultats.
      retirée de `source_rules.json`.
    - **M2-08** : une heure d'usage normal, puis relevé dans Réglages → Diagnostic du nombre de
      captures, des rejets par motif et de la durée médiane de lecture de l'arbre.
+   - **M10-08** : parcours P1 sous Android 16 ou 17 (sinon sur émulateur) : bord à bord, retour
+     prédictif, grand écran ; sous Android 17, Protection avancée activée puis désactivée : message, aucune
+     boucle vers les réglages, puis « Réactiver ».
    - **M10-05** : inspection du trafic pendant une demande de publicité (proxy sur le téléphone : aucun
      texte mémorisé, aucune requête de recherche, aucun nom d'application) ; stockage privé après une
      journée d'usage ; protocole des écrans sensibles ([tests §8](../06-qualite-tests-ci.md#8-validation-manuelle)) ;
@@ -214,7 +217,7 @@ protocole et l'outillage, puis corrige d'après les résultats.
 
 | Statut | Dépend de | Modules | Référence |
 |---|---|---|---|
-| À faire | M6 | `app`, `feature:onboarding` | [conformité §9](../05-conformite-play-store.md#9-restrictions-de-plateforme-à-connaître) · risque R-05 |
+| Fait — validation manuelle reportée à M10-01 | M6 | `app`, `feature:onboarding` | [conformité §9](../05-conformite-play-store.md#9-restrictions-de-plateforme-à-connaître) · risque R-05 |
 
 **À faire**
 
@@ -226,7 +229,7 @@ protocole et l'outillage, puis corrige d'après les résultats.
 
 **Critères d'acceptation**
 
-- [ ] Protection avancée active → message explicatif, pas de boucle vers les réglages.
-- [ ] Note `docs/mesures/android-17.md` : points à traiter avant de cibler l'API 37.
+- [x] Protection avancée active → message explicatif, pas de boucle vers les réglages.
+- [x] Note `docs/mesures/android-17.md` : points à traiter avant de cibler l'API 37.
 
 **Validation manuelle** — parcours P1 sur le téléphone de test s'il est sous Android 16 ou 17 ; sinon sur émulateur.

@@ -34,6 +34,9 @@ class TileModelTest {
         assertThat(
             TileModel.of(CaptureStatus.ServiceDisabled),
         ).isEqualTo(TileModel(false, Subtitle.NotSetUp, Action.OPEN_APP))
+        assertThat(
+            TileModel.of(CaptureStatus.ServiceBlocked),
+        ).isEqualTo(TileModel(false, Subtitle.NotSetUp, Action.OPEN_APP))
     }
 
     @Test

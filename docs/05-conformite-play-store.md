@@ -239,7 +239,7 @@ Durée visée : 90 à 120 secondes. Hébergement : lien YouTube non répertorié
 | Android 13+ | « Paramètres restreints » pour les applications installées par fichier APK | Sans objet pour une installation Play ; documenté pour les testeurs ([04 §7](04-prerequis.md#7-matériel-de-test-humain)). |
 | Android 14+ | Les vues marquées `accessibilityDataSensitive` sont masquées aux services non « outils » | Effet voulu : ces contenus ne sont pas lus. |
 | Android 16+ | Mode **Protection avancée** | Voir ligne suivante. |
-| Android 17 | Protection avancée activée : les services d'accessibilité non « outils » sont **révoqués et ne peuvent pas être activés** | Fonction facultative et peu répandue. Détecter l'état, expliquer pourquoi SeekMind ne peut pas fonctionner (ticket M10-08). Risque R-05. |
+| Android 17 | Protection avancée activée : les services d'accessibilité non « outils » sont **révoqués et ne peuvent pas être activés** | Fonction facultative et peu répandue. L'état est détecté, et l'accueil, le bandeau de la recherche et les Réglages expliquent pourquoi SeekMind ne peut pas fonctionner, sans renvoyer vers les réglages (M10-08, [capture §8](specs/capture.md#8-état), [note Android 17](mesures/android-17.md)). Risque R-05. |
 
 ## 10. Liste de contrôle avant soumission
 

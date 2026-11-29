@@ -20,7 +20,8 @@ class CaptureStatusRepositoryTest {
     private val clock = FakeClock()
     private val enabled = MutableStateFlow(true)
     private val settings = MutableStateFlow(SettingsRepository.DEFAULTS.copy(consent = Consent(1, 0)))
-    private val repository = CaptureStatusRepository(enabled, settings, clock)
+    private val blocked = MutableStateFlow(false)
+    private val repository = CaptureStatusRepository(enabled, settings, clock, blocked)
 
     @Test
     fun `the four states`() = runBlocking<Unit> {
@@ -40,6 +41,21 @@ class CaptureStatusRepositoryTest {
 
         settings.value = settings.value.copy(consent = null)
         assertThat(status()).isEqualTo(CaptureStatus.ConsentMissing)
+    }
+
+    @Test
+    fun `a service the system forbids is blocked, not disabled, and only while it is off`() = runBlocking<Unit> {
+        blocked.value = true
+        // Still connected (Advanced Protection just turned on, before the revocation): still active.
+        assertThat(status()).isEqualTo(CaptureStatus.Active(null))
+        enabled.value = false
+        assertThat(status()).isEqualTo(CaptureStatus.ServiceBlocked)
+        // Consent first: the disclosure is reopened before anything is said about the service.
+        settings.value = settings.value.copy(consent = null)
+        assertThat(status()).isEqualTo(CaptureStatus.ConsentMissing)
+        settings.value = settings.value.copy(consent = Consent(DISCLOSURE_VERSION, 0))
+        blocked.value = false
+        assertThat(status()).isEqualTo(CaptureStatus.ServiceDisabled)
     }
 
     @Test

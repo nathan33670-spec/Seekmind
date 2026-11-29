@@ -331,6 +331,7 @@ défaillance du minuteur est ignorée.
 ```kotlin
 sealed interface CaptureStatus {
     data object ServiceDisabled : CaptureStatus        // non activé dans les réglages système
+    data object ServiceBlocked : CaptureStatus         // non activé, et le système interdit de l'activer
     data object ConsentMissing : CaptureStatus
     data class Paused(val until: Long?) : CaptureStatus
     data class Active(val lastCaptureAt: Long?) : CaptureStatus
@@ -342,7 +343,15 @@ sealed interface CaptureStatus {
 le consentement et la pause. L'interface l'observe (EF-CAP-05).
 
 Priorité, du premier état qui s'applique au dernier : `ConsentMissing` (sans consentement, l'interface
-rouvre la divulgation avant tout passage par les réglages système), `ServiceDisabled`, `Paused`, `Active`.
+rouvre la divulgation avant tout passage par les réglages système), `ServiceBlocked`, `ServiceDisabled`,
+`Paused`, `Active`.
+
+`ServiceBlocked` (M10-08) : le service n'est pas activé et la Protection avancée d'Android 17 interdit de
+l'activer ([conformité §9](../05-conformite-play-store.md#9-restrictions-de-plateforme-à-connaître)).
+`AdvancedProtectionState` suit l'état du mode à partir de l'API 37, avec la permission normale
+`QUERY_ADVANCED_PROTECTION_MODE`. Sous Android 16, le mode ne touche pas aux services d'accessibilité :
+rien n'est bloqué. Un état illisible (service système absent, permission refusée) compte comme non
+bloqué. Un service encore connecté reste `Active`, même si le mode vient d'être activé.
 Un consentement d'une version de la divulgation antérieure à `DISCLOSURE_VERSION` compte comme absent
 (`ConsentMissing`). Aujourd'hui, seule la présence du consentement est testée : la comparaison des
 versions arrive avec M6-02, qui crée la constante.

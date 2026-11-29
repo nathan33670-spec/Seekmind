@@ -34,6 +34,7 @@ const val LAST_CAPTURE_TICK_MS = 60_000L
 /**
  * The banner at the top of the search when memorisation is not active (docs/specs/ui-ux.md §3.2,
  * EF-CAP-05): paused → « Reprendre »; service turned off → « Réactiver », and the troubleshooting page;
+ * service blocked by Advanced Protection → an explanation, without action;
  * consent missing → « Activer la mémorisation », only when [canEnable] (the disclosure exists).
  * Nothing when active or not known yet.
  */
@@ -70,6 +71,14 @@ fun CaptureStatusBanner(
                 Text(stringResource(R.string.search_status_help))
             }
         }
+
+        // No « Réactiver »: the settings would not let the user turn the service on (M10-08).
+        CaptureStatus.ServiceBlocked -> StatusBanner(
+            message = stringResource(R.string.search_status_blocked),
+            actionLabel = null,
+            onAction = {},
+            modifier = modifier.testTag(SEARCH_STATUS_TAG),
+        )
 
         CaptureStatus.ConsentMissing -> StatusBanner(
             message = stringResource(R.string.search_status_consent),

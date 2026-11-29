@@ -46,6 +46,9 @@
     <string name="onboarding_activate_step_3">3. Turn it on.</string>
     <string name="onboarding_activate_open">Open the settings</string>
     <string name="onboarding_activate_help">I can\'t do it</string>
+    <string name="onboarding_blocked_title">SeekMind can\'t be turned on</string>
+    <string name="onboarding_blocked_body">Advanced Protection is on. While it stays on, Android doesn\'t allow SeekMind\'s accessibility service, which reads the screen.</string>
+    <string name="onboarding_blocked_later">Your choices are saved. If you turn Advanced Protection off in the phone settings, you can turn SeekMind on from its home screen.</string>
     <string name="onboarding_confirmed_title">Memorisation is on</string>
 
     <!-- Lock. -->

@@ -38,6 +38,7 @@ import fr.corsicajack.seekmind.core.model.port.EntitlementGate
 import fr.corsicajack.seekmind.core.model.port.RewardProvider
 import fr.corsicajack.seekmind.di.ApplicationScope
 import fr.corsicajack.seekmind.engine.capture.pause.PauseController
+import fr.corsicajack.seekmind.engine.capture.status.AdvancedProtectionState
 import fr.corsicajack.seekmind.engine.capture.status.CaptureStatusRepository
 import fr.corsicajack.seekmind.engine.monetization.RewardFlow
 import fr.corsicajack.seekmind.engine.monetization.license.LicenseActivator
@@ -130,6 +131,8 @@ class MainActivity : SecureActivity() {
     private var onboarding by mutableStateOf<OnboardingStart?>(null)
 
     @Inject lateinit var captureStatus: CaptureStatusRepository
+
+    @Inject lateinit var advancedProtection: AdvancedProtectionState
 
     @Inject lateinit var pause: PauseController
 
@@ -338,6 +341,7 @@ class MainActivity : SecureActivity() {
                 settings = settings,
                 start = start,
                 serviceEnabled = captureStatus.status.map { it is CaptureStatus.Active || it is CaptureStatus.Paused },
+                serviceBlocked = advancedProtection.blocked,
                 isDeviceSecure = appLock::isDeviceSecure,
                 now = System::currentTimeMillis,
                 offerLanguagePack = start == OnboardingStart.WELCOME && noFrenchLocale(),

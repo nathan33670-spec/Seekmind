@@ -63,6 +63,7 @@
     <string name="search_status_resume">Resume</string>
     <string name="search_status_disabled">Service turned off</string>
     <string name="search_status_reactivate">Turn back on</string>
+    <string name="search_status_blocked">Advanced Protection is on: Android doesn\'t allow SeekMind to remember</string>
     <string name="search_status_help">Does the service stop on its own?</string>
     <string name="search_status_consent">Remembering is not turned on</string>
     <string name="search_status_enable">Turn on remembering</string>

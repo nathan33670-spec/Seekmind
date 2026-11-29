@@ -21,6 +21,7 @@ import fr.corsicajack.seekmind.engine.capture.routing.CaptureThread
 import fr.corsicajack.seekmind.engine.capture.routing.EventRouter
 import fr.corsicajack.seekmind.engine.capture.routing.IgnoredPackages
 import fr.corsicajack.seekmind.engine.capture.status.AccessibilityServiceState
+import fr.corsicajack.seekmind.engine.capture.status.AdvancedProtectionState
 import fr.corsicajack.seekmind.engine.capture.status.CaptureStatusRepository
 import fr.corsicajack.seekmind.engine.capture.status.ServiceConnection
 import java.time.ZoneId
@@ -82,13 +83,23 @@ object CaptureModule {
 
     @Provides
     @Singleton
+    fun advancedProtection(@ApplicationContext context: Context): AdvancedProtectionState =
+        AdvancedProtectionState(context)
+
+    @Provides
+    @Singleton
     fun status(
         @ApplicationContext context: Context,
         connection: ServiceConnection,
         settings: SettingsRepository,
         clock: Clock,
-    ): CaptureStatusRepository =
-        CaptureStatusRepository(AccessibilityServiceState(context, connection).enabled, settings.settings, clock)
+        advancedProtection: AdvancedProtectionState,
+    ): CaptureStatusRepository = CaptureStatusRepository(
+        serviceEnabled = AccessibilityServiceState(context, connection).enabled,
+        settings = settings.settings,
+        clock = clock,
+        serviceBlocked = advancedProtection.blocked,
+    )
 
     @Provides
     @Singleton

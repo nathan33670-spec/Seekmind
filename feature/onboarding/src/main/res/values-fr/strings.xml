@@ -41,6 +41,9 @@
     <string name="onboarding_activate_step_3">3. Activez-le.</string>
     <string name="onboarding_activate_open">Ouvrir les réglages</string>
     <string name="onboarding_activate_help">Je n\'y arrive pas</string>
+    <string name="onboarding_blocked_title">SeekMind ne peut pas être activé</string>
+    <string name="onboarding_blocked_body">La Protection avancée est activée. Tant qu\'elle le reste, Android n\'autorise pas le service d\'accessibilité de SeekMind, qui lit l\'écran.</string>
+    <string name="onboarding_blocked_later">Vos choix sont enregistrés. Si vous désactivez la Protection avancée dans les réglages du téléphone, vous pourrez activer SeekMind depuis son écran d\'accueil.</string>
     <string name="onboarding_confirmed_title">La mémorisation est active</string>
 
     <string name="onboarding_lock_title">Protéger SeekMind par votre empreinte ou votre code</string>

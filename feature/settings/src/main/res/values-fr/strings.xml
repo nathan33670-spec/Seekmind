@@ -58,6 +58,8 @@
     <string name="settings_memorisation_paused_until">En pause jusqu\'au %1$s</string>
     <string name="settings_memorisation_resume">Reprendre la mémorisation</string>
     <string name="settings_memorisation_disabled">Service désactivé</string>
+    <string name="settings_memorisation_blocked">Service bloqué</string>
+    <string name="settings_memorisation_blocked_summary">Protection avancée activée : Android n\'autorise pas le service tant qu\'elle le reste</string>
     <string name="settings_memorisation_activate">Le réactiver dans les réglages d\'accessibilité</string>
     <string name="settings_memorisation_no_consent">Mémorisation non autorisée</string>
     <string name="settings_memorisation_no_consent_summary">Lisez la divulgation et acceptez-la pour que SeekMind mémorise vos écrans.</string>
