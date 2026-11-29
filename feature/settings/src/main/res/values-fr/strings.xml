@@ -178,6 +178,7 @@
     <string name="settings_drop_secure">fenêtre protégée</string>
     <string name="settings_drop_timeout">lecture trop lente</string>
     <string name="settings_drop_short">trop peu de texte</string>
+    <string name="settings_drop_storage">stockage saturé</string>
     <string name="settings_drop_error">erreur</string>
     <string name="settings_about_title">À propos</string>
     <string name="settings_about_version">Version</string>

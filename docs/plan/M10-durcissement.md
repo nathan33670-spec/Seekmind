@@ -174,7 +174,7 @@ protocole et l'outillage, puis corrige d'après les résultats.
 
 | Statut | Dépend de | Modules | Référence |
 |---|---|---|---|
-| À faire | M6, M8 | tous | ENF-REL-01, ENF-REL-02 |
+| En cours — reste E2E-18 et les tests d'interruption | M6, M8 | tous | ENF-REL-01, ENF-REL-02 |
 
 **À faire**
 
@@ -186,8 +186,8 @@ protocole et l'outillage, puis corrige d'après les résultats.
 **Critères d'acceptation**
 
 - [ ] E2E-18 vert ; tests d'interruption de transaction (aucune capture partielle).
-- [ ] Stockage saturé → la capture se suspend avec un compteur de diagnostic, sans plantage.
-- [ ] Test de mise à jour : base de la version précédente ouverte par la version courante.
+- [x] Stockage saturé → la capture se suspend avec un compteur de diagnostic, sans plantage.
+- [x] Test de mise à jour : base de la version précédente ouverte par la version courante.
 
 ---
 

@@ -255,7 +255,7 @@ enum class DropReason {
 
 | # | Étape | Rejet possible |
 |---|---|---|
-| 1 | Consentement courant, mémorisation non en pause, appareil déverrouillé (`KeyguardManager.isKeyguardLocked`) | `CONSENT_MISSING`, `PAUSED`, `DEVICE_LOCKED` |
+| 1 | Consentement courant, mémorisation non en pause, espace libre suffisant (`minFreeBytes`), appareil déverrouillé (`KeyguardManager.isKeyguardLocked`) | `CONSENT_MISSING`, `PAUSED`, `STORAGE_FULL`, `DEVICE_LOCKED` |
 | 2 | Racine et type de fenêtre | `NO_ROOT`, `NOT_APP_WINDOW` |
 | 3 | `PrivacyGate.checkPackage(meta)` — **avant toute lecture du contenu** : paquets ignorés, listes sensibles, règles de l'utilisateur, familles désactivées | `APP_*` |
 | 4 | `TreeExtractor.extract(root)` | `TREE_TIMEOUT` |
@@ -269,6 +269,15 @@ En v1.1, une dixième étape notifiera le module des actions contextuelles ; ell
 
 Toute exception est interceptée au niveau de `onStable()`, comptée (`ERROR`) et n'atteint jamais le
 service. Chaque issue incrémente un compteur de `metric_daily`.
+
+**Stockage saturé (M10-06).** Sous `minFreeBytes` (50 Mo) d'espace libre sur la partition des données,
+l'étape 1 rejette l'écran (`STORAGE_FULL`) : rien n'est lu ni écrit. `:app` lit l'espace libre de
+`filesDir` à chaque capture (un appel `statfs`). Une base qui ne peut plus grandir
+(`SQLiteFullException` à l'étape 9) donne aussi `STORAGE_FULL`, et non `ERROR`. L'écriture se fait en une
+transaction par capture ([stockage §4](stockage.md)), donc rien de la capture n'est enregistré. La capture
+reprend d'elle-même dès que de l'espace est libéré. Le compteur `capture_dropped_storage_full` apparaît dans
+Réglages › Diagnostic (« stockage saturé ») ; si la base est elle-même pleine, son incrément peut échouer
+sans changer l'issue.
 
 Implémentation (M2-06), paquet `fr.corsicajack.seekmind.engine.capture.pipeline` :
 
@@ -374,6 +383,7 @@ data class CaptureConfig(
     val maxTextChars: Int = 12_000,
     val minTextChars: Int = 20,
     val urlMemoryMs: Long = 600_000,   // §5.2 : réutilisation de la dernière URL lue
+    val minFreeBytes: Long = 50L * 1_024 * 1_024,   // §6 : en dessous, capture suspendue (M10-06)
 )
 ```
 

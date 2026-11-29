@@ -176,6 +176,7 @@
     <string name="settings_drop_secure">protected window</string>
     <string name="settings_drop_timeout">reading too slow</string>
     <string name="settings_drop_short">too little text</string>
+    <string name="settings_drop_storage">storage full</string>
     <string name="settings_drop_error">error</string>
     <string name="settings_about_title">About</string>
     <string name="settings_about_version">Version</string>

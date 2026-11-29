@@ -117,6 +117,7 @@ private fun dropLabel(reason: DropReason): String = stringResource(
         DropReason.SECURE_WINDOW -> R.string.settings_drop_secure
         DropReason.TREE_TIMEOUT -> R.string.settings_drop_timeout
         DropReason.TOO_SHORT -> R.string.settings_drop_short
+        DropReason.STORAGE_FULL -> R.string.settings_drop_storage
         DropReason.ERROR -> R.string.settings_drop_error
     },
 )

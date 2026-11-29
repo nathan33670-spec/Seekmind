@@ -1,5 +1,6 @@
 package fr.corsicajack.seekmind.engine.capture.pipeline
 
+import android.database.sqlite.SQLiteFullException
 import com.google.common.truth.Truth.assertThat
 import fr.corsicajack.seekmind.core.common.IntRect
 import fr.corsicajack.seekmind.core.common.Outcome
@@ -158,6 +159,26 @@ class CapturePipelineTest {
         assertThat(run()).isEqualTo(dropped(DropReason.PAUSED))
         assertThat(windowsAsked).isEqualTo(0)
         clock.advance(1)
+        assertThat(run()).isEqualTo(PipelineEvent.Stored(42))
+    }
+
+    @Test
+    fun `with too little free space nothing is read nor written`() {
+        gate = CaptureGate(consented = true, pausedUntil = null, storageFull = true)
+        assertThat(run()).isEqualTo(dropped(DropReason.STORAGE_FULL))
+        assertThat(windowsAsked).isEqualTo(0)
+        assertThat(stored).isEmpty()
+        assertThat(outcomes).containsExactly(dropped(DropReason.STORAGE_FULL))
+    }
+
+    @Test
+    fun `a database that cannot grow drops the capture as storage full, without failing`() {
+        ingestFailure = SQLiteFullException("database or disk is full")
+        assertThat(run()).isEqualTo(dropped(DropReason.STORAGE_FULL))
+        assertThat(outcomes).containsExactly(dropped(DropReason.STORAGE_FULL))
+        assertThat(tree.unreleased).isEmpty()
+        // Space freed: the next screen is stored again.
+        ingestFailure = null
         assertThat(run()).isEqualTo(PipelineEvent.Stored(42))
     }
 
