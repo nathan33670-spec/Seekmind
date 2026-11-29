@@ -125,6 +125,7 @@ fun LanguageSettingsSection(
                         LanguageError.IMPORT_INVALID -> R.string.settings_languages_import_invalid
                         LanguageError.ACTIVATION_FAILED -> R.string.settings_languages_activation_failed
                         LanguageError.DOWNLOAD_FAILED -> R.string.settings_languages_download_failed
+                        LanguageError.REMOVE_FAILED -> R.string.settings_languages_remove_failed
                     },
                 ),
             )

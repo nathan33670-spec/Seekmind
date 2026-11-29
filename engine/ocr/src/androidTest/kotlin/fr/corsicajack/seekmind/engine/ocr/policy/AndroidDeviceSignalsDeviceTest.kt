@@ -106,6 +106,8 @@ class AndroidDeviceSignalsDeviceTest {
             shell("settings put global low_power 0")
             SystemClock.sleep(POLL_MS)
         }
+        // A failure of the device, not of the governor: said as such.
+        check(power.isPowerSaveMode) { "battery saver never applied by the power manager: ${diagnosis()}" }
     }
 
     private fun reset() {

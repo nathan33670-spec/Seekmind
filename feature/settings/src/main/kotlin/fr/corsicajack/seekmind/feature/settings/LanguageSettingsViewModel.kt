@@ -53,7 +53,7 @@ data class LanguageRow(val spec: ModelSpec, val state: PackState, val active: Bo
 }
 
 /** What went wrong, for a message. */
-enum class LanguageError { IMPORT_INVALID, ACTIVATION_FAILED, DOWNLOAD_FAILED }
+enum class LanguageError { IMPORT_INVALID, ACTIVATION_FAILED, DOWNLOAD_FAILED, REMOVE_FAILED }
 
 /** State of [LanguageSettingsSection]. */
 data class LanguageUiState(
@@ -189,7 +189,7 @@ class LanguageSettingsViewModel(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                error.value = LanguageError.ACTIVATION_FAILED
+                error.value = LanguageError.REMOVE_FAILED
             }
         }
     }

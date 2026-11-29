@@ -192,4 +192,5 @@
         <item quantity="one">Rebuilding the search by meaning: %d fragment left</item>
         <item quantity="other">Rebuilding the search by meaning: %d fragments left</item>
     </plurals>
+    <string name="settings_languages_remove_failed">The pack could not be deleted. Try again later.</string>
 </resources>
