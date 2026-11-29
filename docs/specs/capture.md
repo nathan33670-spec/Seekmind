@@ -297,7 +297,7 @@ Deux événements de journal, sans contenu (INV-07), aident à trouver une captu
 
 | Événement | Quand | Mesures |
 |---|---|---|
-| `capture_stalled` | Une capture dure encore après 10 s ; journalisé depuis un minuteur, sur un autre fil que celui de la capture, qui peut être le fil bloqué | `step` : numéro de l'étape en cours (1 à 9, ceux de la méthode `capture`) ; `ms` : durée de cette étape |
+| `capture_stalled` | Une capture dure encore après 12 s (au-delà de l'étape 6 la plus longue : deux demandes de capture d'écran de 5 s et l'intervalle, [ocr §3.3](ocr.md)) ; journalisé depuis un minuteur, sur un autre fil que celui de la capture, qui peut être le fil bloqué | `step` : numéro de l'étape en cours (1 à 9, ceux de la méthode `capture`) ; `ms` : durée de cette étape |
 | `capture_step_slow` | Une étape a duré plus de 2 s | `step`, `ms` |
 
 Une seule capture tourne à la fois. Le chien de garde ne peut jamais interrompre une capture : une

@@ -28,6 +28,7 @@ class LanguageSettingsViewModelTest {
         var installs = 0
         var validImport = true
         var failActivation = false
+        var failRemoval = false
         override val importsFiles = true
 
         override fun state(id: String): Flow<PackState> =
@@ -51,6 +52,7 @@ class LanguageSettingsViewModelTest {
         }
 
         override suspend fun remove(id: String) {
+            if (failRemoval) error("busy")
             removed += id
             multiState.value = PackState.NotInstalled
             active.value = FR
@@ -140,6 +142,17 @@ class LanguageSettingsViewModelTest {
         model.remove("multi")
         assertThat(packs.removed).containsExactly("multi")
         assertThat(model.current().rows.first().active).isTrue()
+    }
+
+    @Test
+    fun `a failed removal says so, not that the activation failed`() = runTest {
+        packs.multiState.value = PackState.Installed
+        packs.failRemoval = true
+        val model = model()
+        model.current()
+        model.remove("multi")
+        assertThat(model.current().error).isEqualTo(LanguageError.REMOVE_FAILED)
+        assertThat(packs.removed).isEmpty()
     }
 
     private companion object {

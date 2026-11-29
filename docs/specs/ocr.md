@@ -129,8 +129,14 @@ seconde fois avant de conclure à `Unknown` :
   définitive ;
 - la seconde demande attend l'intervalle du limiteur (§2) ; si elle échoue aussi, la capture est rejetée
   comme avant ;
-- dans le pire cas, l'étape 6 dure environ 11 s (deux délais de 5 s et l'intervalle), et le chien de garde
-  de la capture peut alors signaler `capture_stalled`.
+- dans le pire cas, l'étape 6 dure environ 11 s (deux délais de 5 s et l'intervalle) ; le seuil de
+  `capture_stalled` est de 12 s, au-delà de ce cas ;
+- **limite connue** : la seconde image peut être prise environ 6 s après la lecture de l'arbre. La
+  vérification du `windowId` (§2) garantit la même fenêtre et donc la même application, pas la même page :
+  dans un navigateur, une nouvelle page chargée dans le même onglet pourrait être reconnue et fusionnée avec
+  le texte et l'adresse de la précédente. Rien ne peut venir d'une autre application. La navigation
+  privée reste refusée (fenêtre sécurisée). Fermer ce cas demande de relire le titre ou l'adresse avant la
+  seconde demande, ce qui change l'interface entre la capture et la sonde.
 
 Sans cette seconde demande, une page de navigateur statique dont la capture d'écran n'a pas abouti à
 temps serait perdue, faute d'événement qui la ferait capturer de nouveau (observé sur l'émulateur API 36,

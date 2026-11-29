@@ -241,8 +241,11 @@ class CapturePipeline(
         private const val TAG = "CapturePipeline"
         private const val EVENT_BUFFER = 16
 
-        /** Diagnostics only: a capture still running after [STALL_MS], a step longer than [SLOW_STEP_MS]. */
-        const val STALL_MS = 10_000L
+        /**
+         * Diagnostics only: a capture still running after [STALL_MS], a step longer than [SLOW_STEP_MS]. Above
+         * the longest normal step 6: two screenshot requests of 5 s and the interval between them (ocr §3.3).
+         */
+        const val STALL_MS = 12_000L
         const val SLOW_STEP_MS = 2_000L
         private val WATCHDOG = Timer("capture-watchdog", true)
 

@@ -197,4 +197,5 @@
         <item quantity="many">Reconstruction de la recherche par le sens : %d fragments restants</item>
         <item quantity="other">Reconstruction de la recherche par le sens : %d fragments restants</item>
     </plurals>
+    <string name="settings_languages_remove_failed">La suppression du pack a échoué. Réessayez plus tard.</string>
 </resources>

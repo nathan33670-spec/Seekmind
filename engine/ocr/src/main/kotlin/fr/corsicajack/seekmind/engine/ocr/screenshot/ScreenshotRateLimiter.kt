@@ -27,7 +27,9 @@ internal class ScreenshotRateLimiter(private val clock: Clock, private val minIn
 
     /**
      * Waits until a request may be sent, then counts it. [wait] sleeps for the given milliseconds.
-     * True when it had to wait: the screen may have changed in the meantime.
+     * True when it had to wait: the screen may have changed in the meantime. The request is counted even if
+     * the caller then sends nothing (window changed, §2): the next one waits a whole interval, which is rare
+     * and harmless.
      */
     suspend fun acquire(wait: suspend (Long) -> Unit): Boolean {
         var waited = false
