@@ -66,6 +66,7 @@ fun OnboardingScreen(
     onLeave: () -> Unit,
     modifier: Modifier = Modifier,
     onChoosePack: (Boolean) -> Unit = {},
+    onContinueBlocked: () -> Unit = {},
 ) {
     // Back from the disclosure is a refusal (docs/05-conformite-play-store.md §4.1).
     BackHandler(enabled = state.step != OnboardingStep.INTRO && state.step != OnboardingStep.DONE, onBack = onLeave)
@@ -81,7 +82,7 @@ fun OnboardingScreen(
             OnboardingStep.FAMILIES -> Families(state.families, familyApps, onToggleFamily, onConfirmFamilies)
 
             OnboardingStep.ACTIVATE -> Scrolling {
-                if (state.serviceBlocked) Blocked(onLeave) else Activate(onOpenSettings, onHelp)
+                if (state.serviceBlocked) Blocked(onContinueBlocked) else Activate(onOpenSettings, onHelp)
             }
 
             OnboardingStep.CONFIRMED -> Scrolling {
@@ -236,8 +237,8 @@ private fun Activate(onOpenSettings: () -> Unit, onHelp: () -> Unit) {
 
 /**
  * Advanced Protection is on (Android 17+): the service cannot be turned on, so nothing sends the user to
- * the settings. « Continuer » ends the flow with the consent and the families kept; SeekMind starts
- * memorising once the mode is turned off and the service enabled (M10-08).
+ * the settings. « Continuer » goes on to the lock, as after a confirmed activation, with the consent and
+ * the families kept; SeekMind starts memorising once the mode is turned off and the service enabled (M10-08).
  */
 @Composable
 private fun Blocked(onContinue: () -> Unit) {

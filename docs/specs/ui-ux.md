@@ -79,8 +79,8 @@ les Réglages. Hors Google Play, rien n'est téléchargé : les Réglages propos
 
 **Protection avancée (M10-08).** Sous Android 17, quand ce mode est actif, l'écran d'activation ne propose
 pas d'ouvrir les réglages, où le service ne pourrait pas être activé. Il explique pourquoi SeekMind ne peut
-pas fonctionner et propose « Continuer », qui termine le parcours sans perdre le consentement ni les
-familles. Si le mode est désactivé pendant que l'écran est ouvert, les étapes d'activation reviennent.
+pas fonctionner et propose « Continuer », qui mène au verrouillage comme après une activation réussie,
+sans perdre le consentement ni les familles. Si le mode est désactivé pendant que l'écran est ouvert, les étapes d'activation reviennent.
 Dans les Réglages, la rubrique Mémorisation affiche « Service bloqué », sans action.
 
 ### 3.2 Recherche (`feature:search`)

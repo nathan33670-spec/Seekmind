@@ -41,12 +41,13 @@ class BlockedActivationTest {
                     onContinueAfterConfirmation = {},
                     onChooseLock = {},
                     onLeave = { events += "leave" },
+                    onContinueBlocked = { events += "continue" },
                 )
             }
         }
         compose.onNodeWithText(context.getString(R.string.onboarding_blocked_title)).assertIsDisplayed()
         compose.onNodeWithText(context.getString(R.string.onboarding_activate_open)).assertDoesNotExist()
         compose.onNodeWithTag(BLOCKED_CONTINUE_TAG).performScrollTo().performClick()
-        assertThat(events).containsExactly("leave")
+        assertThat(events).containsExactly("continue")
     }
 }

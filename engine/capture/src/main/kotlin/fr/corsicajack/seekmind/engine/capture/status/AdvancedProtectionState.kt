@@ -36,10 +36,14 @@ class AdvancedProtectionState(private val context: Context) {
         awaitClose { if (registered) manager.unregisterAdvancedProtectionCallback(callback) }
     }
 
-    /** The query permission is a normal one, granted at install; a refusal is logged and read as `false`. */
+    /**
+     * The query permission is a normal one, granted at install. A refusal, or any other failure of this
+     * recent platform API on a given build, is logged and read as `false`: the capture status never fails
+     * because of it.
+     */
     private inline fun guarded(event: String, block: () -> Boolean): Boolean = try {
         block()
-    } catch (e: SecurityException) {
+    } catch (e: RuntimeException) {
         SmLog.w(TAG, "advanced_protection_$event", e)
         false
     }

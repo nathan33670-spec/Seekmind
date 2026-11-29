@@ -153,6 +153,20 @@ class OnboardingViewModel(
     /** « Continuer » after the confirmation: the lock is offered when the phone has a screen lock. */
     fun continueAfterConfirmation() = write {
         if (mutable.value.step != OnboardingStep.CONFIRMED) return@write
+        offerLock()
+    }
+
+    /**
+     * « Continuer » on the activation screen when Advanced Protection forbids the service (M10-08): the
+     * consent and the families are recorded, so the lock is offered as after a confirmed activation.
+     */
+    fun continueBlocked() = write {
+        val current = mutable.value
+        if (current.step != OnboardingStep.ACTIVATE || !current.serviceBlocked) return@write
+        offerLock()
+    }
+
+    private suspend fun offerLock() {
         if (isDeviceSecure()) mutable.update { it.copy(step = OnboardingStep.LOCK) } else finishLocked()
     }
 

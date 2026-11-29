@@ -138,12 +138,29 @@ class OnboardingViewModelTest {
         blocked.value = false
         assertThat(model.mayOpenSystemSettings()).isTrue()
         blocked.value = true
-        // « Continuer »: the flow ends, the consent and the families stay (M10-08).
-        model.leave()
+        // « Continuer »: the lock is offered, as after a confirmed activation; the consent stays (M10-08).
+        model.continueBlocked()
+        model.await(OnboardingStep.LOCK)
+        model.chooseLock(true)
         model.await(OnboardingStep.DONE)
         assertThat(model.state.value.refused).isFalse()
         assertThat(current().onboardingDone).isTrue()
+        assertThat(current().lockEnabled).isTrue()
         assertThat(current().consent).isEqualTo(Consent(DISCLOSURE_VERSION, NOW))
+    }
+
+    @Test
+    fun `continuing past a blocked activation without a screen lock ends the flow`() {
+        secure = false
+        blocked.value = true
+        val model = model(OnboardingStart.DISCLOSURE)
+        model.accept()
+        model.await(OnboardingStep.FAMILIES)
+        model.confirmFamilies()
+        model.await(OnboardingStep.ACTIVATE)
+        model.continueBlocked()
+        model.await(OnboardingStep.DONE)
+        assertThat(model.state.value.refused).isFalse()
     }
 
     @Test
