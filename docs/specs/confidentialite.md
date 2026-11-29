@@ -141,8 +141,9 @@ Le choix est modifiable dans Réglages → Applications.
 - Une application appartient à une seule famille : la première qui correspond.
 - Les applications des listes sensibles (§3.1) ne relèvent d'aucune famille : elles restent exclues.
 - **État initial : les quatre familles sont cochées** ; l'utilisateur décoche ce qu'il ne veut pas
-  (décision D-13 ; la valeur est `PrivacyConfig.defaultEnabledFamilies`). L'écran rappelle que banques,
-  mots de passe et navigation privée ne sont jamais mémorisés, et montre pour chaque famille les icônes
+  (décision D-13 ; la valeur est `PrivacyConfig.defaultEnabledFamilies`). L'écran rappelle que les mots
+  de passe ne sont jamais mémorisés et que banques et navigation privée sont exclues automatiquement
+  (PG-05 et PG-08 ne sont pas absolues), et montre pour chaque famille les icônes
   de quelques applications installées qui en font partie.
 - Réglage : `enabledFamilies` (DataStore). La classification d'un paquet est mise en cache et recalculée
   à l'installation ou à la désinstallation d'une application.

@@ -37,7 +37,7 @@
     <string name="onboarding_family_messaging">Messaging and e-mail</string>
     <string name="onboarding_family_social">Social networks and video</string>
     <string name="onboarding_family_other">Other apps</string>
-    <string name="onboarding_families_never">Banking, password managers and private browsing are never remembered.</string>
+    <string name="onboarding_families_never">Passwords are never remembered. Banking and private browsing are excluded automatically.</string>
 
     <!-- Activation of the service. -->
     <string name="onboarding_activate_title">Turn on SeekMind</string>

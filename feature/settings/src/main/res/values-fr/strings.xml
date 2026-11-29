@@ -80,7 +80,7 @@
     <string name="settings_family_messaging">Messageries et e-mails</string>
     <string name="settings_family_social">Réseaux sociaux et vidéo</string>
     <string name="settings_family_other">Autres applications</string>
-    <string name="settings_apps_never">Les banques, les mots de passe et la navigation privée ne sont jamais mémorisés.</string>
+    <string name="settings_apps_never">Les mots de passe ne sont jamais mémorisés. Banques et navigation privée sont exclues automatiquement.</string>
     <string name="settings_apps_list">Applications installées</string>
     <string name="settings_apps_list_summary">Exclure ou réintégrer une application</string>
     <string name="settings_apps_search">Chercher une application</string>
