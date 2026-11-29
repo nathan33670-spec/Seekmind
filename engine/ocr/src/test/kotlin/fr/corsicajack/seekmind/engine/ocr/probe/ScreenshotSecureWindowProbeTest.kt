@@ -12,6 +12,7 @@ import fr.corsicajack.seekmind.core.model.Shot
 import fr.corsicajack.seekmind.core.model.config.OcrConfig
 import fr.corsicajack.seekmind.core.model.port.OcrEngine
 import fr.corsicajack.seekmind.core.testing.FakeClock
+import fr.corsicajack.seekmind.engine.ocr.screenshot.ScreenshotErrors
 import kotlinx.coroutines.runBlocking
 import org.junit.Test
 
@@ -27,6 +28,9 @@ class ScreenshotSecureWindowProbeTest {
     /** What the system answers; counts the screenshots with and without an image. */
     private class Shots : ProbeScreenshots {
         var answer: Shot<Unit> = Shot.Ok(Unit)
+
+        /** Answers given first, one per request, before [answer]. */
+        val first = ArrayDeque<Shot<Unit>>()
         var images = 0
         var checks = 0
 
@@ -37,13 +41,13 @@ class ScreenshotSecureWindowProbeTest {
             block: suspend (Bitmap) -> T,
         ): Shot<T> {
             images++
-            val result = answer
+            val result = first.removeFirstOrNull() ?: answer
             return if (result is Shot.Ok) Shot.Ok(block(BITMAP)) else result as Shot<T>
         }
 
         override suspend fun checkWindow(windowId: Int): Shot<Unit> {
             checks++
-            return answer
+            return first.removeFirstOrNull() ?: answer
         }
     }
 
@@ -202,6 +206,47 @@ class ScreenshotSecureWindowProbeTest {
         shots.answer = Shot.Failed(1)
         assertThat(run(30)).isEqualTo(ProbeResult.Unknown)
         assertThat(store.rows).isEmpty()
+    }
+
+    // A second request for the packages probed at every capture
+
+    @Test
+    fun `a browser screenshot that timed out is asked once more`() {
+        for (api in listOf(30, 34)) {
+            shots.first += Shot.Failed(ScreenshotErrors.TIMEOUT)
+            assertThat(run(api, meta(browser), needImage = true)).isEqualTo(ProbeResult.NotSecure(outcome))
+        }
+        assertThat(shots.images).isEqualTo(4)
+    }
+
+    @Test
+    fun `a check that failed internally or was rate limited is asked once more`() {
+        shots.first += Shot.Failed(ScreenshotErrors.INTERNAL_ERROR)
+        assertThat(run(34, meta(browser))).isEqualTo(ProbeResult.NotSecure(null))
+        shots.first += Shot.RateLimited
+        assertThat(run(34, meta(browser))).isEqualTo(ProbeResult.NotSecure(null))
+        assertThat(shots.checks).isEqualTo(4)
+    }
+
+    @Test
+    fun `a second failure stays unknown, and the browser is rejected`() {
+        shots.answer = Shot.Failed(ScreenshotErrors.TIMEOUT)
+        val probe = probe(34)
+        val result = runBlocking { probe.probe(meta(browser), bounds, needImage = false) }
+        assertThat(result).isEqualTo(ProbeResult.Unknown)
+        assertThat(probe.rejects(meta(browser), result)).isTrue()
+        assertThat(shots.checks).isEqualTo(2)
+    }
+
+    @Test
+    fun `a gone window, a secure window and the other apps are not asked again`() {
+        shots.first += Shot.Failed(ScreenshotErrors.WINDOW_CHANGED)
+        assertThat(run(30, meta(browser))).isEqualTo(ProbeResult.Unknown)
+        shots.first += Shot.SecureWindow
+        assertThat(run(34, meta(browser))).isEqualTo(ProbeResult.Secure)
+        shots.first += Shot.Failed(ScreenshotErrors.TIMEOUT)
+        assertThat(run(34, meta(app))).isEqualTo(ProbeResult.Unknown)
+        assertThat(shots.images + shots.checks).isEqualTo(3)
     }
 
     // Unknown (§3.3)

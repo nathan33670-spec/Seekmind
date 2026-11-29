@@ -13,6 +13,7 @@ import fr.corsicajack.seekmind.core.model.Shot
 import fr.corsicajack.seekmind.core.model.config.OcrConfig
 import fr.corsicajack.seekmind.core.model.port.OcrEngine
 import fr.corsicajack.seekmind.core.model.port.SecureWindowProbe
+import fr.corsicajack.seekmind.engine.ocr.screenshot.ScreenshotErrors
 
 /**
  * [SecureWindowProbe] by screenshot (docs/specs/ocr.md §3, ADR-0008).
@@ -57,9 +58,30 @@ class ScreenshotSecureWindowProbe internal constructor(
     }
 
     private suspend fun probeByError(meta: ScreenMeta, bounds: IntRect, needImage: Boolean): ProbeResult {
-        if (!needImage) return shots.checkWindow(meta.windowId).toResult { ProbeResult.NotSecure(null) }
-        return shots.withScreenshot(meta.windowId, bounds) { ocr.recognize(it) }
+        if (!needImage) {
+            return retrying(meta) {
+                shots.checkWindow(meta.windowId)
+            }.toResult { ProbeResult.NotSecure(null) }
+        }
+        return retrying(meta) { shots.withScreenshot(meta.windowId, bounds) { ocr.recognize(it) } }
             .toResult { ProbeResult.NotSecure(it) }
+    }
+
+    /**
+     * For a package probed at every capture, a screenshot that failed for a passing reason (the system did not
+     * answer in time, an internal error, its own interval) is asked once more: an unknown result rejects the
+     * screen (§3.3), and a static page would never be captured again. A screen that is gone, a refusal of a
+     * secure window or a second failure are final. The second request waits for the interval of the limiter.
+     */
+    private suspend fun <T> retrying(meta: ScreenMeta, attempt: suspend () -> Shot<T>): Shot<T> {
+        val first = attempt()
+        return if (meta.packageName in config.probeAlwaysPackages && first.isPassingFailure()) attempt() else first
+    }
+
+    private fun Shot<*>.isPassingFailure(): Boolean = when (this) {
+        Shot.RateLimited -> true
+        is Shot.Failed -> code in PASSING_FAILURES
+        else -> false
     }
 
     private suspend fun probeByImage(meta: ScreenMeta, bounds: IntRect, needImage: Boolean): ProbeResult {
@@ -77,12 +99,14 @@ class ScreenshotSecureWindowProbe internal constructor(
                 return ProbeResult.Skipped
             }
         }
-        val shot = shots.withScreenshot(meta.windowId, bounds) { bitmap ->
-            val reader = pixels(bitmap)
-            if (BlackFrame.isBlack(reader.width, reader.height, config, reader::pixel)) {
-                Inspection(secure = true, ocr = null)
-            } else {
-                Inspection(secure = false, ocr = if (needImage) ocr.recognize(bitmap) else null)
+        val shot = retrying(meta) {
+            shots.withScreenshot(meta.windowId, bounds) { bitmap ->
+                val reader = pixels(bitmap)
+                if (BlackFrame.isBlack(reader.width, reader.height, config, reader::pixel)) {
+                    Inspection(secure = true, ocr = null)
+                } else {
+                    Inspection(secure = false, ocr = if (needImage) ocr.recognize(bitmap) else null)
+                }
             }
         }
         if (shot is Shot.Ok) probes?.put(SecureProbe(meta.packageName, activity, shot.value.secure, now))
@@ -96,6 +120,11 @@ class ScreenshotSecureWindowProbe internal constructor(
     }
 
     private class Inspection(val secure: Boolean, val ocr: OcrOutcome?)
+
+    private companion object {
+        /** Errors that a second request may not meet; the others (window gone, no access) are final. */
+        val PASSING_FAILURES = setOf(ScreenshotErrors.TIMEOUT, ScreenshotErrors.INTERNAL_ERROR)
+    }
 }
 
 /** The pixels of an image, behind an interface so that the probe is tested on the JVM. */
