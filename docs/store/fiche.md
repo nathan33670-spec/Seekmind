@@ -22,6 +22,12 @@ de réseau : « sans accès à Internet », « zéro réseau », « zéro cloud 
 
 Choix de rédaction :
 
+- **Exclusions décrites telles qu'elles sont** : seuls les écrans de mot de passe sont « jamais mémorisés »
+  (règle absolue, [confidentialité §2](../specs/confidentialite.md)). Banques et santé, navigation privée et
+  écrans protégés sont « exclus automatiquement » : listes et heuristiques, qu'une règle de l'utilisateur
+  peut lever pour une application.
+- **« Ne nous envoie »** (variante `ads`) : la fiche Data safety déclare la collecte du SDK publicitaire ;
+  la fiche dit que l'éditeur ne reçoit rien, pas que rien ne sort.
 - **L'accessibilité dès la première phrase** : ce qui est lu, pourquoi, avec quel accord, et le fait que
   SeekMind n'agit jamais sur l'écran (INV-02).
 - **La formule exacte de la conformité** : « Ce que SeekMind mémorise ne quitte jamais votre téléphone ».
@@ -39,7 +45,7 @@ Choix de rédaction :
 Huit vues, au format téléphone (1080 × 2400), avec des données **fictives** : l'application de test
 (`fixtureapp`) et des textes inventés. Aucune donnée personnelle réelle, aucun nom de personne existante,
 aucune application tierce reconnaissable. Barre d'état propre (heure 09:41, batterie pleine, aucune
-notification), thème clair. Les huit vues sont aussi faites en thème sombre pour la fiche anglaise.
+notification), thème clair, pour les deux langues.
 
 | # | Écran | Contenu | Légende (FR / EN) |
 |---|---|---|---|

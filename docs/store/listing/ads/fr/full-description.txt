@@ -10,8 +10,8 @@ Chaque résultat indique l'application et le moment où vous l'avez vu. SeekMind
 
 VOS DONNÉES RESTENT CHEZ VOUS
 • Tout est stocké dans une base chiffrée, sur le téléphone.
-• Aucun compte, aucune statistique d'usage, aucun rapport de plantage envoyé.
-• Mots de passe, applications bancaires, navigation privée et écrans protégés ne sont jamais mémorisés ; numéros de carte et IBAN sont masqués.
+• SeekMind ne vous demande aucun compte et ne nous envoie ni statistique d'usage ni rapport de plantage.
+• Les écrans de mot de passe ne sont jamais mémorisés. Applications bancaires et de santé, navigation privée et écrans protégés sont exclus automatiquement ; numéros de carte et IBAN sont masqués.
 • Vous choisissez dès l'installation les familles d'applications mémorisées (messageries, navigateurs, réseaux sociaux, autres), et vous pouvez exclure une application à tout moment.
 • Pause en un geste, depuis l'application ou les réglages rapides.
 • Journal de tout ce qui a été mémorisé ; suppression d'un élément, d'une période, d'une application, ou de tout.

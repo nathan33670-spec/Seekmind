@@ -18,7 +18,8 @@ LIMITS = {"title.txt": 30, "short-description.txt": 80, "full-description.txt": 
 FORBIDDEN = [r"espion", r"surveill", r"enregistre tout", r"\bspy", r"records? everything"]
 # The ads variant reaches the network for its ads: no claim of the contrary.
 ADS_FORBIDDEN = [r"sans acc[eè]s [àa] internet", r"z[ée]ro (r[ée]seau|cloud)", r"aucun r[ée]seau",
-                 r"no internet", r"without (the )?internet", r"zero[- ](network|cloud)", r"offline"]
+                 r"hors ligne", r"sans connexion",
+                 r"no internet", r"without (the )?internet", r"zero[- ](network|cloud)", r"no network", r"offline"]
 
 errors = []
 for variant in ("ads", "offline"):

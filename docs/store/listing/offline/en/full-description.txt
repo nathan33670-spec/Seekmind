@@ -11,7 +11,7 @@ Each result shows the app and when you saw it. SeekMind opens the original app a
 YOUR DATA STAYS WITH YOU
 • Everything is stored in an encrypted database, on the phone.
 • No account, no usage statistics, no crash reports sent.
-• Passwords, banking apps, private browsing and protected screens are never remembered; card numbers and IBANs are masked.
+• Password screens are never remembered. Banking and health apps, private browsing and protected screens are excluded automatically; card numbers and IBANs are masked.
 • You choose at setup which families of apps are remembered (messaging, browsers, social media, others), and you can exclude any app at any time.
 • Pause in one gesture, from the app or from quick settings.
 • A log of everything remembered; delete one item, a period, an app, or everything.
