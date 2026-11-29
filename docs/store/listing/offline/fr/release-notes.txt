@@ -1,0 +1,1 @@
+Première version de SeekMind : recherche en langage naturel sur ce que vous avez vu, retour à la source, journal, pause, exclusions et verrouillage.

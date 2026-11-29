@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Tests of scripts/check-forbidden-apis.sh, scripts/check-elf-alignment.sh (ticket M0-04) and
-# scripts/check-logcat-content.sh (ticket M10-05) and scripts/check-site.sh (ticket M11-02).
+# scripts/check-logcat-content.sh (ticket M10-05), scripts/check-site.sh (ticket M11-02) and
+# scripts/check-store-listing.sh (ticket M11-01).
 # Each guard must accept a compliant input and reject a non-compliant one.
 set -uo pipefail
 
@@ -79,6 +80,22 @@ expect "site: a remote resource is rejected" 1 "$repo/scripts/check-site.sh" "$w
 expect "site: a placeholder passes before publication" 0 "$repo/scripts/check-site.sh" "$work/site-todo"
 expect "site: a placeholder is rejected for the release" 1 "$repo/scripts/check-site.sh" --release "$work/site-todo"
 expect "site: the shipped site passes" 0 "$repo/scripts/check-site.sh" "$repo/site"
+
+# --- check-store-listing.sh --------------------------------------------------------------------
+listing() { # listing <name>: a copy of the shipped listing
+  cp -r "$repo/docs/store/listing" "$work/$1" && echo "$work/$1"
+}
+expect "listing: the shipped texts pass" 0 "$repo/scripts/check-store-listing.sh" "$repo/docs/store/listing"
+long="$(listing listing-long)"; printf 'SeekMind, le moteur de recherche de votre mémoire\n' > "$long/ads/fr/title.txt"
+expect "listing: a title over 30 characters is rejected" 1 "$repo/scripts/check-store-listing.sh" "$long"
+claim="$(listing listing-claim)"; printf 'Zéro cloud, tout reste ici.\n' > "$claim/ads/fr/short-description.txt"
+expect "listing: « zéro cloud » is rejected for the ads variant" 1 "$repo/scripts/check-store-listing.sh" "$claim"
+offline="$(listing listing-offline)"; printf 'Sans accès à Internet.\n' > "$offline/offline/fr/short-description.txt"
+expect "listing: the offline variant may say it has no network" 0 "$repo/scripts/check-store-listing.sh" "$offline"
+spy="$(listing listing-spy)"; printf 'An app that records everything.\n' > "$spy/offline/en/short-description.txt"
+expect "listing: « records everything » is rejected" 1 "$repo/scripts/check-store-listing.sh" "$spy"
+missing="$(listing listing-missing)"; rm "$missing/offline/en/release-notes.txt"
+expect "listing: a missing text is rejected" 1 "$repo/scripts/check-store-listing.sh" "$missing"
 
 # --- check-logcat-content.sh -------------------------------------------------------------------
 logcat() { put "$work/$1.txt"; echo "$work/$1.txt"; }

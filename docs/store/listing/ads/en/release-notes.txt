@@ -1,0 +1,1 @@
+First release of SeekMind: natural language search on what you saw, back to the source, log, pause, exclusions and app lock.
