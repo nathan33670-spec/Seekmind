@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.transformLatest
 
 /** Whether the service is connected, as published by the service itself (docs/specs/capture.md §8). */
@@ -75,16 +76,34 @@ class AccessibilityServiceState(private val context: Context, private val connec
  * consent and the pause. A scheduled pause ends on time: the flow waits for its end and emits again
  * (docs/specs/capture.md §7).
  */
-class CaptureStatusRepository(serviceEnabled: Flow<Boolean>, settings: Flow<Settings>, private val clock: Clock) {
+class CaptureStatusRepository(
+    serviceEnabled: Flow<Boolean>,
+    settings: Flow<Settings>,
+    private val clock: Clock,
+    /** The system forbids enabling the service ([AdvancedProtectionState]). */
+    serviceBlocked: Flow<Boolean> = flowOf(false),
+) {
     private val lastCaptureAt = MutableStateFlow<Long?>(null)
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    val status: Flow<CaptureStatus> = combine(serviceEnabled, settings, lastCaptureAt) { enabled, current, last ->
-        Inputs(enabled, current.hasCurrentConsent(), current.pausedUntil, last)
+    val status: Flow<CaptureStatus> = combine(
+        serviceEnabled,
+        serviceBlocked,
+        settings,
+        lastCaptureAt,
+    ) { enabled, blocked, current, last ->
+        Inputs(enabled, blocked, current.hasCurrentConsent(), current.pausedUntil, last)
     }.transformLatest { inputs ->
         while (true) {
             val now = clock.nowMillis()
-            val status = resolve(inputs.enabled, inputs.consented, inputs.pausedUntil, now, inputs.lastCaptureAt)
+            val status = resolve(
+                inputs.enabled,
+                inputs.consented,
+                inputs.pausedUntil,
+                now,
+                inputs.lastCaptureAt,
+                inputs.blocked,
+            )
             emit(status)
             val end = (status as? CaptureStatus.Paused)?.until ?: break
             // Woken at the end of the pause, or later should the wall clock lag behind the monotonic one.
@@ -94,6 +113,7 @@ class CaptureStatusRepository(serviceEnabled: Flow<Boolean>, settings: Flow<Sett
 
     private data class Inputs(
         val enabled: Boolean,
+        val blocked: Boolean,
         val consented: Boolean,
         val pausedUntil: Long?,
         val lastCaptureAt: Long?,
@@ -107,7 +127,9 @@ class CaptureStatusRepository(serviceEnabled: Flow<Boolean>, settings: Flow<Sett
     companion object {
         /**
          * Consent comes first: without it, the interface reopens the disclosure, before any trip to the
-         * system settings (docs/05-conformite-play-store.md §4.1). Then the service, then the pause.
+         * system settings (docs/05-conformite-play-store.md §4.1). Then the service, then the pause. A
+         * service the system forbids enabling ([serviceBlocked]) is blocked, not disabled: the interface
+         * then explains instead of sending the user to settings where it cannot be turned on (M10-08).
          */
         fun resolve(
             serviceEnabled: Boolean,
@@ -115,8 +137,11 @@ class CaptureStatusRepository(serviceEnabled: Flow<Boolean>, settings: Flow<Sett
             pausedUntil: Long?,
             now: Long,
             lastCaptureAt: Long?,
+            serviceBlocked: Boolean = false,
         ): CaptureStatus = when {
             !consented -> CaptureStatus.ConsentMissing
+
+            !serviceEnabled && serviceBlocked -> CaptureStatus.ServiceBlocked
 
             !serviceEnabled -> CaptureStatus.ServiceDisabled
 

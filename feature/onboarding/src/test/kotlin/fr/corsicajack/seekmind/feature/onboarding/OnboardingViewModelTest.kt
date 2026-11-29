@@ -35,6 +35,7 @@ class OnboardingViewModelTest {
     private lateinit var settings: SettingsRepository
     private val dataStoreScope = CoroutineScope(Dispatchers.IO + Job())
     private val service = MutableStateFlow(false)
+    private val blocked = MutableStateFlow(false)
     private var secure = true
     private val models = mutableListOf<OnboardingViewModel>()
 
@@ -61,7 +62,7 @@ class OnboardingViewModelTest {
     }
 
     private fun model(start: OnboardingStart = OnboardingStart.WELCOME, offerPack: Boolean = false) =
-        OnboardingViewModel(settings, start, service, { secure }, { NOW }, offerPack).also { models += it }
+        OnboardingViewModel(settings, start, service, { secure }, { NOW }, offerPack, blocked).also { models += it }
 
     /** DataStore writes on its own thread: waits for the step (or fails after 5 s). */
     private fun OnboardingViewModel.await(step: OnboardingStep) = runBlocking {
@@ -121,6 +122,45 @@ class OnboardingViewModelTest {
         model.await(OnboardingStep.ACTIVATE)
         assertThat(current().enabledFamilies).containsExactly(AppFamily.BROWSERS, AppFamily.MESSAGING, AppFamily.OTHER)
         assertThat(model.mayOpenSystemSettings()).isTrue()
+    }
+
+    @Test
+    fun `under Advanced Protection the activation screen explains and never opens the settings`() {
+        blocked.value = true
+        val model = model(OnboardingStart.DISCLOSURE)
+        model.accept()
+        model.await(OnboardingStep.FAMILIES)
+        model.confirmFamilies()
+        model.await(OnboardingStep.ACTIVATE)
+        assertThat(model.state.value.serviceBlocked).isTrue()
+        assertThat(model.mayOpenSystemSettings()).isFalse()
+        // Turned off in the system settings: the activation is possible again, without restarting.
+        blocked.value = false
+        assertThat(model.mayOpenSystemSettings()).isTrue()
+        blocked.value = true
+        // « Continuer »: the lock is offered, as after a confirmed activation; the consent stays (M10-08).
+        model.continueBlocked()
+        model.await(OnboardingStep.LOCK)
+        model.chooseLock(true)
+        model.await(OnboardingStep.DONE)
+        assertThat(model.state.value.refused).isFalse()
+        assertThat(current().onboardingDone).isTrue()
+        assertThat(current().lockEnabled).isTrue()
+        assertThat(current().consent).isEqualTo(Consent(DISCLOSURE_VERSION, NOW))
+    }
+
+    @Test
+    fun `continuing past a blocked activation without a screen lock ends the flow`() {
+        secure = false
+        blocked.value = true
+        val model = model(OnboardingStart.DISCLOSURE)
+        model.accept()
+        model.await(OnboardingStep.FAMILIES)
+        model.confirmFamilies()
+        model.await(OnboardingStep.ACTIVATE)
+        model.continueBlocked()
+        model.await(OnboardingStep.DONE)
+        assertThat(model.state.value.refused).isFalse()
     }
 
     @Test

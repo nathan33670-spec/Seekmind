@@ -81,6 +81,14 @@ class CaptureStatusBannerTest {
     }
 
     @Test
+    fun aBlockedServiceExplainsWithoutSendingToTheSettings() {
+        show(CaptureStatus.ServiceBlocked)
+        compose.onNodeWithText(context.getString(R.string.search_status_blocked)).assertIsDisplayed()
+        compose.onNodeWithText(context.getString(R.string.search_status_reactivate)).assertDoesNotExist()
+        assertThat(actions).isEmpty()
+    }
+
+    @Test
     fun missingConsentOffersTheDisclosureOnceItExists() {
         show(CaptureStatus.ConsentMissing, canEnable = true)
         compose.onNodeWithText(context.getString(R.string.search_status_consent)).assertIsDisplayed()

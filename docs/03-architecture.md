@@ -457,7 +457,7 @@ aucune statistique d'usage n'est planifiée ni émise ([ocr §4.1](specs/ocr.md)
 | `INTERNET` | SDK publicitaire | **Interdite — build en échec** | Admise |
 | `com.google.android.gms.permission.AD_ID`, `ACCESS_ADSERVICES_AD_ID` | SDK publicitaire | Interdites | Admises |
 | `ACCESS_ADSERVICES_ATTRIBUTION`, `ACCESS_ADSERVICES_TOPICS` | SDK publicitaire | Interdites | **Interdites** (retirées) |
-| `QUERY_ADVANCED_PROTECTION_MODE` | Ticket M10-08, optionnel | Admise si réalisé | Admise si réalisé |
+| `QUERY_ADVANCED_PROTECTION_MODE` | `:engine:capture` : état de la Protection avancée (M10-08), permission normale | Admise | Admise |
 | **Toute autre** | — | **Build en échec** | **Build en échec** |
 
 ### 10.4 Garde-fous automatiques

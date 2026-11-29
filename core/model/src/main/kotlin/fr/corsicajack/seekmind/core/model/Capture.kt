@@ -89,6 +89,12 @@ sealed interface CaptureStatus {
     /** Not enabled in the system accessibility settings. */
     data object ServiceDisabled : CaptureStatus
 
+    /**
+     * Not enabled, and the system forbids enabling it: Advanced Protection is on (Android 17+), which
+     * revokes the accessibility services that are not accessibility tools (docs/05-conformite-play-store.md §9).
+     */
+    data object ServiceBlocked : CaptureStatus
+
     data object ConsentMissing : CaptureStatus
 
     data class Paused(val until: Long?) : CaptureStatus

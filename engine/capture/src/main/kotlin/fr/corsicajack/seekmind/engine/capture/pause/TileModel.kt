@@ -12,7 +12,7 @@ data class TileModel(val active: Boolean, val subtitle: Subtitle, val onTap: Act
         /** [at]: epoch ms, shown as a local time. */
         data class PausedUntil(val at: Long) : Subtitle
 
-        /** Consent missing or service disabled: the application sets it up. */
+        /** Consent missing, service disabled or blocked: the application sets it up or explains. */
         data object NotSetUp : Subtitle
     }
 
@@ -34,7 +34,7 @@ data class TileModel(val active: Boolean, val subtitle: Subtitle, val onTap: Act
                 onTap = Action.TOGGLE_PAUSE,
             )
 
-            CaptureStatus.ConsentMissing, CaptureStatus.ServiceDisabled ->
+            CaptureStatus.ConsentMissing, CaptureStatus.ServiceDisabled, CaptureStatus.ServiceBlocked ->
                 TileModel(false, Subtitle.NotSetUp, Action.OPEN_APP)
         }
     }

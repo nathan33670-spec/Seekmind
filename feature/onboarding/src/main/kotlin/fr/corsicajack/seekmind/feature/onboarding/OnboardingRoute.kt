@@ -41,6 +41,7 @@ fun OnboardingRoute(
         onContinueAfterConfirmation = viewModel::continueAfterConfirmation,
         onChooseLock = viewModel::chooseLock,
         onChoosePack = viewModel::choosePack,
+        onContinueBlocked = viewModel::continueBlocked,
         onLeave = viewModel::leave,
         modifier = modifier,
     )

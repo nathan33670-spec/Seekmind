@@ -65,6 +65,7 @@
     <string name="search_status_resume">Reprendre</string>
     <string name="search_status_disabled">Service désactivé</string>
     <string name="search_status_reactivate">Réactiver</string>
+    <string name="search_status_blocked">Protection avancée activée : Android ne permet pas à SeekMind de mémoriser</string>
     <string name="search_status_help">Le service s\'arrête tout seul ?</string>
     <string name="search_status_consent">La mémorisation n\'est pas activée</string>
     <string name="search_status_enable">Activer la mémorisation</string>
