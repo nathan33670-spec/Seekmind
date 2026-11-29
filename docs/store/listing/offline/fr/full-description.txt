@@ -1,0 +1,29 @@
+SeekMind utilise le service d'accessibilité d'Android pour lire le texte affiché dans les applications que vous choisissez, et vous permettre de le retrouver plus tard par une recherche. Il ne le fait qu'après votre accord explicite, donné dans l'application, puis l'activation du service par vous dans les réglages d'Android. SeekMind n'agit jamais à votre place : il ne touche, ne tape et ne fait défiler rien.
+
+Ce que SeekMind mémorise ne quitte jamais votre téléphone.
+
+UNE RECHERCHE SUR CE QUE VOUS AVEZ VU
+Le nom d'un restaurant dans une vidéo, un livre cité dans une discussion, un code promo dans une newsletter : décrivez-le comme il vous revient, « le resto italien vu mardi soir », et SeekMind le retrouve, même sans le mot exact. Vous pouvez préciser une période ou une application.
+
+RETOUR À LA SOURCE
+Chaque résultat indique l'application et le moment où vous l'avez vu. SeekMind rouvre l'application d'origine, et la page web quand son adresse était visible.
+
+VOS DONNÉES RESTENT CHEZ VOUS
+• Tout est stocké dans une base chiffrée, sur le téléphone.
+• Aucun compte, aucune statistique d'usage, aucun rapport de plantage envoyé.
+• Mots de passe, applications bancaires, navigation privée et écrans protégés ne sont jamais mémorisés ; numéros de carte et IBAN sont masqués.
+• Vous choisissez dès l'installation les familles d'applications mémorisées (messageries, navigateurs, réseaux sociaux, autres), et vous pouvez exclure une application à tout moment.
+• Pause en un geste, depuis l'application ou les réglages rapides.
+• Journal de tout ce qui a été mémorisé ; suppression d'un élément, d'une période, d'une application, ou de tout.
+• Verrouillage de l'application par empreinte, visage ou code.
+• Aucune image n'est enregistrée : quand un écran n'a que des images, le texte y est reconnu sur le téléphone, puis l'image est oubliée.
+
+SANS PUBLICITÉ, SANS RÉSEAU
+Cette version n'a pas l'autorisation d'accéder à Internet. Des recherches sont offertes chaque jour ; un code d'activation permet de chercher sans limite.
+
+POUR QUI
+Pour tous ceux qui voient passer chaque jour des informations utiles qu'ils ne savent plus où retrouver, sans multiplier les captures d'écran.
+
+Android 11 ou plus récent. Recherche optimisée pour le français ; un pack de langues peut être installé depuis Google Play ou importé depuis un fichier.
+
+Politique de confidentialité : https://nathan33670-spec.github.io/Seekmind/confidentialite.html

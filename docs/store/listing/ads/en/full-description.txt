@@ -1,0 +1,29 @@
+SeekMind uses Android's accessibility service to read the text shown in the apps you choose, so that you can find it again later with a search. It only does so after your explicit consent, given in the app, and once you turn the service on yourself in Android's settings. SeekMind never acts on your behalf: it never taps, types or scrolls anything.
+
+What SeekMind remembers never leaves your phone.
+
+A SEARCH ON WHAT YOU SAW
+The name of a restaurant in a video, a book mentioned in a chat, a promo code in a newsletter: describe it as you remember it, "the Italian place I saw on Tuesday evening", and SeekMind finds it, even without the exact words. You can narrow it down to a period or an app.
+
+BACK TO THE SOURCE
+Each result shows the app and when you saw it. SeekMind opens the original app again, and the web page when its address was visible.
+
+YOUR DATA STAYS WITH YOU
+• Everything is stored in an encrypted database, on the phone.
+• No account, no usage statistics, no crash reports sent.
+• Passwords, banking apps, private browsing and protected screens are never remembered; card numbers and IBANs are masked.
+• You choose at setup which families of apps are remembered (messaging, browsers, social media, others), and you can exclude any app at any time.
+• Pause in one gesture, from the app or from quick settings.
+• A log of everything remembered; delete one item, a period, an app, or everything.
+• App lock by fingerprint, face or code.
+• No image is ever stored: when a screen holds only pictures, its text is recognised on the phone, then the picture is forgotten.
+
+ADS ONLY WHEN YOU ASK
+Some searches are offered to start with. To get more, you can watch an ad, only when you ask for it. It receives nothing SeekMind has remembered and is never targeted on what you read. An activation code also lets you search without limits.
+
+WHO IT IS FOR
+For anyone who sees useful information go by every day and can no longer find it again, without piling up screenshots.
+
+Android 11 or later. Search is optimised for French; a language pack can be downloaded for other languages.
+
+Privacy policy: https://nathan33670-spec.github.io/Seekmind/privacy.html

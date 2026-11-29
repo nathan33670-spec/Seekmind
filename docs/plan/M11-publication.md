@@ -13,7 +13,7 @@ prépare les contenus et les artefacts.
 
 | Statut | Dépend de | Modules | Référence |
 |---|---|---|---|
-| À faire | M6-08 | `docs/store` | [conformité §7](../05-conformite-play-store.md#7-fiche-de-lapplication) · [vision](../01-vision-produit.md) |
+| Fait | M6-08 | `docs/store` | [conformité §7](../05-conformite-play-store.md#7-fiche-de-lapplication) · [vision](../01-vision-produit.md) |
 
 **À faire**
 
@@ -24,10 +24,10 @@ prépare les contenus et les artefacts.
 
 **Critères d'acceptation**
 
-- [ ] Aucun terme proscrit par la conformité §7 — en particulier ni « sans accès à Internet » ni
+- [x] Aucun terme proscrit par la conformité §7 — en particulier ni « sans accès à Internet » ni
       « zéro cloud » pour la variante `ads` ; aucune promesse que le produit ne tient pas (retour à la source).
-- [ ] Un second jeu de textes est prêt pour la variante `offline`.
-- [ ] Longueurs conformes aux limites de la Play Console.
+- [x] Un second jeu de textes est prêt pour la variante `offline`.
+- [x] Longueurs conformes aux limites de la Play Console.
 
 ---
 
