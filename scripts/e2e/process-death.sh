@@ -30,8 +30,9 @@ instrument() {
   grep -q '^OK (1 test)' <<<"$out" || fail "step $step"
 }
 
-# The device clock, in the format of `logcat -T`.
-device_time() { adb shell date '+%m-%d %H:%M:%S.000' | tr -d '\r'; }
+# The device clock, in the format of `logcat -T`. `adb shell` hands its arguments to the device's shell as
+# one line: whatever holds a space or a shell character is quoted for that shell.
+device_time() { adb shell "date '+%m-%d %H:%M:%S.000'" | tr -d '\r'; }
 
 app_pid() { adb shell pidof "$APP" | tr -d '\r' || true; }
 
@@ -42,7 +43,7 @@ capture() {
   for attempt in 1 2 3; do
     since="$(device_time)"
     adb shell am start -W -S -n "$FIXTURE/$FIXTURE.$activity" > /dev/null
-    if timeout "$ATTEMPT_S" adb logcat -T "$since" -m 1 -e '^capture_(stored|deduplicated)' > /dev/null; then
+    if timeout "$ATTEMPT_S" adb shell "logcat -T '$since' -m 1 -e '^capture_(stored|deduplicated)'" > /dev/null; then
       log "$activity captured (attempt $attempt)"
       return 0
     fi
