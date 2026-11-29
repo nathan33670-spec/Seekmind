@@ -51,8 +51,11 @@ capture() {
   fail "$activity not captured"
 }
 
+# The suites that follow start from a fresh installation, as the Gradle runs leave it.
 cleanup() {
   adb unroot > /dev/null 2>&1 && adb wait-for-device || true
+  adb uninstall "$APP.test" > /dev/null 2>&1 || true
+  adb uninstall "$APP" > /dev/null 2>&1 || true
   adb shell settings delete secure enabled_accessibility_services > /dev/null 2>&1 || true
   adb shell settings delete secure accessibility_enabled > /dev/null 2>&1 || true
   adb shell am force-stop "$FIXTURE" > /dev/null 2>&1 || true
@@ -74,7 +77,11 @@ capture PlainTextActivity
 adb shell input keyevent KEYCODE_HOME
 old="$(app_pid)"
 [ -n "$old" ] || fail "no SeekMind process"
-killed_at=$(( $(adb shell date +%s | tr -d '\r') * 1000 ))
+# The device clock has whole seconds only: the screen of before was seen before the end of this second,
+# the one of after from its start.
+killed_s=$(adb shell date +%s | tr -d '\r')
+before_end=$(( (killed_s + 1) * 1000 ))
+after_start=$(( killed_s * 1000 ))
 # SIGKILL, as the low memory killer does; root on the emulator image.
 adb root > /dev/null && adb wait-for-device
 adb shell kill -9 "$old"
@@ -90,5 +97,5 @@ done
 log "started again as process $pid"
 capture EditableActivity
 
-instrument verify -e since "$killed_at"
+instrument verify -e before "$before_end" -e since "$after_start"
 log "OK"

@@ -21,8 +21,9 @@ import org.junit.runner.RunWith
  * the application's graph:
  * - [prepare]: consent and the fixture's family only (« messageries », see [CaptureHarness]), no pause, no rule
  *   for the fixture — nothing restored at the end;
- * - [verify]: the screen opened after the death (argument `since`, epoch ms) is stored, and the one opened
- *   before is still there; then the settings are reset.
+ * - [verify]: the screen opened after the death (seen from argument `since`, epoch ms) is stored, and the
+ *   one opened before it (seen before argument `before`) is still there; the device clock gives whole
+ *   seconds, so the two bounds overlap by up to one second; then the settings are reset.
  */
 @AdbDriven
 @RunWith(AndroidJUnit4::class)
@@ -44,11 +45,12 @@ class ProcessDeathE2ETest {
 
     @Test
     fun verify() = runBlocking<Unit> {
-        val since = checkNotNull(InstrumentationRegistry.getArguments().getString("since")) {
-            "argument since"
-        }.toLong()
+        fun argument(name: String) =
+            checkNotNull(InstrumentationRegistry.getArguments().getString(name)) { "argument $name" }.toLong()
+        val before = argument("before")
+        val since = argument("since")
         try {
-            assertThat(seen(BEFORE).filter { it.lastSeenAt < since }).isNotEmpty()
+            assertThat(seen(BEFORE).filter { it.lastSeenAt < before }).isNotEmpty()
             val after = seen(AFTER).filter { it.lastSeenAt >= since }
             assertThat(after).isNotEmpty()
             assertThat(after.all { it.packageName == CaptureHarness.FIXTURE }).isTrue()
