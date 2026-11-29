@@ -24,7 +24,7 @@
     <string name="search_no_result_message">Remove a filter or try other words.</string>
     <string name="search_not_charged">This search was not counted.</string>
     <string name="search_no_credit_title">No search left today</string>
-    <string name="search_no_credit_message">You can get more searches from the credits sheet.</string>
+    <string name="search_no_credit_message">You can get more searches from “Keep searching”.</string>
     <string name="search_unavailable_title">Your memory cannot be opened</string>
     <string name="search_unavailable_message">SeekMind cannot read its data on this phone. Resetting it erases what was remembered.</string>
     <string name="search_reset">Reset SeekMind</string>

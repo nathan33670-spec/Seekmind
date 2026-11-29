@@ -7,12 +7,12 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask
 
 /**
  * Lint settings shared by every Android module (ticket M0-02): no baseline, abort on errors,
- * untranslated strings and hard-coded UI text are errors.
+ * untranslated strings, hard-coded UI text and plurals missing a quantity of their language (M6-08) are errors.
  */
 internal fun Lint.configureSeekMindLint() {
     abortOnError = true
     checkReleaseBuilds = true
-    error += setOf("MissingTranslation", "HardcodedText", "ExtraTranslation")
+    error += setOf("MissingTranslation", "HardcodedText", "ExtraTranslation", "MissingQuantity")
     // Version-check lints query the network and belong to dependency-update PRs, not to every build.
     disable += setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion")
 }

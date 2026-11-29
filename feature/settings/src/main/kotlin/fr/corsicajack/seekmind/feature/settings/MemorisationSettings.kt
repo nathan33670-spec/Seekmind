@@ -13,12 +13,11 @@ import androidx.compose.ui.res.stringResource
 import fr.corsicajack.seekmind.core.designsystem.component.ConfirmDialog
 import fr.corsicajack.seekmind.core.designsystem.component.SettingRow
 import fr.corsicajack.seekmind.core.designsystem.preview.SeekMindPreviews
+import fr.corsicajack.seekmind.core.designsystem.text.rememberDateFormats
 import fr.corsicajack.seekmind.core.designsystem.theme.SeekMindTheme
 import fr.corsicajack.seekmind.core.model.CaptureStatus
 import java.time.Instant
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 
 /** Test tag of the pause row. */
 const val PAUSE_ROW_TAG = "settings_pause"
@@ -146,7 +145,7 @@ private fun pauseLabel(choice: PauseChoice): String = stringResource(
 private fun pausedLabel(until: Long?, zone: ZoneId): String = if (until == null || until == Long.MAX_VALUE) {
     stringResource(R.string.settings_memorisation_paused)
 } else {
-    val time = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT).format(Instant.ofEpochMilli(until).atZone(zone))
+    val time = rememberDateFormats().shortDateAndTime.format(Instant.ofEpochMilli(until).atZone(zone))
     stringResource(R.string.settings_memorisation_paused_until, time)
 }
 

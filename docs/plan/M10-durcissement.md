@@ -38,6 +38,8 @@ protocole et l'outillage, puis corrige d'après les résultats.
    - **M5-08** : bancs de la recherche à 100 000 captures ;
    - **M6-02** : parcours d'accueil complet sur le téléphone, chronométré (cible : moins d'une minute) ;
      refus puis réouverture par le bandeau ;
+   - **M6-08** : parcours P1, P2 et P5 avec TalkBack (libellés, ordre de lecture, actions personnalisées
+     des cartes de résultat), puis à 200 % de taille de police ; liste des défauts corrigés ;
    - **M6-07** : déverrouillage par empreinte et par code ; aperçu masqué dans les applications récentes,
      y compris pendant la confirmation de Play d'un pack de langue (`PlayCoreDialogWrapperActivity`) ;
    - **M8-03** : annonce de test affichée et récompense signalée (build `debug`) ; fenêtre de

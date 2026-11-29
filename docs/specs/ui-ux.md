@@ -288,10 +288,26 @@ déverrouillage.
 - Bord à bord avec gestion des marges système ; geste de retour prédictif.
 - Grands écrans : contenu limité à 640 dp de large, centré ; aucune orientation imposée.
 
+Vérification (M6-08) :
+
+- **Tests de variantes** : chaque module d'interface a un test `*VariantsTest` qui affiche ses écrans
+  en clair et en sombre, à 100 % et à 200 % de taille de police (`DisplayVariant`).
+  - À partir de l'API 34, chaque variante passe les contrôles automatiques d'accessibilité : contraste,
+    cibles tactiles, libellés.
+  - L'action principale de chaque écran doit rester atteignable.
+  - Les écrans qui pourraient dépasser la hauteur de l'écran défilent : étapes de l'accueil, feuille
+    de crédits.
+- **Largeur du contenu** : `ContentWidthTest` (`core:designsystem`, où vit `ContentWidth`) vérifie la limite de 640 dp sur grand écran, et la
+  pleine largeur sur un téléphone.
+
 ## 6. Textes
 
 - Toutes les chaînes en ressources, préfixées par module ; français et anglais (ENF-I18N-01).
-- Pluriels par `plurals` ; dates par `java.time` et la locale du système.
+- Pluriels par `plurals`, avec toutes les quantités de la langue : le français a aussi `many`, et lint
+  en fait une erreur (`MissingQuantity`).
+- Dates par `java.time`, dans l'ordre de la locale du système et selon le réglage 12/24 h du téléphone :
+  `rememberDateFormats()` (`core:designsystem`) tire ses motifs de `DateFormat.getBestDateTimePattern`,
+  jamais d'un motif fixe.
 - Ton : direct, concret, sans jargon technique (« mémorisation », pas « indexation »).
 - Vocabulaire fixe :
 

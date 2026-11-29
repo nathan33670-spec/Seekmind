@@ -26,7 +26,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -44,6 +43,7 @@ import fr.corsicajack.seekmind.core.designsystem.component.ResultCard
 import fr.corsicajack.seekmind.core.designsystem.component.ResultCardModel
 import fr.corsicajack.seekmind.core.designsystem.component.SearchField
 import fr.corsicajack.seekmind.core.designsystem.component.StatusBanner
+import fr.corsicajack.seekmind.core.designsystem.text.rememberDateFormats
 import fr.corsicajack.seekmind.core.designsystem.theme.Spacing
 import fr.corsicajack.seekmind.core.model.Entitlement
 import fr.corsicajack.seekmind.core.model.Relaxation
@@ -53,7 +53,6 @@ import fr.corsicajack.seekmind.core.model.TextSource
 import java.net.URI
 import java.time.Instant
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 
 /** Test tags of the screen. */
@@ -422,18 +421,28 @@ private fun SearchResultItem.toCardModel(zone: ZoneId, now: Long): ResultCardMod
     )
 }
 
-/** « 21:12 » today, « hier 21:12 », « mardi 21:12 » within a week, « 3 nov. 21:12 » before. */
+/**
+ * « 21:12 » today, « hier 21:12 », « mardi 21:12 » within a week, « 3 nov. 21:12 » before, « 3 nov. 2025, 21:12 »
+ * in another year: in the order and
+ * the 12/24-hour clock of the user's locale and phone ([rememberDateFormats]).
+ */
 @Composable
 private fun timeLabel(at: Long, now: Long, zone: ZoneId): String {
-    val locale = LocalConfiguration.current.locales[0]
+    val formats = rememberDateFormats()
     val time = Instant.ofEpochMilli(at).atZone(zone)
     val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
-    val clock = time.format(DateTimeFormatter.ofPattern("HH:mm", locale))
+    val clock = time.format(formats.time)
     val days = ChronoUnit.DAYS.between(time.toLocalDate(), today)
     return when {
         days <= 0L -> clock
+
         days == 1L -> stringResource(R.string.search_yesterday_at, clock)
-        days < 7L -> time.format(DateTimeFormatter.ofPattern("EEEE HH:mm", locale))
-        else -> time.format(DateTimeFormatter.ofPattern("d MMM HH:mm", locale))
+
+        days < 7L -> time.format(formats.weekdayAndTime)
+
+        // Another year: with it, so that two captures of the same day a year apart stay apart.
+        time.year != today.year -> time.format(formats.dateAndTime)
+
+        else -> time.format(formats.dayAndTime)
     }
 }
