@@ -68,6 +68,9 @@ adb shell settings put secure enabled_accessibility_services "$SERVICE"
 adb shell settings put secure accessibility_enabled 1
 capture PlainTextActivity
 
+# The launcher on screen, which SeekMind ignores: once started again, the service has nothing to capture
+# before EditableActivity, so the log line it waits for can only be that screen's.
+adb shell input keyevent KEYCODE_HOME
 old="$(app_pid)"
 [ -n "$old" ] || fail "no SeekMind process"
 killed_at=$(( $(adb shell date +%s | tr -d '\r') * 1000 ))

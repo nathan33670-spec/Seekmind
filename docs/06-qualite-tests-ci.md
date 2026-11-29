@@ -98,10 +98,11 @@ Configurator.getInstance().uiAutomationFlags =
 
 **E2E-18, joué par `adb` (M10-06).** Une instrumentation arrête le paquet à son début et à sa fin : la
 mort du processus ne se simule donc pas depuis un test. `scripts/e2e/process-death.sh` déroule le scénario :
-1. `ProcessDeathE2ETest#prepare` enregistre le consentement et les familles ;
+1. `ProcessDeathE2ETest#prepare` enregistre le consentement et la seule famille de l'application de test (« messageries ») ;
 2. le script active le service, qui démarre un processus sans instrumentation, et ouvre `PlainTextActivity` ;
 3. il tue ce processus par `kill -9` (root de l'émulateur), comme le fait le système quand la mémoire manque ;
-4. il attend que le système relance SeekMind, sous un nouveau numéro de processus, puis ouvre `EditableActivity` ;
+4. il affiche le lanceur, que SeekMind ignore, puis attend que le système relance SeekMind sous un nouveau numéro
+   de processus, et ouvre `EditableActivity` ;
 5. `ProcessDeathE2ETest#verify` vérifie dans la base que l'écran ouvert après la mort est mémorisé et que
    celui d'avant est toujours là.
 

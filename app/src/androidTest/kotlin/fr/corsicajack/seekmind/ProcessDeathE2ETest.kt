@@ -19,7 +19,8 @@ import org.junit.runner.RunWith
  * service again, and it captures. An instrumentation stops the package at its start and at its end, so the
  * death of the process is played by scripts/e2e/process-death.sh; this class holds the two steps that need
  * the application's graph:
- * - [prepare]: consent and every family given, no pause, no rule for the fixture — nothing restored at the end;
+ * - [prepare]: consent and the fixture's family only (« messageries », see [CaptureHarness]), no pause, no rule
+ *   for the fixture — nothing restored at the end;
  * - [verify]: the screen opened after the death (argument `since`, epoch ms) is stored, and the one opened
  *   before is still there; then the settings are reset.
  */
@@ -36,7 +37,7 @@ class ProcessDeathE2ETest {
         database().appRules.remove(CaptureHarness.FIXTURE)
         graph.settings().acceptConsent(
             Consent(DISCLOSURE_VERSION, System.currentTimeMillis()),
-            AppFamily.entries.toSet(),
+            setOf(AppFamily.MESSAGING),
         )
         graph.settings().setPausedUntil(null)
     }
@@ -47,7 +48,7 @@ class ProcessDeathE2ETest {
             "argument since"
         }.toLong()
         try {
-            assertThat(seen(BEFORE).map { it.lastSeenAt }).isNotEmpty()
+            assertThat(seen(BEFORE).filter { it.lastSeenAt < since }).isNotEmpty()
             val after = seen(AFTER).filter { it.lastSeenAt >= since }
             assertThat(after).isNotEmpty()
             assertThat(after.all { it.packageName == CaptureHarness.FIXTURE }).isTrue()
