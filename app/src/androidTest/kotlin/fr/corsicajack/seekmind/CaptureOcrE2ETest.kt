@@ -10,6 +10,7 @@ import com.google.common.truth.Truth.assertWithMessage
 import dagger.hilt.android.EntryPointAccessors
 import fr.corsicajack.seekmind.core.database.DatabaseState
 import fr.corsicajack.seekmind.core.database.settings.Consent
+import fr.corsicajack.seekmind.core.database.settings.DISCLOSURE_VERSION
 import fr.corsicajack.seekmind.core.model.DropReason
 import fr.corsicajack.seekmind.core.model.PipelineEvent
 import fr.corsicajack.seekmind.core.model.SearchFilters
@@ -62,7 +63,7 @@ class CaptureOcrE2ETest {
         // Each test starts without remembered probes: on API 30-33 a secure result is kept 10 min for
         // (package, activity), and for the whole package when the activity is unknown (ocr §3.2).
         database().secureProbes.deleteOlderThan(Long.MAX_VALUE)
-        graph.settings().acceptConsent(Consent(version = 1, acceptedAt = System.currentTimeMillis()))
+        graph.settings().acceptConsent(Consent(version = DISCLOSURE_VERSION, acceptedAt = System.currentTimeMillis()))
         shell("settings put secure enabled_accessibility_services $service")
         shell("settings put secure accessibility_enabled 1")
     }

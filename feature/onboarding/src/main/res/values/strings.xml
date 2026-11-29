@@ -25,7 +25,7 @@
     <string name="onboarding_disclosure_data_2">The app\'s Internet access is only used to display the ads you choose to watch. Those ads are never selected based on what SeekMind has read.</string>
     <string name="onboarding_disclosure_data_3">You can pause memorisation, exclude apps and delete everything at any time.</string>
     <string name="onboarding_disclosure_not_title">What SeekMind leaves out</string>
-    <string name="onboarding_disclosure_not">Password fields and password managers are never read. Private browsing, protected screens and sensitive apps such as banking are excluded automatically.</string>
+    <string name="onboarding_disclosure_not">Password fields are never read. Password managers, private browsing, protected screens and sensitive apps such as banking are excluded automatically.</string>
     <string name="onboarding_disclosure_actions">SeekMind never performs actions on your behalf in other apps.</string>
     <string name="onboarding_disclosure_refuse">No thanks</string>
     <string name="onboarding_disclosure_accept">I agree</string>

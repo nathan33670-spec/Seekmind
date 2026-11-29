@@ -86,7 +86,7 @@ class SettingsRepositoryTest {
         assertThat(repository.pausedUntil.first()).isNull()
         repository.setRetentionDays(30)
         assertThat(repository.current().retentionDays).isEqualTo(30)
-        repository.acceptConsent(Consent(1, 1_000))
+        repository.acceptConsent(Consent(DISCLOSURE_VERSION, 1_000))
         repository.withdrawConsent()
         assertThat(repository.consent.first()).isNull()
         assertThrows(IllegalArgumentException::class.java) { runBlocking { repository.setRetentionDays(0) } }
@@ -107,7 +107,7 @@ class SettingsRepositoryTest {
 
     @Test
     fun onlyTheKnownKeysAreEverWritten() = runBlocking<Unit> {
-        repository.acceptConsent(Consent(1, 1_000))
+        repository.acceptConsent(Consent(DISCLOSURE_VERSION, 1_000))
         repository.setEnabledFamilies(setOf(AppFamily.OTHER))
         repository.setPausedUntil(1)
         repository.setRetentionDays(7)
