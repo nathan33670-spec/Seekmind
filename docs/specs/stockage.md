@@ -319,6 +319,10 @@ Sans suppression massive, SQLite réutilise les pages libérées : la taille du 
   exécuté avec la fabrique SQLCipher.
 - Les objets hors Room (table FTS5, déclencheurs) sont créés et modifiés par `FtsSchema` ; une migration
   qui touche `capture` reconstruit l'index (`INSERT INTO capture_fts(capture_fts) VALUES ('rebuild')`).
+- Mise à jour de l'application (M10-06) : `UpdateTest` remplit une base, puis la rouvre avec une nouvelle
+  instance du gestionnaire de clé et de l'ouverture, comme le nouveau processus après une mise à jour.
+  Captures et index plein texte, solde et règles par application doivent être intacts. Les réglages vivent
+  dans DataStore, hors de la base, et ne sont pas touchés par une mise à jour.
 
 ## 8. Ordres de grandeur
 

@@ -72,6 +72,9 @@ enum class DropReason {
     SECURE_WINDOW,
     TREE_TIMEOUT,
     TOO_SHORT,
+
+    /** Too little free space left, or the database could not grow: the capture waits (ticket M10-06). */
+    STORAGE_FULL,
     ERROR,
 }
 

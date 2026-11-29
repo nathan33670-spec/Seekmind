@@ -141,7 +141,14 @@ object PipelineModule {
             config = config,
             clock = clock,
             gate = {
-                settings.current().let { CaptureGate(consented = it.hasCurrentConsent(), pausedUntil = it.pausedUntil) }
+                settings.current().let {
+                    CaptureGate(
+                        consented = it.hasCurrentConsent(),
+                        pausedUntil = it.pausedUntil,
+                        // One statfs call: the database lives on this partition (M10-06).
+                        storageFull = context.filesDir.usableSpace < config.minFreeBytes,
+                    )
+                }
             },
             screens = A11yScreenSource(context, connected),
             metas = ScreenMetaReader(activities, clock),

@@ -21,6 +21,8 @@ data class CaptureConfig(
     val minTextChars: Int = 20,
     /** How long the last URL read stays reusable while the address bar is hidden (§5.2). */
     val urlMemoryMs: Long = 600_000,
+    /** Below this free space on the data partition, nothing more is captured (§6, step 1; ticket M10-06). */
+    val minFreeBytes: Long = 50L * 1_024 * 1_024,
 )
 
 /** docs/specs/confidentialite.md §6. */

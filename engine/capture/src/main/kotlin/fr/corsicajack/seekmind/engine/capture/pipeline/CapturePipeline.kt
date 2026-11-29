@@ -1,5 +1,6 @@
 package fr.corsicajack.seekmind.engine.capture.pipeline
 
+import android.database.sqlite.SQLiteFullException
 import fr.corsicajack.seekmind.core.common.Clock
 import fr.corsicajack.seekmind.core.common.Outcome
 import fr.corsicajack.seekmind.core.common.SmLog
@@ -76,7 +77,12 @@ fun interface LineMerger {
 }
 
 /** The settings the pipeline checks first (step 1). */
-data class CaptureGate(val consented: Boolean, val pausedUntil: Long?)
+data class CaptureGate(
+    val consented: Boolean,
+    val pausedUntil: Long?,
+    /** Free space below [CaptureConfig.minFreeBytes]: nothing is read, nothing is written (M10-06). */
+    val storageFull: Boolean = false,
+)
 
 /**
  * The capture pipeline (docs/specs/capture.md §6), run on the capture thread for each stable screen.
@@ -136,6 +142,10 @@ class CapturePipeline(
             capture()
         } catch (e: CancellationException) {
             throw e
+        } catch (e: SQLiteFullException) {
+            // The database could not grow: nothing was written (one transaction per capture, stockage §4).
+            SmLog.w(TAG, "capture_storage_full", e)
+            PipelineEvent.Dropped(DropReason.STORAGE_FULL)
         } catch (e: Exception) {
             // The class name only: the message may quote captured text (INV-07).
             SmLog.w(TAG, "capture_failed", e)
@@ -162,6 +172,7 @@ class CapturePipeline(
         if (!settings.consented) return dropped(DropReason.CONSENT_MISSING)
         val pausedUntil = settings.pausedUntil
         if (pausedUntil != null && clock.nowMillis() < pausedUntil) return dropped(DropReason.PAUSED)
+        if (settings.storageFull) return dropped(DropReason.STORAGE_FULL)
         if (screens.isDeviceLocked()) return dropped(DropReason.DEVICE_LOCKED)
 
         // 2. Root and window type.
