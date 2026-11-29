@@ -48,7 +48,7 @@ Barre inférieure à trois destinations : **Recherche**, **Journal**, **Réglage
 |---|---|---|
 | Présentation (3 pages) | « Retrouvez tout ce que vous avez vu » ; « Tout reste sur votre téléphone » ; « Vous gardez le contrôle » | Suivant, Passer |
 | **Divulgation** | Texte de [05 §4](../05-conformite-play-store.md#4-écran-de-divulgation), défilant | « Non merci », « J'accepte » — ce dernier actif une fois le bas du texte atteint |
-| Familles d'applications | « Que voulez-vous mémoriser ? » : navigateurs ; messageries et e-mails ; réseaux sociaux et vidéo ; autres applications. Quatre cases cochées par défaut, avec les icônes de quelques applications installées par famille. Rappel : banques, mots de passe et navigation privée ne sont jamais mémorisés. | Continuer (le choix est enregistré) |
+| Familles d'applications | « Que voulez-vous mémoriser ? » : navigateurs ; messageries et e-mails ; réseaux sociaux et vidéo ; autres applications. Quatre cases cochées par défaut, avec les icônes de quelques applications installées par famille. Rappel : les mots de passe ne sont jamais mémorisés ; banques et navigation privée sont exclues automatiquement. | Continuer (le choix est enregistré) |
 | Activer le service | Trois étapes illustrées : ouvrir les réglages, choisir « SeekMind », activer | « Ouvrir les réglages » → `Settings.ACTION_ACCESSIBILITY_SETTINGS` |
 | Confirmation | « La mémorisation est active » | Continuer |
 | Verrouillage | « Protéger SeekMind par votre empreinte ou votre code » | Activer (par défaut), Plus tard |

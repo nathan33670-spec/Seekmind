@@ -33,7 +33,7 @@
     <string name="onboarding_family_messaging">Messageries et e-mails</string>
     <string name="onboarding_family_social">Réseaux sociaux et vidéo</string>
     <string name="onboarding_family_other">Autres applications</string>
-    <string name="onboarding_families_never">Les banques, les mots de passe et la navigation privée ne sont jamais mémorisés.</string>
+    <string name="onboarding_families_never">Les mots de passe ne sont jamais mémorisés. Banques et navigation privée sont exclues automatiquement.</string>
 
     <string name="onboarding_activate_title">Activer SeekMind</string>
     <string name="onboarding_activate_step_1">1. Ouvrez les réglages d\'accessibilité.</string>
