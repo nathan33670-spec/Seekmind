@@ -10,6 +10,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import fr.corsicajack.seekmind.core.database.settings.Consent
+import fr.corsicajack.seekmind.core.database.settings.DISCLOSURE_VERSION
 import fr.corsicajack.seekmind.feature.search.R as SearchR
 import fr.corsicajack.seekmind.feature.search.SEARCH_STATUS_TAG
 import kotlinx.coroutines.runBlocking
@@ -63,7 +64,9 @@ class CaptureStatusBannerAppTest {
         setServiceEnabled(false)
         compose.activityRule.scenario.onActivity { activity ->
             runBlocking {
-                activity.settings.acceptConsent(Consent(version = 1, acceptedAt = System.currentTimeMillis()))
+                activity.settings.acceptConsent(
+                    Consent(version = DISCLOSURE_VERSION, acceptedAt = System.currentTimeMillis()),
+                )
             }
         }
         waitFor(present = true)

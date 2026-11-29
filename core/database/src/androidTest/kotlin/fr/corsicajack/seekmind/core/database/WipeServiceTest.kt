@@ -6,6 +6,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
 import fr.corsicajack.seekmind.core.database.key.AndroidKeystoreWrapper
 import fr.corsicajack.seekmind.core.database.settings.Consent
+import fr.corsicajack.seekmind.core.database.settings.DISCLOSURE_VERSION
 import fr.corsicajack.seekmind.core.database.settings.SettingsRepository
 import fr.corsicajack.seekmind.core.database.store.NewCapture
 import java.io.File
@@ -41,7 +42,7 @@ class WipeServiceTest {
             NewCapture(1_000, 1_000, "com.example.a", null, null, null, "texte à effacer", 1, 1),
             emptyList(),
         )
-        settings.acceptConsent(Consent(1, 1_000))
+        settings.acceptConsent(Consent(DISCLOSURE_VERSION, 1_000))
         settings.setRetentionDays(7)
         val keyFile = File(test.context.noBackupFilesDir, "wipe.key")
         val databaseDir = test.file().parentFile!!
