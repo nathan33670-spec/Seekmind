@@ -89,10 +89,13 @@ Aucun autre attribut `can*` ; pas de `isAccessibilityTool`. La description du se
   avant que « J'accepte » soit actif.
 - Refus : l'application reste utilisable ; la divulgation peut être rouverte à tout moment (EF-ONB-04).
 - Le texte est **versionné** (`DISCLOSURE_VERSION`, entier). Toute modification de fond incrémente la
-  version et redemande le consentement (EF-ONB-05). L'arrivée des actions contextuelles en v1.1, qui
-  ajoute une finalité, sera une version 2.
+  version et redemande le consentement (EF-ONB-05). Version 2 (29 novembre 2026, décision du porteur,
+  avant toute publication) : « Ce que SeekMind ne lit pas » devient « Ce que SeekMind écarte ». Seuls les
+  champs et les gestionnaires de mots de passe sont « jamais lus », le reste est « exclu automatiquement »
+  ([confidentialité §2](specs/confidentialite.md) : listes et heuristiques, qu'une règle de l'utilisateur
+  peut lever). L'arrivée des actions contextuelles en v1.1, qui ajoute une finalité, sera une version 3.
 
-### 4.2 Texte — version 1 — français
+### 4.2 Texte — version 2 — français
 
 > **SeekMind a besoin de lire ce qui s'affiche sur votre écran**
 >
@@ -115,15 +118,15 @@ Aucun autre attribut `can*` ; pas de `isAccessibilityTool`. La description du se
 >   regarder. Ces publicités ne sont jamais choisies en fonction de ce que SeekMind a lu.
 > - Vous pouvez mettre la mémorisation en pause, exclure des applications et tout supprimer à tout moment.
 >
-> **Ce que SeekMind ne lit pas**
-> Les champs de mot de passe, la navigation privée, les écrans protégés et les applications sensibles
-> (banque, gestionnaires de mots de passe…).
+> **Ce que SeekMind écarte**
+> Les champs de mot de passe et les gestionnaires de mots de passe ne sont jamais lus. La navigation
+> privée, les écrans protégés et les applications sensibles, comme la banque, sont exclus automatiquement.
 >
 > SeekMind n'effectue jamais d'action à votre place dans les autres applications.
 >
 > `[ Non merci ]` `[ J'accepte ]`
 
-### 4.3 Texte — version 1 — anglais
+### 4.3 Texte — version 2 — anglais
 
 > **SeekMind needs to read what is shown on your screen**
 >
@@ -145,8 +148,9 @@ Aucun autre attribut `can*` ; pas de `isAccessibilityTool`. La description du se
 >   selected based on what SeekMind has read.
 > - You can pause memorisation, exclude apps and delete everything at any time.
 >
-> **What SeekMind does not read**
-> Password fields, private browsing, protected screens and sensitive apps (banking, password managers…).
+> **What SeekMind leaves out**
+> Password fields and password managers are never read. Private browsing, protected screens and
+> sensitive apps such as banking are excluded automatically.
 >
 > SeekMind never performs actions on your behalf in other apps.
 >

@@ -2,6 +2,7 @@ package fr.corsicajack.seekmind.engine.capture.pause
 
 import com.google.common.truth.Truth.assertThat
 import fr.corsicajack.seekmind.core.database.settings.Consent
+import fr.corsicajack.seekmind.core.database.settings.DISCLOSURE_VERSION
 import fr.corsicajack.seekmind.core.database.settings.SettingsRepository
 import fr.corsicajack.seekmind.core.model.CaptureStatus
 import fr.corsicajack.seekmind.core.testing.FakeClock
@@ -42,7 +43,7 @@ class TileModelTest {
     @Test
     fun `the tile follows a change made in the application`() = runTest {
         val clock = FakeClock()
-        val settings = MutableStateFlow(SettingsRepository.DEFAULTS.copy(consent = Consent(1, 0)))
+        val settings = MutableStateFlow(SettingsRepository.DEFAULTS.copy(consent = Consent(DISCLOSURE_VERSION, 0)))
         val repository = CaptureStatusRepository(MutableStateFlow(true), settings, clock)
         val shown = mutableListOf<TileModel>()
         backgroundScope.launch { repository.status.map(TileModel::of).collect(shown::add) }

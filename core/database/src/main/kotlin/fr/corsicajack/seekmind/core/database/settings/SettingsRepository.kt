@@ -27,7 +27,7 @@ data class Consent(val version: Int, val acceptedAt: Long)
  * The version of the disclosure text (docs/05-conformite-play-store.md §4.1). Raised on every change of
  * substance: a consent to an older version counts as none (EF-ONB-05), until the user accepts again.
  */
-const val DISCLOSURE_VERSION = 1
+const val DISCLOSURE_VERSION = 2
 
 /**
  * The non-sensitive settings (architecture §6, docs/07-securite-vie-privee.md §5): switches, durations,

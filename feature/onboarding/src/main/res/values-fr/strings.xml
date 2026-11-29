@@ -21,8 +21,8 @@
     <string name="onboarding_disclosure_data_1">Elles restent sur ce téléphone, dans une base chiffrée. Elles ne sont jamais envoyées, partagées ni vendues — ni à l\'éditeur, ni au réseau publicitaire, ni à personne.</string>
     <string name="onboarding_disclosure_data_2">L\'accès à Internet de l\'application ne sert qu\'à afficher les publicités que vous choisissez de regarder. Ces publicités ne sont jamais choisies en fonction de ce que SeekMind a lu.</string>
     <string name="onboarding_disclosure_data_3">Vous pouvez mettre la mémorisation en pause, exclure des applications et tout supprimer à tout moment.</string>
-    <string name="onboarding_disclosure_not_title">Ce que SeekMind ne lit pas</string>
-    <string name="onboarding_disclosure_not">Les champs de mot de passe, la navigation privée, les écrans protégés et les applications sensibles (banque, gestionnaires de mots de passe…).</string>
+    <string name="onboarding_disclosure_not_title">Ce que SeekMind écarte</string>
+    <string name="onboarding_disclosure_not">Les champs de mot de passe et les gestionnaires de mots de passe ne sont jamais lus. La navigation privée, les écrans protégés et les applications sensibles, comme la banque, sont exclus automatiquement.</string>
     <string name="onboarding_disclosure_actions">SeekMind n\'effectue jamais d\'action à votre place dans les autres applications.</string>
     <string name="onboarding_disclosure_refuse">Non merci</string>
     <string name="onboarding_disclosure_accept">J\'accepte</string>

@@ -19,7 +19,7 @@ import org.junit.Test
 class CaptureStatusRepositoryTest {
     private val clock = FakeClock()
     private val enabled = MutableStateFlow(true)
-    private val settings = MutableStateFlow(SettingsRepository.DEFAULTS.copy(consent = Consent(1, 0)))
+    private val settings = MutableStateFlow(SettingsRepository.DEFAULTS.copy(consent = Consent(DISCLOSURE_VERSION, 0)))
     private val blocked = MutableStateFlow(false)
     private val repository = CaptureStatusRepository(enabled, settings, clock, blocked)
 
