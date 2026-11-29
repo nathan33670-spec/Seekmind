@@ -297,7 +297,7 @@ Vérification (M6-08) :
   - L'action principale de chaque écran doit rester atteignable.
   - Les écrans qui pourraient dépasser la hauteur de l'écran défilent : étapes de l'accueil, feuille
     de crédits.
-- **Largeur du contenu** : `AppScreensVariantsTest` vérifie la limite de 640 dp sur grand écran, et la
+- **Largeur du contenu** : `ContentWidthTest` (`core:designsystem`, où vit `ContentWidth`) vérifie la limite de 640 dp sur grand écran, et la
   pleine largeur sur un téléphone.
 
 ## 6. Textes
