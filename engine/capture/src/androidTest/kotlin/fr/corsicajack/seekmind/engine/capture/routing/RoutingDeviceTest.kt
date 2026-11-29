@@ -14,6 +14,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.google.common.truth.Truth.assertThat
 import fr.corsicajack.seekmind.core.common.Clock
 import fr.corsicajack.seekmind.core.database.settings.Consent
+import fr.corsicajack.seekmind.core.database.settings.DISCLOSURE_VERSION
 import fr.corsicajack.seekmind.core.database.settings.SettingsRepository
 import fr.corsicajack.seekmind.core.model.config.CaptureConfig
 import fr.corsicajack.seekmind.engine.capture.meta.ActivityTracker
@@ -89,7 +90,7 @@ class RoutingDeviceTest {
     @Test
     fun theMainThreadReadsNeitherDiskNorDatabase() {
         val settings = SettingsRepository.create(context, SETTINGS_FILE)
-        runBlocking { settings.acceptConsent(Consent(version = 1, acceptedAt = clock.nowMillis())) }
+        runBlocking { settings.acceptConsent(Consent(version = DISCLOSURE_VERSION, acceptedAt = clock.nowMillis())) }
         val thread = CaptureThread(clock)
         val connection = ServiceConnection()
         val loop = CaptureLoop(

@@ -131,6 +131,12 @@ Deuxième rédaction (M11-02, à la demande du porteur, 21 novembre 2026), publi
 - la suppression des données (ancre `#suppression`) ;
 - les transferts hors de l'Union européenne par Google, pour la publicité.
 
+Version 2 (29 novembre 2026) : la description des exclusions est précisée. Seuls les champs de mot de
+passe et SeekMind lui-même ne sont « jamais lus ». Les applications sensibles, la navigation privée et les
+écrans protégés sont « exclus automatiquement », par des listes et par ce que le système indique, sans
+que ce soit absolu ([confidentialité §2](specs/confidentialite.md)). La FAQ et la fiche Play Store
+(M11-01) emploient la même formulation.
+
 Les conditions d'utilisation (`site/conditions.html`, `site/terms.html`) l'accompagnent. L'ensemble
 attend la relecture juridique.
 

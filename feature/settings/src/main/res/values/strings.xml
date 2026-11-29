@@ -78,7 +78,7 @@
     <string name="settings_family_messaging">Messaging and e-mail</string>
     <string name="settings_family_social">Social networks and video</string>
     <string name="settings_family_other">Other apps</string>
-    <string name="settings_apps_never">Banking, password managers and private browsing are never remembered.</string>
+    <string name="settings_apps_never">Passwords are never remembered. Banking and private browsing are excluded automatically.</string>
     <string name="settings_apps_list">Installed apps</string>
     <string name="settings_apps_list_summary">Exclude or include an app</string>
     <string name="settings_apps_search">Search an app</string>

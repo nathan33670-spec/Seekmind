@@ -68,8 +68,8 @@ class DisclosureTextTest {
     }
 
     @Test
-    fun `the French text is the one of the declaration`() = check("4.2 Texte — version 1 — français", "values-fr")
+    fun `the French text is the one of the declaration`() = check("4.2 Texte — version 2 — français", "values-fr")
 
     @Test
-    fun `the English text is the one of the declaration`() = check("4.3 Texte — version 1 — anglais", "values")
+    fun `the English text is the one of the declaration`() = check("4.3 Texte — version 2 — anglais", "values")
 }

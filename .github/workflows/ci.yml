@@ -74,6 +74,9 @@ jobs:
       - name: Static site
         run: scripts/check-site.sh site
 
+      - name: Store listing texts
+        run: scripts/check-store-listing.sh docs/store/listing
+
       - name: Set up Python
         if: hashFiles('tools/**/requirements*.txt') != ''
         uses: actions/setup-python@v7
