@@ -41,7 +41,11 @@ class MinifiedAppTest {
         SystemClock.sleep(OCR_MIN_INTERVAL_MS)
         val image = { seekMind.openFixture("ImageTextActivity", By.pkg(SeekMindDevice.FIXTURE)) }
         image()
-        seekMind.searchUntilFound("4821", By.textContains("SEEKMIND IMAGE"), image)
+        // The OCR reads a screen once per process (its memo): an attempt after a miss needs a new process.
+        seekMind.searchUntilFound("4821", By.textContains("SEEKMIND IMAGE")) {
+            seekMind.restart()
+            image()
+        }
 
         seekMind.failIfBroken()
     }

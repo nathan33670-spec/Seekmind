@@ -41,6 +41,16 @@ class SeekMindDevice {
         shell("settings put secure accessibility_enabled 1")
     }
 
+    /**
+     * A new SeekMind process, service bound again: what is kept in memory only, such as the screens the OCR
+     * has already read (OcrPolicy's memo, which never reads the same screen twice in a row), starts empty.
+     */
+    fun restart() {
+        disableService()
+        shell("am force-stop $APP")
+        enableService()
+    }
+
     fun disableService() {
         shell("settings delete secure enabled_accessibility_services")
         shell("settings put secure accessibility_enabled 0")
