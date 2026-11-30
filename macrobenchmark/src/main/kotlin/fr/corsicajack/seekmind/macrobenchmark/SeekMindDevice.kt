@@ -60,16 +60,16 @@ class SeekMindDevice {
     fun completeOnboarding() {
         click(By.text("Skip"))
 
-        // « I agree » is enabled once the end of the text has been shown: scrolled down to its end first.
+        // « I agree » is enabled once the end of the text has been shown, and the hint above it disappears
+        // then: the hint is the signal, the enabled state of the text node inside the button is not.
         await(By.text(DISCLOSURE_TITLE))
-        val text = await(By.scrollable(true).pkg(APP))
         var scrolls = 0
-        while (text.scroll(Direction.DOWN, 1f)) {
-            check(++scrolls < MAX_SCROLLS) { "The disclosure did not reach its end" }
+        while (device.hasObject(SCROLL_HINT)) {
+            check(++scrolls <= MAX_SCROLLS) { "The disclosure did not reach its end; ${screen()}" }
+            await(By.scrollable(true).pkg(APP)).scroll(Direction.DOWN, 1f)
+            device.waitForIdle()
         }
-        checkNotNull(device.wait(Until.findObject(ACCEPT.enabled(true)), TIMEOUT_MS)) {
-            "« I agree » stayed disabled at the end of the disclosure; ${screen()}"
-        }.click()
+        click(ACCEPT)
 
         await(By.text("What do you want to remember?"))
         click(By.text("Continue"))
@@ -138,6 +138,7 @@ class SeekMindDevice {
 
         private const val DISCLOSURE_TITLE = "SeekMind needs to read what is shown on your screen"
         private val ACCEPT = By.text("I agree").pkg(APP)
+        private val SCROLL_HINT = By.text("Scroll to the end of the text to agree.").pkg(APP)
         private val SEARCH_FIELD = By.clazz("android.widget.EditText").pkg(APP)
         private val BROKEN = listOf(
             "Your memory cannot be opened",
