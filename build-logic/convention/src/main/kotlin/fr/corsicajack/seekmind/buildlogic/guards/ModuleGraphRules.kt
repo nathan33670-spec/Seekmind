@@ -54,6 +54,14 @@ object ModuleGraphRules {
             // Microbenchmarks of the core modules (ticket M1-07), shipped nowhere.
             from == ":benchmark" -> if (to.startsWith(":core:")) null else ":benchmark may only measure core modules"
 
+            // Black-box tests and measurements of the minified application (ticket M10-04): they drive its
+            // built APK from their own process and share none of its classes.
+            from == ":macrobenchmark" -> if (to == ":app" && configuration == "testedApks") {
+                null
+            } else {
+                ":macrobenchmark may only drive the built APK of :app"
+            }
+
             from.startsWith(":feature:") -> when {
                 to.startsWith(
                     ":feature:",

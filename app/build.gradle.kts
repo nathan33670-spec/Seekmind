@@ -69,6 +69,9 @@ android {
             initWith(getByName("release"))
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += listOf("release")
+            ndk {
+                abiFilters += "x86_64" // CI emulators: :macrobenchmark drives this minified build there
+            }
         }
     }
 

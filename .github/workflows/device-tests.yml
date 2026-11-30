@@ -91,3 +91,72 @@ jobs:
             **/build/outputs/connected_android_test_additional_output/**
           if-no-files-found: ignore
           retention-days: 14
+
+  # The minified build, as published: release, shrunk and renamed by R8, here signed with the debug key
+  # (`benchmark` build type, ticket M10-04, docs/06-qualite-tests-ci.md §4.3). :macrobenchmark drives it
+  # from its own process, with UI Automator: onboarding, capture of the fixture's screens, search. A class,
+  # member or resource that R8 removes or renames although JNI, reflection or a library needs it breaks it.
+  emulator-minified:
+    name: Emulator API 36 (minified)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Install Android SDK packages
+        run: bash scripts/setup-android-sdk.sh
+
+      # Same model list as the job above: the cache key includes it, and a rebuild is avoided.
+      - name: Embedding models
+        uses: ./.github/actions/model-artifacts
+        with:
+          models: fr multi
+
+      - name: Build the fixture app and the minified APKs
+        run: ./gradlew :fixtureapp:assembleDebug :app:assembleAdsBenchmark :app:assembleOfflineBenchmark :macrobenchmark:assembleAdsBenchmark :macrobenchmark:assembleOfflineBenchmark
+
+      - name: Drive the minified build
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          # One variant after the other: both install the same application id. The Gradle plugin can report
+          # a crashed instrumentation as a success, so the reports themselves are checked. The log checked
+          # for captured content leaves out the test process alone: UI Automator logs its selectors, which
+          # name the fixture's words; every other process, SeekMind first, is checked.
+          script: |
+            adb install -r fixtureapp/build/outputs/apk/debug/fixtureapp-debug.apk
+            adb logcat -G 64M; adb logcat -c
+            status=0; for variant in Offline Ads; do ./gradlew :macrobenchmark:connected${variant}BenchmarkAndroidTest || status=1; done; scripts/check-test-results.sh macrobenchmark/build/outputs/androidTest-results/connected || status=1; mkdir -p build/device; adb logcat -d -v threadtime > build/device/minified-logcat-all.txt || true; pids=$(grep -oE 'Start proc [0-9]+:fr\.corsicajack\.seekmind\.macrobenchmark/' build/device/minified-logcat-all.txt | grep -oE '[0-9]+' | paste -sd'|'); awk -v p="^($pids)$" '$3 !~ p' build/device/minified-logcat-all.txt > build/device/minified-logcat.txt; scripts/check-logcat-content.sh build/device/minified-logcat.txt || status=1; exit $status
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: device-tests-minified
+          path: |
+            build/device/**
+            macrobenchmark/build/reports/androidTests/**
+            macrobenchmark/build/outputs/androidTest-results/**
+            app/build/outputs/mapping/**
+          if-no-files-found: ignore
+          retention-days: 14
