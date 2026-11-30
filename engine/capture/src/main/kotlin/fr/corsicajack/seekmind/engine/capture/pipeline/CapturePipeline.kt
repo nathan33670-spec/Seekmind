@@ -162,6 +162,8 @@ class CapturePipeline(
             SmLog.w(TAG, "outcome_failed", e)
         }
         mutableEvents.tryEmit(event)
+        // The outcome's name only; shown in debug builds, where E2E-18 waits for it (scripts/e2e/).
+        if (event !is PipelineEvent.Dropped) SmLog.i(TAG, metricKey(event))
         return event
     }
 

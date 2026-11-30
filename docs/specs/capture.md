@@ -277,7 +277,11 @@ l'étape 1 rejette l'écran (`STORAGE_FULL`) : rien n'est lu ni écrit. `:app` l
 transaction par capture ([stockage §4](stockage.md)), donc rien de la capture n'est enregistré. La capture
 reprend d'elle-même dès que de l'espace est libéré. Le compteur `capture_dropped_storage_full` apparaît dans
 Réglages › Diagnostic (« stockage saturé ») ; si la base est elle-même pleine, son incrément peut échouer
-sans changer l'issue.
+sans changer l'issue. Les autres écritures sur une base pleine ne bouclent pas : un lot d'embeddings qui
+échoue termine son travail WorkManager en échec, et la période suivante reprend les fragments en attente.
+
+Une capture enregistrée ou dédupliquée écrit aussi une ligne `capture_stored` ou `capture_deduplicated`
+(niveau INFO, donc visible seulement en `debug`), sans aucune mesure. E2E-18 l'attend (M10-06).
 
 Implémentation (M2-06), paquet `fr.corsicajack.seekmind.engine.capture.pipeline` :
 
