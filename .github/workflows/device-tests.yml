@@ -129,7 +129,7 @@ jobs:
           models: fr multi
 
       - name: Build the fixture app and the minified APKs
-        run: ./gradlew :fixtureapp:assembleDebug :app:assembleAdsBenchmark :app:assembleOfflineBenchmark :macrobenchmark:assembleAdsBenchmark :macrobenchmark:assembleOfflineBenchmark
+        run: ./gradlew :fixtureapp:assembleDebug :app:assembleAdsBenchmark :app:assembleOfflineBenchmark :macrobenchmark:assembleAdsBenchmark :macrobenchmark:assembleOfflineBenchmark :app:assembleAdsNonMinifiedBenchmark :macrobenchmark:assembleAdsNonMinifiedBenchmark
 
       - name: Drive the minified build
         uses: reactivecircus/android-emulator-runner@v2
@@ -147,7 +147,7 @@ jobs:
           script: |
             adb install -r fixtureapp/build/outputs/apk/debug/fixtureapp-debug.apk
             adb logcat -G 64M; adb logcat -c
-            status=0; P=fr.corsicajack.seekmind.macrobenchmark; ./gradlew :macrobenchmark:connectedOfflineBenchmarkAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=$P.MinifiedAppTest || status=1; ./gradlew :macrobenchmark:connectedAdsBenchmarkAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=$P.MinifiedAppTest,$P.BaselineProfileGenerator,$P.StartupBenchmark#coldStartWithoutCompilation || status=1; scripts/check-test-results.sh macrobenchmark/build/outputs/androidTest-results/connected || status=1; mkdir -p build/device; adb logcat -d -v threadtime > build/device/minified-logcat-all.txt || true; pids=$(grep -oE 'Start proc [0-9]+:fr\.corsicajack\.seekmind\.macrobenchmark/' build/device/minified-logcat-all.txt | grep -oE '[0-9]+' | paste -sd'|'); awk -v p="^($pids)$" '$3 !~ p' build/device/minified-logcat-all.txt > build/device/minified-logcat.txt; scripts/check-logcat-content.sh build/device/minified-logcat.txt || status=1; exit $status
+            status=0; P=fr.corsicajack.seekmind.macrobenchmark; ./gradlew :macrobenchmark:connectedOfflineBenchmarkAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=$P.MinifiedAppTest || status=1; ./gradlew :macrobenchmark:connectedAdsBenchmarkAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=$P.MinifiedAppTest,$P.StartupBenchmark#coldStartWithoutCompilation || status=1; ./gradlew :macrobenchmark:connectedAdsNonMinifiedBenchmarkAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=$P.BaselineProfileGenerator || status=1; scripts/check-test-results.sh macrobenchmark/build/outputs/androidTest-results/connected || status=1; mkdir -p build/device; adb logcat -d -v threadtime > build/device/minified-logcat-all.txt || true; pids=$(grep -oE 'Start proc [0-9]+:fr\.corsicajack\.seekmind\.macrobenchmark/' build/device/minified-logcat-all.txt | grep -oE '[0-9]+' | paste -sd'|'); awk -v p="^($pids)$" '$3 !~ p' build/device/minified-logcat-all.txt > build/device/minified-logcat.txt; scripts/check-logcat-content.sh build/device/minified-logcat.txt || status=1; exit $status
 
       - name: Upload reports
         if: always()

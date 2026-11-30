@@ -158,7 +158,11 @@ class SeekMindDevice {
     }
 
     /** A tab of the navigation bar, by its label. */
-    fun openTab(label: String) = click(By.text(label).pkg(APP))
+    fun openTab(label: String) {
+        // After a search the keyboard may still cover the navigation bar: back closes it first.
+        if (device.wait(Until.hasObject(By.text(label).pkg(APP)), POLL_MS) != true) device.pressBack()
+        click(By.text(label).pkg(APP))
+    }
 
     fun awaitShown(selector: BySelector) {
         await(selector.pkg(APP))

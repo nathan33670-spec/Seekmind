@@ -150,6 +150,13 @@ ONNX Runtime (vecteur de la requête) et WorkManager (maintenance planifiée au 
 si l'application affiche une base illisible ou une recherche en échec. Les écrans sont trouvés par leurs
 textes anglais, la langue des émulateurs de la CI.
 
+Le même module mesure le démarrage à froid jusqu'à l'écran de recherche (`StartupBenchmark`, ENF-PERF-06 :
+`timeToFullDisplayMs`, l'écran de recherche se déclarant dessiné par `ReportDrawn`) et génère le profil de
+référence (`BaselineProfileGenerator`, sur le build `nonMinifiedBenchmark` : le profil nomme les classes
+comme les sources, et R8 le réécrit à chaque build `release`). Le profil est copié de l'artefact du job dans
+`app/src/main/baseline-prof.txt` ; il est régénéré quand le démarrage ou la recherche changent. Les
+chiffres de l'émulateur sont indicatifs ; ceux du téléphone de test sont consignés à M10-01.
+
 Job `emulator-minified`, API 36, variantes `offline` puis `ads`. Le plugin Android peut déclarer réussie
 une exécution dont l'instrumentation a planté avant le premier test : `scripts/check-test-results.sh`
 relit les rapports JUnit et fait échouer le job dans ce cas. Le journal système est contrôlé comme

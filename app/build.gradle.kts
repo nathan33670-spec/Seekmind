@@ -73,6 +73,18 @@ android {
                 abiFilters += "x86_64" // CI emulators: :macrobenchmark drives this minified build there
             }
         }
+        // The baseline profile is generated on this build (ticket M10-04): `release` without R8, so that the
+        // profile names the classes and methods as the sources do, and R8 rewrites them for each release.
+        create("nonMinifiedBenchmark") {
+            initWith(getByName("release"))
+            isMinifyEnabled = false
+            isShrinkResources = false
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += listOf("release")
+            ndk {
+                abiFilters += "x86_64"
+            }
+        }
     }
 
     buildFeatures {

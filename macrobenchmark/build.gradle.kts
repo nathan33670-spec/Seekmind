@@ -25,12 +25,18 @@ android {
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += listOf("release")
         }
+        // BaselineProfileGenerator runs on the build of :app with the same name: release without R8.
+        create("nonMinifiedBenchmark") {
+            isDebuggable = true
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += listOf("release")
+        }
     }
 }
 
-// Only the `benchmark` build of :app is tested here; its debug build has the instrumented suites.
+// Only the `benchmark` builds of :app are tested here; its debug build has the instrumented suites.
 androidComponents {
-    beforeVariants { it.enable = it.buildType == "benchmark" }
+    beforeVariants { it.enable = it.buildType == "benchmark" || it.buildType == "nonMinifiedBenchmark" }
 }
 
 dependencies {

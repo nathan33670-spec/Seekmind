@@ -305,7 +305,8 @@ l'annonce récompensée.
   une variante sont dans `app/src/ads/` et `app/src/offline/` : liaison Hilt de `RewardProvider`,
   compléments de manifeste, valeurs de configuration. **Aucun autre module n'a de code par variante.**
 - **Types de build :** `debug` (suffixe `.debug`, clés et annonces de test, crochets de test) ; `release`
-  (R8, réduction des ressources) ; `benchmark` (dérivé de `release`, pour Macrobenchmark).
+  (R8, réduction des ressources) ; `benchmark` (dérivé de `release`, pour Macrobenchmark) ;
+  `nonMinifiedBenchmark` (`release` sans R8, pour générer le profil de référence sous les noms des sources).
 - Variantes construites en CI : `adsDebug`, `adsRelease`, `offlineDebug`, `offlineRelease`. Les tests JVM
   tournent sur `adsDebug` ; les tests propres à `offline` sur `offlineDebug`.
 - **ABI :** `arm64-v8a` et `armeabi-v7a` en production ; `x86_64` en plus pour `debug` (émulateur).
