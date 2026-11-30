@@ -1,5 +1,6 @@
 package fr.corsicajack.seekmind.macrobenchmark
 
+import android.os.SystemClock
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
 import org.junit.After
@@ -34,11 +35,19 @@ class MinifiedAppTest {
         // The result shows the captured text, which the query alone does not contain.
         seekMind.searchUntilFound("zanzibar", By.textContains("SEEKMIND_FIXTURE_PLAIN"), plain)
 
-        // Text only visible as pixels: stored through the OCR of ML Kit.
+        // Text only visible as pixels: stored through the OCR of ML Kit. The sparse plain screen may have used
+        // an OCR, and the policy allows the next one only after its minimal interval (OcrConfig.minIntervalMs,
+        // docs/specs/ocr.md §5), as in E2E-05: a known rule rather than an arbitrary delay.
+        SystemClock.sleep(OCR_MIN_INTERVAL_MS)
         val image = { seekMind.openFixture("ImageTextActivity", By.pkg(SeekMindDevice.FIXTURE)) }
         image()
         seekMind.searchUntilFound("4821", By.textContains("SEEKMIND IMAGE"), image)
 
         seekMind.failIfBroken()
+    }
+
+    private companion object {
+        /** OcrConfig.minIntervalMs of the build under test, which this test cannot read. */
+        const val OCR_MIN_INTERVAL_MS = 5_000L
     }
 }
