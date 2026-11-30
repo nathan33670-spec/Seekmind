@@ -118,6 +118,15 @@
             tools:ignore="MissingClass"
             tools:node="remove" />
 
+        <!-- ONNX Runtime telemetry (INV-08): the library ships a provider that starts its 1DS HTTP
+             client when the application starts. It is removed in both variants, so no code of ONNX
+             Runtime runs before the first inference, and its telemetry never has a client to send with.
+             gradle/removed-components.txt keeps it out of every release manifest. -->
+        <provider
+            android:name="ai.onnxruntime.TelemetryInitializer"
+            android:authorities="${applicationId}.onnxruntime_telemetry_initializer"
+            tools:node="remove" />
+
         <!-- Every activity of the application has a secure window (EF-PRIV-11, ticket M6-07). This
              translucent activity of Google Play services, brought by ML Kit, only shows the dialogs
              that resolve a missing Play services; the bundled ML Kit model never opens it. -->

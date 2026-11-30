@@ -35,6 +35,7 @@ class AppGuardsConventionPlugin : Plugin<Project> {
                 mergedManifest.set(variant.artifacts.get(SingleArtifact.MERGED_MANIFEST))
                 permissionAllowlist.set(gradleDir.file("permission-allowlist-$flavor.txt"))
                 exportedAllowlist.set(gradleDir.file("exported-allowlist.txt"))
+                removedComponents.set(gradleDir.file("removed-components.txt"))
                 accessibilityConfigs.from(
                     rootProject.fileTree(rootProject.projectDir) {
                         include("**/src/main/res/xml/accessibility_service_config.xml")
