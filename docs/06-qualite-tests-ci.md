@@ -96,6 +96,24 @@ Configurator.getInstance().uiAutomationFlags =
 | E2E-20 | Variante `ads` : démarrer l'application, capturer un écran, lancer une recherche | Aucun octet émis par l'application (`NetworkSilenceTest`) |
 | E2E-21 | Importer un pack de test (`FileModelPackInstaller`) et l'activer | Vecteurs recalculés avec le nouveau modèle ; recherche lexicale disponible pendant le recalcul |
 
+**E2E-18, joué par `adb` (M10-06).** Une instrumentation arrête le paquet à son début et à sa fin : la
+mort du processus ne se simule donc pas depuis un test. `scripts/e2e/process-death.sh` déroule le scénario :
+1. `ProcessDeathE2ETest#prepare` enregistre le consentement et la seule famille de l'application de test (« messageries ») ;
+2. le script active le service, qui démarre un processus sans instrumentation, et ouvre `PlainTextActivity` ;
+3. il tue ce processus par `kill -9` (root de l'émulateur), comme le fait le système quand la mémoire manque ;
+4. il affiche le lanceur, que SeekMind ignore, puis attend que le système relance SeekMind sous un nouveau numéro
+   de processus, et ouvre `EditableActivity` ;
+5. `ProcessDeathE2ETest#verify` vérifie dans la base que l'écran ouvert après la mort est mémorisé et que
+   celui d'avant est toujours là.
+
+Aucune attente à durée fixe : le script attend la ligne de journal `capture_stored` ou
+`capture_deduplicated` du pipeline (builds `debug`), ou le nouveau processus, jusqu'à une échéance. Les
+étapes portent `@AdbDriven` et sont exclues des suites (`notAnnotation`). L'arrêt du processus au milieu
+d'une capture, d'un lot d'embeddings ou d'une purge ne laisse rien à moitié : chacune de ces écritures
+tient en une transaction ([stockage §4](specs/stockage.md)), que SQLite annule si elle n'est pas validée.
+`InterruptionTest` le vérifie pour une capture : une base pleine (`PRAGMA max_page_count`) interrompt
+l'écriture de ses fragments, et rien n'en reste.
+
 Les tests qui remplacent une liaison (`@HiltAndroidTest`, E2E-15) tournent à part, avec l'application
 de test de Hilt (`-Pseekmind.hiltTests=true`, lanceur `SeekMindHiltTestRunner`). La classe de
 l'application est choisie une fois par processus : les autres tests de `:app` gardent l'application

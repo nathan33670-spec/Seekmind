@@ -479,7 +479,9 @@ aucune statistique d'usage n'est planifiée ni émise ([ocr §4.1](specs/ocr.md)
 - Les erreurs attendues (arbre indisponible, capture d'écran refusée, jeton invalide, annonce
   indisponible) sont des valeurs (`Outcome`), pas des exceptions. Le pipeline de capture ne propage
   jamais d'exception au service : une capture ratée est comptée et abandonnée.
-- `SmLog` : en `release`, niveaux WARN et ERROR seulement, sans contenu utilisateur (INV-07). Une
+- `SmLog` : en `release`, niveaux WARN et ERROR seulement ; en `debug`, à partir d'INFO dans logcat
+  (`SeekMindBaseApplication` abaisse le seuil de `SmLog`, mais `java.util.logging` filtre DEBUG sous
+  Android). Jamais de contenu utilisateur (INV-07). Une
   entrée n'est qu'un nom d'événement constant et des mesures numériques ; une exception est réduite au
   nom de sa classe, car son message peut citer du texte capturé. `SmLog` écrit par `java.util.logging`,
   qu'Android redirige vers logcat : `core:common` reste en JVM pur et `android.util.Log` n'apparaît
