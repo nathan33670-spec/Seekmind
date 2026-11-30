@@ -1,0 +1,44 @@
+package fr.corsicajack.seekmind.macrobenchmark
+
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.uiautomator.By
+import org.junit.After
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/**
+ * The minified build works end to end (ticket M10-04, docs/06-qualite-tests-ci.md §4.3): onboarding,
+ * capture of the fixture's screens by the accessibility service, keyword and semantic search on the
+ * encrypted database. It goes through every library that R8 could break: Hilt and Compose (every screen),
+ * Room and SQLCipher (storage), ML Kit (the text of an image), ONNX Runtime (the query vector) and
+ * WorkManager (maintenance scheduled at start).
+ */
+@RunWith(AndroidJUnit4::class)
+class MinifiedAppTest {
+    private val seekMind = SeekMindDevice()
+
+    @Before
+    fun setUp() = seekMind.reset()
+
+    @After
+    fun tearDown() = seekMind.reset()
+
+    @Test
+    fun aScreenSeenIsFoundAgain() {
+        seekMind.launch()
+        seekMind.completeOnboarding()
+
+        val plain = { seekMind.openFixture("PlainTextActivity", By.textContains("zanzibar")) }
+        plain()
+        // The result shows the captured text, which the query alone does not contain.
+        seekMind.searchUntilFound("zanzibar", By.textContains("SEEKMIND_FIXTURE_PLAIN"), plain)
+
+        // Text only visible as pixels: stored through the OCR of ML Kit.
+        val image = { seekMind.openFixture("ImageTextActivity", By.pkg(SeekMindDevice.FIXTURE)) }
+        image()
+        seekMind.searchUntilFound("4821", By.textContains("SEEKMIND IMAGE"), image)
+
+        seekMind.failIfBroken()
+    }
+}

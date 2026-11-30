@@ -82,4 +82,17 @@ class ModuleGraphRulesTest {
             ).single().contains(":benchmark may only measure core modules"),
         )
     }
+
+    @Test
+    fun `the macrobenchmark module only drives the built application`() {
+        assertEquals(emptyList(), violations(":macrobenchmark|testedApks|:app"))
+        assertTrue(
+            violations(":macrobenchmark|implementation|:app").single()
+                .contains(":macrobenchmark may only drive the built APK of :app"),
+        )
+        assertTrue(
+            violations(":macrobenchmark|implementation|:core:database").single()
+                .contains(":macrobenchmark may only drive the built APK of :app"),
+        )
+    }
 }

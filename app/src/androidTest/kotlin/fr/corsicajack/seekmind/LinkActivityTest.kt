@@ -56,7 +56,6 @@ class LinkActivityTest {
     fun tearDown() = runBlocking<Unit> { store.clearLicense() }
 
     @Test
-    @DebugKeyring
     fun theCodeOfALinkIsActivatedOnlyOnceConfirmed() = runBlocking<Unit> {
         launch("seekmind://activate?t=${vector("valid")}").use {
             compose.onNodeWithTag(LINK_CONFIRM_TAG).assertIsDisplayed()

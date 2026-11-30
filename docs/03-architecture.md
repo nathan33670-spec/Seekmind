@@ -81,6 +81,7 @@ flowchart LR
 | `:feature:settings` | Réglages, langues, diagnostic | idem |
 | `:feature:paywall` | Feuille de crédits, activation | idem |
 | `:modelpack_multi` | Pack d'assets à la demande contenant le modèle multilingue | — |
+| `:macrobenchmark` | Tests en boîte noire et mesures du build minifié : pilote l'APK `benchmark` de `:app` depuis son propre processus, sans partager ses classes (outillage de test, jamais livré) | `MinifiedAppTest`, `SeekMindDevice` |
 | `:fixtureapp` | Application de test (non publiée) | activités de [06 §3](06-qualite-tests-ci.md#3-application-de-test) |
 
 Hors Gradle : `build-logic/` (plugins de convention), `tools/model/` et `tools/license/` (Python),
@@ -314,9 +315,9 @@ l'annonce récompensée.
   `tools/model` et jamais committés.
 - **Signature :** clé d'import locale hors dépôt, Play App Signing ([04 §3](04-prerequis.md#3-clés-et-secrets)).
 - **R8 :** règles de conservation pour ONNX Runtime (JNI, `engine/embedding/consumer-rules.pro`) ;
-  SQLCipher, ML Kit, Room et Hilt apportent les leurs. Les tests instrumentés de `:app` s'exécutent
-  aussi sur le build `benchmark`, minifié comme `release`, pour détecter les suppressions abusives
-  ([06 §4.2](06-qualite-tests-ci.md#42-scénarios)).
+  SQLCipher, ML Kit, Room et Hilt apportent les leurs. Le module `:macrobenchmark` pilote le build
+  `benchmark`, minifié comme `release`, de l'extérieur, pour détecter les suppressions abusives
+  ([06 §4.3](06-qualite-tests-ci.md#43-build-minifié)).
 
 ## 10. Manifeste cible et garde-fous
 

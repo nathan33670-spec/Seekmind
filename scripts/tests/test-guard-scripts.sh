@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Tests of scripts/check-forbidden-apis.sh, scripts/check-elf-alignment.sh (ticket M0-04) and
 # scripts/check-logcat-content.sh (ticket M10-05), scripts/check-site.sh (ticket M11-02) and
-# scripts/check-store-listing.sh (ticket M11-01).
+# scripts/check-store-listing.sh (ticket M11-01) and scripts/check-test-results.sh (ticket M10-04).
 # Each guard must accept a compliant input and reject a non-compliant one.
 set -uo pipefail
 
@@ -117,6 +117,43 @@ expect "logcat: a log without captured content passes" 0 "$repo/scripts/check-lo
 expect "logcat: a distinctive word of the fixture is rejected, whatever its case" 1 "$repo/scripts/check-logcat-content.sh" "$leak"
 expect "logcat: the test runner's own failure messages are left out" 0 "$repo/scripts/check-logcat-content.sh" "$runner"
 expect "logcat: a missing log is an error" 2 "$repo/scripts/check-logcat-content.sh" "$work/absent.txt"
+
+# --- check-test-results.sh --------------------------------------------------------------------
+results() { put "$work/$1/flavors/ads/TEST-emulator.xml"; echo "$work/$1"; }
+green="$(results results-green <<'X'
+<testsuites><testsuite name="a" tests="2" failures="0" errors="0" skipped="1">
+  <testcase name="aScreenSeenIsFoundAgain" classname="fr.corsicajack.seekmind.macrobenchmark.MinifiedAppTest" time="61.2" />
+  <testcase name="later" classname="fr.corsicajack.seekmind.macrobenchmark.MinifiedAppTest"><skipped /></testcase>
+</testsuite></testsuites>
+X
+)"
+crashed="$(results results-crashed <<'X'
+<testsuites><testsuite name="android-test" tests="1" failures="1" errors="0" skipped="0">
+  <testcase name="testRunFailed" classname="android-test" time="0.000">
+    <failure>Test run failed to complete. Instrumentation run failed due to Process crashed.</failure>
+  </testcase>
+</testsuite></testsuites>
+X
+)"
+failed="$(results results-failed <<'X'
+<testsuites><testsuite name="a" tests="1" failures="1" errors="0" skipped="0">
+  <testcase name="aScreenSeenIsFoundAgain" classname="MinifiedAppTest"><failure message="Not shown">trace</failure></testcase>
+</testsuite></testsuites>
+X
+)"
+skipped="$(results results-skipped <<'X'
+<testsuites><testsuite name="a" tests="1" failures="0" errors="0" skipped="1">
+  <testcase name="later" classname="MinifiedAppTest"><skipped /></testcase>
+</testsuite></testsuites>
+X
+)"
+mkdir -p "$work/results-empty"
+expect "test results: passed tests pass" 0 "$repo/scripts/check-test-results.sh" "$green"
+expect "test results: a crashed instrumentation reported as success is rejected" 1 "$repo/scripts/check-test-results.sh" "$crashed"
+expect "test results: a failed test is rejected" 1 "$repo/scripts/check-test-results.sh" "$failed"
+expect "test results: a run where no test passed is rejected" 1 "$repo/scripts/check-test-results.sh" "$skipped"
+expect "test results: a run without reports is rejected" 1 "$repo/scripts/check-test-results.sh" "$work/results-empty"
+expect "test results: a missing directory is an error" 2 "$repo/scripts/check-test-results.sh" "$work/results-absent"
 
 # --- check-elf-alignment.sh --------------------------------------------------------------------
 if command -v gcc >/dev/null && command -v objdump >/dev/null; then

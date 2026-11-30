@@ -89,14 +89,14 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-  # The app's instrumented suite once more, on the `benchmark` build: release, shrunk and renamed by R8,
-  # signed with the debug key (ticket M10-04, architecture §9). It catches a class, member or resource
-  # that R8 removes or renames although JNI, reflection or a library still needs it. The tests of the
-  # debug licence key (@DebugKeyring) run on the debug build only: a release build rightly refuses it.
+  # The minified build, as published: release, shrunk and renamed by R8, here signed with the debug key
+  # (`benchmark` build type, ticket M10-04, docs/06-qualite-tests-ci.md §4.3). :macrobenchmark drives it
+  # from its own process, with UI Automator: onboarding, capture of the fixture's screens, search. A class,
+  # member or resource that R8 removes or renames although JNI, reflection or a library needs it breaks it.
   emulator-minified:
     name: Emulator API 36 (minified)
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -122,12 +122,12 @@ jobs:
       - name: Embedding models
         uses: ./.github/actions/model-artifacts
         with:
-          models: fr multi
+          models: fr
 
       - name: Build the fixture app and the minified APKs
-        run: ./gradlew -Pseekmind.testBuildType=benchmark :fixtureapp:assembleDebug :app:assembleAdsBenchmark :app:assembleAdsBenchmarkAndroidTest :app:assembleOfflineBenchmark :app:assembleOfflineBenchmarkAndroidTest
+        run: ./gradlew :fixtureapp:assembleDebug :app:assembleAdsBenchmark :app:assembleOfflineBenchmark :macrobenchmark:assembleAdsBenchmark :macrobenchmark:assembleOfflineBenchmark
 
-      - name: Run the instrumented suite on the minified build
+      - name: Drive the minified build
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 36
@@ -135,11 +135,12 @@ jobs:
           arch: x86_64
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          # One variant after the other: both install the same application id. The Gradle plugin can report
+          # a crashed instrumentation as a success, so the reports themselves are checked.
           script: |
             adb install -r fixtureapp/build/outputs/apk/debug/fixtureapp-debug.apk
-            adb shell mkdir -p /data/local/tmp/seekmind/multi && adb push tools/model/out/multi/model.onnx /data/local/tmp/seekmind/multi/model.onnx && adb push tools/model/out/multi/vocab.bin /data/local/tmp/seekmind/multi/vocab.bin
             adb logcat -G 64M; adb logcat -c
-            status=0; ./gradlew -Pseekmind.testBuildType=benchmark :app:connectedOfflineBenchmarkAndroidTest -Pandroid.testInstrumentationRunnerArguments.notAnnotation=dagger.hilt.android.testing.HiltAndroidTest,fr.corsicajack.seekmind.DebugKeyring || status=1; mkdir -p build/device/app-offline-minified && cp -r app/build/outputs/androidTest-results build/device/app-offline-minified/ || true; ./gradlew -Pseekmind.testBuildType=benchmark :app:connectedAdsBenchmarkAndroidTest -Pandroid.testInstrumentationRunnerArguments.notClass=fr.corsicajack.seekmind.NetworkSilenceTest -Pandroid.testInstrumentationRunnerArguments.notAnnotation=dagger.hilt.android.testing.HiltAndroidTest,fr.corsicajack.seekmind.DebugKeyring || status=1; mkdir -p build/device/app-ads-minified && cp -r app/build/outputs/androidTest-results build/device/app-ads-minified/ || true; ./gradlew -Pseekmind.testBuildType=benchmark :app:connectedAdsBenchmarkAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=fr.corsicajack.seekmind.NetworkSilenceTest || status=1; adb logcat -d -v threadtime > build/device/app-logcat-minified.txt || true; scripts/check-logcat-content.sh build/device/app-logcat-minified.txt || status=1; exit $status
+            status=0; for variant in Offline Ads; do ./gradlew :macrobenchmark:connected${variant}BenchmarkAndroidTest || status=1; done; scripts/check-test-results.sh macrobenchmark/build/outputs/androidTest-results/connected || status=1; mkdir -p build/device; adb logcat -d -v threadtime > build/device/minified-logcat.txt || true; scripts/check-logcat-content.sh build/device/minified-logcat.txt || status=1; exit $status
 
       - name: Upload reports
         if: always()
@@ -148,8 +149,8 @@ jobs:
           name: device-tests-minified
           path: |
             build/device/**
-            app/build/reports/androidTests/**
-            app/build/outputs/androidTest-results/**
+            macrobenchmark/build/reports/androidTests/**
+            macrobenchmark/build/outputs/androidTest-results/**
             app/build/outputs/mapping/**
           if-no-files-found: ignore
           retention-days: 14

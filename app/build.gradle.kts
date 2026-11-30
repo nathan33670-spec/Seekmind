@@ -70,15 +70,10 @@ android {
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += listOf("release")
             ndk {
-                abiFilters += "x86_64" // CI emulators: the instrumented suite runs on this minified build too
+                abiFilters += "x86_64" // CI emulators: :macrobenchmark drives this minified build there
             }
-            testProguardFiles("proguard-test-rules.pro")
         }
     }
-
-    // The instrumented suite runs on `debug`, and once more on the minified `benchmark` build, which R8
-    // shrinks like `release` (ticket M10-04, architecture §9): -Pseekmind.testBuildType=benchmark.
-    testBuildType = providers.gradleProperty("seekmind.testBuildType").getOrElse("debug")
 
     buildFeatures {
         buildConfig = true

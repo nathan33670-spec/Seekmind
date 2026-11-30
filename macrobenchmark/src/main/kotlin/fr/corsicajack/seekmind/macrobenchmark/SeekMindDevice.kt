@@ -1,0 +1,142 @@
+package fr.corsicajack.seekmind.macrobenchmark
+
+import android.app.UiAutomation
+import android.content.Intent
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.BySelector
+import androidx.test.uiautomator.Configurator
+import androidx.test.uiautomator.Direction
+import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.UiObject2
+import androidx.test.uiautomator.Until
+
+/**
+ * Drives the minified SeekMind from outside its process, as a user would (ticket M10-04): the screens are
+ * found by their English texts, the language of the CI emulators. Nothing here reads SeekMind's classes
+ * or database: the build under test is the shrunk and renamed one.
+ */
+class SeekMindDevice {
+    init {
+        // Before the first UiAutomation: otherwise SeekMind's accessibility service is suppressed.
+        Configurator.getInstance().uiAutomationFlags = UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES
+    }
+
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+    val device: UiDevice = UiDevice.getInstance(instrumentation)
+
+    fun shell(command: String): String = device.executeShellCommand(command)
+
+    /** A fresh install as far as SeekMind knows: no data, service off. */
+    fun reset() {
+        disableService()
+        shell("am force-stop $FIXTURE")
+        shell("pm clear $APP")
+    }
+
+    fun enableService() {
+        shell("settings put secure enabled_accessibility_services $SERVICE")
+        shell("settings put secure accessibility_enabled 1")
+    }
+
+    fun disableService() {
+        shell("settings delete secure enabled_accessibility_services")
+        shell("settings put secure accessibility_enabled 0")
+    }
+
+    fun launch() {
+        val context = instrumentation.context
+        val intent = checkNotNull(context.packageManager.getLaunchIntentForPackage(APP)) { "$APP is not installed" }
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        context.startActivity(intent)
+        check(device.wait(Until.hasObject(By.pkg(APP).depth(0)), TIMEOUT_MS)) { "SeekMind did not start" }
+    }
+
+    /**
+     * The whole onboarding (docs/specs/ui-ux.md §3.1): introduction skipped, disclosure read to the end and
+     * accepted, the four families kept, the service turned on from the shell, no lock, no language pack.
+     */
+    fun completeOnboarding() {
+        click(By.text("Skip"))
+
+        await(By.text(DISCLOSURE_TITLE))
+        var scrolls = 0
+        while (!await(ACCEPT).isEnabled) {
+            check(scrolls++ < MAX_SCROLLS) { "« I agree » stayed disabled after scrolling the disclosure" }
+            device.findObject(By.scrollable(true).pkg(APP))?.scroll(Direction.DOWN, 1f)
+        }
+        click(ACCEPT)
+
+        await(By.text("What do you want to remember?"))
+        click(By.text("Continue"))
+
+        await(By.text("Open the settings"))
+        enableService()
+        await(By.text("Memorisation is on"))
+        click(By.text("Continue"))
+
+        await(By.textStartsWith("Protect SeekMind"))
+        click(By.text("Later"))
+
+        // Offered because no language of the emulator is French.
+        await(By.text("Search in other languages"))
+        click(By.text("Later"))
+
+        await(SEARCH_FIELD)
+    }
+
+    /** Opens a screen of the fixture app and waits until it shows [marker]. */
+    fun openFixture(activity: String, marker: BySelector) {
+        shell("am start -W -n $FIXTURE/.$activity")
+        await(marker)
+    }
+
+    /**
+     * Searches [query] from SeekMind until a result shows [expected]. The capture is asynchronous and
+     * nothing outside the app tells when it is stored, so a search that finds nothing is repeated after
+     * the screen has been shown again.
+     */
+    fun searchUntilFound(query: String, expected: BySelector, showAgain: () -> Unit) {
+        repeat(SEARCH_ATTEMPTS) { attempt ->
+            launch()
+            val field = await(SEARCH_FIELD)
+            field.click()
+            field.text = query
+            device.pressEnter()
+            val found = device.wait(Until.hasObject(expected.pkg(APP)), TIMEOUT_MS) == true
+            failIfBroken()
+            if (found) return
+            check(attempt < SEARCH_ATTEMPTS - 1) { "No result for « $query » after $SEARCH_ATTEMPTS attempts" }
+            showAgain()
+        }
+    }
+
+    /** The states that only a broken build reaches: unreadable database, failed search. */
+    fun failIfBroken() {
+        for (text in BROKEN) check(!device.hasObject(By.text(text))) { "SeekMind shows « $text »" }
+    }
+
+    private fun await(selector: BySelector): UiObject2 =
+        checkNotNull(device.wait(Until.findObject(selector), TIMEOUT_MS)) { "Not shown: $selector" }
+
+    private fun click(selector: BySelector) = await(selector).click()
+
+    companion object {
+        const val APP = "fr.corsicajack.seekmind"
+        const val FIXTURE = "fr.corsicajack.seekmind.fixture"
+        const val SERVICE = "$APP/fr.corsicajack.seekmind.engine.capture.SeekMindAccessibilityService"
+
+        private const val DISCLOSURE_TITLE = "SeekMind needs to read what is shown on your screen"
+        private val ACCEPT = By.text("I agree").pkg(APP)
+        private val SEARCH_FIELD = By.clazz("android.widget.EditText").pkg(APP)
+        private val BROKEN = listOf(
+            "Your memory cannot be opened",
+            "The search failed",
+            "The search could not be completed",
+        )
+
+        private const val TIMEOUT_MS = 15_000L
+        private const val MAX_SCROLLS = 20
+        private const val SEARCH_ATTEMPTS = 4
+    }
+}

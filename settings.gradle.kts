@@ -50,3 +50,5 @@ include(":fixtureapp")
 
 // Microbenchmarks (ticket M1-07), test tooling like :fixtureapp.
 include(":benchmark")
+// Black-box tests and measurements of the minified application (ticket M10-04).
+include(":macrobenchmark")

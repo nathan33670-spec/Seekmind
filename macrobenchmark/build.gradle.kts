@@ -1,0 +1,39 @@
+plugins {
+    alias(libs.plugins.seekmind.android.test)
+}
+
+// Black-box tests of the minified build (ticket M10-04, docs/06-qualite-tests-ci.md §4.3): they drive the
+// `benchmark` APK of :app (release, shrunk and renamed by R8, signed with the debug key) from their own
+// process, with UI Automator, and share none of its classes.
+android {
+    targetProjectPath = ":app"
+    experimentalProperties["android.experimental.self-instrumenting"] = true
+
+    flavorDimensions += "network"
+    productFlavors {
+        create("ads") { dimension = "network" }
+        create("offline") { dimension = "network" }
+    }
+
+    buildTypes {
+        create("benchmark") {
+            isDebuggable = true
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += listOf("release")
+        }
+    }
+}
+
+// Only the `benchmark` build of :app is tested here; its debug build has the instrumented suites.
+androidComponents {
+    beforeVariants { it.enable = it.buildType == "benchmark" }
+}
+
+dependencies {
+    implementation(libs.androidx.test.runner)
+    implementation(libs.androidx.test.ext.junit)
+    implementation(libs.androidx.test.uiautomator)
+    implementation(libs.truth)
+    // UI Automator asks for an older coroutines; the version of the rest of the project is used.
+    implementation(libs.kotlinx.coroutines.core)
+}

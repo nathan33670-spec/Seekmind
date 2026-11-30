@@ -108,14 +108,34 @@ l'API 34 et sur l'heuristique d'image noire en API 30 (ADR-0008). La variante `o
 02 et 15 (sans publicité : crédits quotidiens, `DailyCreditsE2ETest`) ; ses tests tournent sur les
 trois niveaux d'API.
 
-**Build minifié** (ticket M10-04). Les tests de `:app` des deux variantes tournent une seconde fois, en
-API 36, sur le type de build `benchmark` : celui de `release`, réduit et renommé par R8, signé avec la
-clé de debug (`-Pseekmind.testBuildType=benchmark`, job `emulator-minified`). Ils détectent une classe,
-un membre ou une ressource que R8 supprime ou renomme alors que JNI, la réflexion ou une bibliothèque en a
-besoin. L'APK de test y est traité par R8 pour appeler l'application sous ses noms réduits, sans être
-lui-même réduit (`app/proguard-test-rules.pro`). Les tests qui activent un code de la clé de test
-`l-test` (`@DebugKeyring`) n'y tournent pas : un build `release` refuse cette clé, à raison ; ils
-tournent sur le build `debug`. Les tests `@HiltAndroidTest` restent propres au build `debug`.
+### 4.3 Build minifié
+
+R8 réduit et renomme le build `release`. Une classe ou un membre dont JNI, la réflexion ou une
+bibliothèque a besoin peut disparaître sans qu'aucun test du build `debug` ne s'en aperçoive (ticket
+M10-04). Les tests instrumentés ci-dessus ne peuvent pas tourner tels quels sur ce build : l'APK de
+test partage les bibliothèques de l'application, que R8 a retirées ou renommées, et lit ses classes
+internes. Il faudrait conserver presque tout le code pour les faire passer, et le contrôle ne vérifierait
+plus rien.
+
+Le module `:macrobenchmark` (`com.android.test`) pilote donc l'APK `benchmark` depuis son propre
+processus, avec UI Automator, sans partager aucune de ses classes. L'APK `benchmark` est le `release`
+signé avec la clé de debug, avec en plus `x86_64` pour les émulateurs. `MinifiedAppTest` :
+
+1. part d'une application sans données (`pm clear`) ;
+2. fait toute la présentation : divulgation lue jusqu'au bout et acceptée, familles, service activé
+   par commande shell, pas de verrou, pas de pack de langue ;
+3. ouvre `PlainTextActivity`, puis la retrouve par la recherche ;
+4. ouvre `ImageTextActivity`, puis retrouve par la recherche le texte de son image, lu par l'OCR.
+
+Le parcours passe par Hilt et Compose (chaque écran), Room et SQLCipher (stockage), ML Kit (OCR),
+ONNX Runtime (vecteur de la requête) et WorkManager (maintenance planifiée au démarrage). Le test échoue
+si l'application affiche une base illisible ou une recherche en échec. Les écrans sont trouvés par leurs
+textes anglais, la langue des émulateurs de la CI.
+
+Job `emulator-minified`, API 36, variantes `offline` puis `ads`. Le plugin Android peut déclarer réussie
+une exécution dont l'instrumentation a planté avant le premier test : `scripts/check-test-results.sh`
+relit les rapports JUnit et fait échouer le job dans ce cas. Le journal système est contrôlé comme
+pour les autres suites (`check-logcat-content.sh`).
 
 ## 5. Jeux de référence
 
