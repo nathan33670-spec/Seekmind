@@ -2,6 +2,7 @@ package fr.corsicajack.seekmind.macrobenchmark
 
 import android.app.UiAutomation
 import android.content.Intent
+import android.os.SystemClock
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
@@ -79,14 +80,15 @@ class SeekMindDevice {
         await(By.text("Memorisation is on"))
         click(By.text("Continue"))
 
-        await(By.textStartsWith("Protect SeekMind"))
-        click(By.text("Later"))
-
-        // Offered because no language of the emulator is French.
-        await(By.text("Search in other languages"))
-        click(By.text("Later"))
-
-        await(SEARCH_FIELD)
+        // The lock is offered only on a phone with a screen lock, the pack only when no language of the
+        // phone is French: each is left for later when shown, until the search screen.
+        repeat(OPTIONAL_STEPS + 1) {
+            if (firstShown(SEARCH_FIELD, OPTIONAL_STEP) == SEARCH_FIELD) return
+            val title = await(OPTIONAL_STEP).text
+            click(By.text("Later").pkg(APP))
+            device.wait(Until.gone(By.text(title).pkg(APP)), TIMEOUT_MS)
+        }
+        error("The onboarding did not end; ${screen()}")
     }
 
     /** Opens a screen of the fixture app and waits until it shows [marker]. */
@@ -120,6 +122,15 @@ class SeekMindDevice {
         for (text in BROKEN) check(!device.hasObject(By.text(text))) { "SeekMind shows « $text »" }
     }
 
+    /** The first of [selectors] that the screen shows, within the usual time. */
+    private fun firstShown(vararg selectors: BySelector): BySelector {
+        val end = SystemClock.uptimeMillis() + TIMEOUT_MS
+        while (SystemClock.uptimeMillis() < end) {
+            selectors.firstOrNull { device.wait(Until.hasObject(it), POLL_MS) == true }?.let { return it }
+        }
+        error("None of $selectors shown; ${screen()}")
+    }
+
     private fun await(selector: BySelector): UiObject2 =
         checkNotNull(device.wait(Until.findObject(selector), TIMEOUT_MS)) { "Not shown: $selector; ${screen()}" }
 
@@ -140,6 +151,11 @@ class SeekMindDevice {
         private val ACCEPT = By.text("I agree").pkg(APP)
         private val SCROLL_HINT = By.text("Scroll to the end of the text to agree.").pkg(APP)
         private val SEARCH_FIELD = By.clazz("android.widget.EditText").pkg(APP)
+        private val OPTIONAL_STEP = By.pkg(APP).text(
+            Pattern.compile("Protect SeekMind.*|Search in other languages"),
+        )
+        private const val OPTIONAL_STEPS = 2
+        private const val POLL_MS = 250L
         private val BROKEN = listOf(
             "Your memory cannot be opened",
             "The search failed",
