@@ -105,7 +105,8 @@ class SeekMindDevice {
     fun searchUntilFound(query: String, expected: BySelector, showAgain: () -> Unit) {
         // A BySelector is changed in place by pkg(): built once, before the attempts.
         val result = expected.pkg(APP)
-        repeat(SEARCH_ATTEMPTS) { attempt ->
+        val screens = mutableListOf<String>()
+        repeat(SEARCH_ATTEMPTS) {
             launch()
             val field = await(SEARCH_FIELD)
             field.click()
@@ -114,9 +115,10 @@ class SeekMindDevice {
             val found = device.wait(Until.hasObject(result), TIMEOUT_MS) == true
             failIfBroken()
             if (found) return
-            check(attempt < SEARCH_ATTEMPTS - 1) { "No result for « $query » after $SEARCH_ATTEMPTS attempts" }
+            screens += screen()
             showAgain()
         }
+        error("No result for « $query » after $SEARCH_ATTEMPTS attempts; ${screens.joinToString(" / ")}")
     }
 
     /** The states that only a broken build reaches: unreadable database, failed search. */
