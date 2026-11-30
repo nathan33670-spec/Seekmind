@@ -7,6 +7,10 @@ plugins {
 // process, with UI Automator, and share none of its classes.
 android {
     targetProjectPath = ":app"
+    defaultConfig {
+        // CI emulators: the startup figures are indicative there, the test phone gives the reference ones.
+        testInstrumentationRunnerArguments["androidx.benchmark.suppressErrors"] = "EMULATOR,LOW-BATTERY,UNLOCKED"
+    }
     experimentalProperties["android.experimental.self-instrumenting"] = true
 
     flavorDimensions += "network"
@@ -33,6 +37,7 @@ dependencies {
     implementation(libs.androidx.test.runner)
     implementation(libs.androidx.test.ext.junit)
     implementation(libs.androidx.test.uiautomator)
+    implementation(libs.androidx.benchmark.macro.junit4)
     implementation(libs.truth)
     // UI Automator asks for an older coroutines; the version of the rest of the project is used.
     implementation(libs.kotlinx.coroutines.core)

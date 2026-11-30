@@ -99,7 +99,7 @@ jobs:
   emulator-minified:
     name: Emulator API 36 (minified)
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -139,14 +139,15 @@ jobs:
           arch: x86_64
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          # One variant after the other: both install the same application id. The Gradle plugin can report
+          # One variant after the other: both install the same application id. The published variant, ads,
+          # also generates the baseline profile and measures the cold start (ENF-PERF-06, indicative here). The Gradle plugin can report
           # a crashed instrumentation as a success, so the reports themselves are checked. The log checked
           # for captured content leaves out the test process alone: UI Automator logs its selectors, which
           # name the fixture's words; every other process, SeekMind first, is checked.
           script: |
             adb install -r fixtureapp/build/outputs/apk/debug/fixtureapp-debug.apk
             adb logcat -G 64M; adb logcat -c
-            status=0; for variant in Offline Ads; do ./gradlew :macrobenchmark:connected${variant}BenchmarkAndroidTest || status=1; done; scripts/check-test-results.sh macrobenchmark/build/outputs/androidTest-results/connected || status=1; mkdir -p build/device; adb logcat -d -v threadtime > build/device/minified-logcat-all.txt || true; pids=$(grep -oE 'Start proc [0-9]+:fr\.corsicajack\.seekmind\.macrobenchmark/' build/device/minified-logcat-all.txt | grep -oE '[0-9]+' | paste -sd'|'); awk -v p="^($pids)$" '$3 !~ p' build/device/minified-logcat-all.txt > build/device/minified-logcat.txt; scripts/check-logcat-content.sh build/device/minified-logcat.txt || status=1; exit $status
+            status=0; P=fr.corsicajack.seekmind.macrobenchmark; ./gradlew :macrobenchmark:connectedOfflineBenchmarkAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=$P.MinifiedAppTest || status=1; ./gradlew :macrobenchmark:connectedAdsBenchmarkAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=$P.MinifiedAppTest,$P.BaselineProfileGenerator,$P.StartupBenchmark#coldStartWithoutCompilation || status=1; scripts/check-test-results.sh macrobenchmark/build/outputs/androidTest-results/connected || status=1; mkdir -p build/device; adb logcat -d -v threadtime > build/device/minified-logcat-all.txt || true; pids=$(grep -oE 'Start proc [0-9]+:fr\.corsicajack\.seekmind\.macrobenchmark/' build/device/minified-logcat-all.txt | grep -oE '[0-9]+' | paste -sd'|'); awk -v p="^($pids)$" '$3 !~ p' build/device/minified-logcat-all.txt > build/device/minified-logcat.txt; scripts/check-logcat-content.sh build/device/minified-logcat.txt || status=1; exit $status
 
       - name: Upload reports
         if: always()
@@ -157,6 +158,7 @@ jobs:
             build/device/**
             macrobenchmark/build/reports/androidTests/**
             macrobenchmark/build/outputs/androidTest-results/**
+            macrobenchmark/build/outputs/connected_android_test_additional_output/**
             app/build/outputs/mapping/**
           if-no-files-found: ignore
           retention-days: 14
