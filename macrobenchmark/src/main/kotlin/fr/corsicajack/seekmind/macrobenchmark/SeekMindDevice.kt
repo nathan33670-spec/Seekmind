@@ -59,13 +59,16 @@ class SeekMindDevice {
     fun completeOnboarding() {
         click(By.text("Skip"))
 
+        // « I agree » is enabled once the end of the text has been shown: scrolled down to its end first.
         await(By.text(DISCLOSURE_TITLE))
+        val text = await(By.scrollable(true).pkg(APP))
         var scrolls = 0
-        while (!await(ACCEPT).isEnabled) {
-            check(scrolls++ < MAX_SCROLLS) { "« I agree » stayed disabled after scrolling the disclosure" }
-            device.findObject(By.scrollable(true).pkg(APP))?.scroll(Direction.DOWN, 1f)
+        while (text.scroll(Direction.DOWN, 1f)) {
+            check(++scrolls < MAX_SCROLLS) { "The disclosure did not reach its end" }
         }
-        click(ACCEPT)
+        checkNotNull(device.wait(Until.findObject(ACCEPT.enabled(true)), TIMEOUT_MS)) {
+            "« I agree » stayed disabled at the end of the disclosure"
+        }.click()
 
         await(By.text("What do you want to remember?"))
         click(By.text("Continue"))
