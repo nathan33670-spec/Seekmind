@@ -44,6 +44,10 @@ abstract class VerifyManifestTask : DefaultTask() {
     @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val exportedAllowlist: RegularFileProperty
 
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val removedComponents: RegularFileProperty
+
     @get:InputFiles
     @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val accessibilityConfigs: ConfigurableFileCollection
@@ -61,6 +65,7 @@ abstract class VerifyManifestTask : DefaultTask() {
             applicationId = applicationId.get(),
             allowedPermissions = parseAllowlist(permissionAllowlist.get().asFile.readText()),
             exportedAllowlist = parseAllowlist(exportedAllowlist.get().asFile.readText()),
+            removedComponents = parseAllowlist(removedComponents.get().asFile.readText()),
         ) +
             accessibilityConfigs.files.sorted().flatMap {
                 ManifestRules.checkAccessibilityConfig(it.path, it.readText())

@@ -128,4 +128,20 @@ class ManifestRulesTest {
         )
         assertTrue(violations.single().contains("isAccessibilityTool"))
     }
+
+    @Test
+    fun `a removed library component is rejected, exported or not`() {
+        val withRemoved = ManifestRules.checkManifest(
+            manifest(""),
+            "app.id",
+            permissions,
+            exported,
+            listOf("lib.Provider"),
+        )
+        assertEquals(listOf("Component must be removed: provider lib.Provider"), withRemoved)
+        assertEquals(
+            emptyList(),
+            ManifestRules.checkManifest(manifest(""), "app.id", permissions, exported, listOf("lib.Other")),
+        )
+    }
 }

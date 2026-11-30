@@ -18,12 +18,15 @@ object ManifestRules {
      * @param allowedPermissions permission names; `${applicationId}` is replaced by [applicationId].
      * @param exportedAllowlist entries `component.Name`, then optionally `required.Permission`, then
      *   optionally `enabled=false` (the component must then be declared disabled).
+     * @param removedComponents names of library components that must not be in the manifest at all,
+     *   exported or not (library telemetry, INV-08).
      */
     fun checkManifest(
         manifestXml: String,
         applicationId: String,
         allowedPermissions: List<String>,
         exportedAllowlist: List<String>,
+        removedComponents: List<String> = emptyList(),
     ): List<String> {
         val root = parse(manifestXml)
         val violations = mutableListOf<String>()
@@ -38,9 +41,11 @@ object ManifestRules {
         val entries = exportedAllowlist.map { it.split(Regex("\\s+")) }
         val exported = entries.associate { parts -> parts[0] to parts.drop(1).firstOrNull { it != DISABLED } }
         val disabled = entries.filter { DISABLED in it.drop(1) }.map { it[0] }.toSet()
+        val removed = removedComponents.toSet()
         componentTags.forEach { tag ->
             root.elements(tag).forEach { component ->
                 val name = component.android("name")
+                if (name in removed) violations += "Component must be removed: $tag $name"
                 val exportedAttr = component.android("exported")
                 val hasFilter = component.getElementsByTagName("intent-filter").length > 0
                 val isExported = exportedAttr == "true" || (exportedAttr.isEmpty() && hasFilter)

@@ -444,8 +444,12 @@ publicitaires inutiles retirées :
 Dans les deux variantes, le manifeste commun retire les trois composants de transport de ML Kit
 (`TransportBackendDiscovery`, `JobInfoSchedulerService`, `AlarmManagerSchedulerBroadcastReceiver`) :
 aucune statistique d'usage n'est planifiée ni émise ([ocr §4.1](specs/ocr.md),
-[prototype S2](prototypes/S2-mlkit-sans-telemetrie.md)). La variante `offline` retire aussi
-`ACCESS_NETWORK_STATE`.
+[prototype S2](prototypes/S2-mlkit-sans-telemetrie.md)). Il retire aussi le fournisseur de
+télémétrie d'ONNX Runtime (`ai.onnxruntime.TelemetryInitializer`), qui démarre au lancement de
+l'application un client HTTP 1DS : aucun code d'ONNX Runtime ne s'exécute avant la première inférence, et
+sa télémétrie n'a aucun client pour émettre (INV-08). Ces composants sont listés dans
+`gradle/removed-components.txt` : la vérification du manifeste échoue si l'un d'eux réapparaît, par exemple
+après une mise à jour de bibliothèque. La variante `offline` retire aussi `ACCESS_NETWORK_STATE`.
 
 ### 10.3 Permissions admises dans le manifeste fusionné `release`
 
@@ -467,7 +471,7 @@ aucune statistique d'usage n'est planifiée ni émise ([ocr §4.1](specs/ocr.md)
 
 | Garde-fou | Vérifie | Créé par |
 |---|---|---|
-| `:app:verifyAdsReleaseManifest`, `:app:verifyOfflineReleaseManifest` | Permissions (§10.3) par variante (`gradle/permission-allowlist-*.txt`), composants exportés (INV-12, `gradle/exported-allowlist.txt` : un composant de bibliothèque n'y est admis que protégé par une permission système, comme `ProfileInstallReceiver` derrière `DUMP` ; seule exception : `AssetPackExtractionService`, tenu déclaré désactivé (`enabled=false`), [ADR-0012](adr/0012-composants-exportes-de-play-asset-delivery.md)), `allowBackup` et présence des règles d'extraction (`dataExtractionRules`, seules à bloquer le transfert d'appareil à appareil sous Android 12 et plus ; leur contenu est vérifié par `DataExtractionRulesTest`), capacités du service d'accessibilité (uniquement `canRetrieveWindowContent` et `canTakeScreenshot`) | M0-04 |
+| `:app:verifyAdsReleaseManifest`, `:app:verifyOfflineReleaseManifest` | Permissions (§10.3) par variante (`gradle/permission-allowlist-*.txt`), composants exportés (INV-12, `gradle/exported-allowlist.txt` : un composant de bibliothèque n'y est admis que protégé par une permission système, comme `ProfileInstallReceiver` derrière `DUMP` ; seule exception : `AssetPackExtractionService`, tenu déclaré désactivé (`enabled=false`), [ADR-0012](adr/0012-composants-exportes-de-play-asset-delivery.md)), `allowBackup` et présence des règles d'extraction (`dataExtractionRules`, seules à bloquer le transfert d'appareil à appareil sous Android 12 et plus ; leur contenu est vérifié par `DataExtractionRulesTest`), capacités du service d'accessibilité (uniquement `canRetrieveWindowContent` et `canTakeScreenshot`), absence des composants de télémétrie des bibliothèques (`gradle/removed-components.txt`, §10.2) | M0-04 |
 | `scripts/check-forbidden-apis.sh` | Motifs interdits dans les sources hors tests : API réseau et SDK en ligne **hors de `engine/ads`**, `WebView`, `MediaProjection`, `performGlobalAction`, `performAction(`, `dispatchGesture`, `GestureDescription`, `Bitmap.compress`, `MediaStore`, `android.util.Log` hors `core:common` ; dans `engine/ads` : `addKeyword`, `setContentUrl`, `setNeighboringContentUrls`, `addCustomTargeting` | M0-04, M8-03 |
 | `:app:verifyDependencies` | Dépendances d'exécution `release` de chaque variante ⊆ sa liste blanche (`gradle/dependency-allowlist-ads.txt`, `-offline.txt` ; groupes AndroidX, Kotlin et JetBrains admis en bloc, bibliothèques tierces une par une) | M0-04 |
 | `gradle/verification-metadata.xml` | Empreinte SHA-256 de chaque artefact téléchargé par Gradle (bibliothèques, plugins, outils) : un artefact absent ou différent fait échouer le build. Après l'ajout ou la mise à jour d'une dépendance : `./gradlew --write-verification-metadata sha256 <tâches de la CI>`, puis relecture du diff | M10-05 |
