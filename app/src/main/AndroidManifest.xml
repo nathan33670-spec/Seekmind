@@ -121,10 +121,13 @@
         <!-- ONNX Runtime telemetry (INV-08): the library ships a provider that starts its 1DS HTTP
              client when the application starts. It is removed in both variants, so no code of ONNX
              Runtime runs before the first inference, and its telemetry never has a client to send with.
-             gradle/removed-components.txt keeps it out of every release manifest. -->
+             gradle/removed-components.txt keeps it out of every release manifest. The class lives in a
+             dependency of :engine:embedding, outside the classpath lint inspects: MissingClass is ignored
+             on this removal marker only. -->
         <provider
             android:name="ai.onnxruntime.TelemetryInitializer"
             android:authorities="${applicationId}.onnxruntime_telemetry_initializer"
+            tools:ignore="MissingClass"
             tools:node="remove" />
 
         <!-- Every activity of the application has a secure window (EF-PRIV-11, ticket M6-07). This
