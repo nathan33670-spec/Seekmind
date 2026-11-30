@@ -10,6 +10,7 @@ import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
+import java.util.regex.Pattern
 
 /**
  * Drives the minified SeekMind from outside its process, as a user would (ticket M10-04): the screens are
@@ -67,7 +68,7 @@ class SeekMindDevice {
             check(++scrolls < MAX_SCROLLS) { "The disclosure did not reach its end" }
         }
         checkNotNull(device.wait(Until.findObject(ACCEPT.enabled(true)), TIMEOUT_MS)) {
-            "« I agree » stayed disabled at the end of the disclosure"
+            "« I agree » stayed disabled at the end of the disclosure; ${screen()}"
         }.click()
 
         await(By.text("What do you want to remember?"))
@@ -120,7 +121,13 @@ class SeekMindDevice {
     }
 
     private fun await(selector: BySelector): UiObject2 =
-        checkNotNull(device.wait(Until.findObject(selector), TIMEOUT_MS)) { "Not shown: $selector" }
+        checkNotNull(device.wait(Until.findObject(selector), TIMEOUT_MS)) { "Not shown: $selector; ${screen()}" }
+
+    /** What the screen shows, for the message of a failed wait: its package and its texts. */
+    private fun screen(): String {
+        val texts = device.findObjects(By.text(Pattern.compile(".+"))).mapNotNull { it.text }
+        return "screen of ${device.currentPackageName}: $texts"
+    }
 
     private fun click(selector: BySelector) = await(selector).click()
 
