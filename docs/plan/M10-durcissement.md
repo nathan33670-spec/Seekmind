@@ -123,7 +123,7 @@ protocole et l'outillage, puis corrige d'après les résultats.
 
 | Statut | Dépend de | Modules | Référence |
 |---|---|---|---|
-| À faire | M6, M8 | `app`, `benchmark` | [architecture §9](../03-architecture.md) · [ui-ux §7](../specs/ui-ux.md) · ENF-PERF-06 |
+| En cours | M6, M8 | `app`, `benchmark` | [architecture §9](../03-architecture.md) · [ui-ux §7](../specs/ui-ux.md) · ENF-PERF-06 |
 
 **À faire**
 

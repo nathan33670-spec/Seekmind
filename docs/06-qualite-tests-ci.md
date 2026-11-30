@@ -108,6 +108,15 @@ l'API 34 et sur l'heuristique d'image noire en API 30 (ADR-0008). La variante `o
 02 et 15 (sans publicité : crédits quotidiens, `DailyCreditsE2ETest`) ; ses tests tournent sur les
 trois niveaux d'API.
 
+**Build minifié** (ticket M10-04). Les tests de `:app` des deux variantes tournent une seconde fois, en
+API 36, sur le type de build `benchmark` : celui de `release`, réduit et renommé par R8, signé avec la
+clé de debug (`-Pseekmind.testBuildType=benchmark`, job `emulator-minified`). Ils détectent une classe,
+un membre ou une ressource que R8 supprime ou renomme alors que JNI, la réflexion ou une bibliothèque en a
+besoin. L'APK de test y est traité par R8 pour appeler l'application sous ses noms réduits, sans être
+lui-même réduit (`app/proguard-test-rules.pro`). Les tests qui activent un code de la clé de test
+`l-test` (`@DebugKeyring`) n'y tournent pas : un build `release` refuse cette clé, à raison ; ils
+tournent sur le build `debug`. Les tests `@HiltAndroidTest` restent propres au build `debug`.
+
 ## 5. Jeux de référence
 
 | Fichier (`testdata/`) | Produit par | Utilisé par |

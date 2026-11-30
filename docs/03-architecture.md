@@ -313,8 +313,10 @@ l'annonce récompensée.
   `multi` est dans le pack d'assets à la demande `:modelpack_multi`. Les deux sont produits par
   `tools/model` et jamais committés.
 - **Signature :** clé d'import locale hors dépôt, Play App Signing ([04 §3](04-prerequis.md#3-clés-et-secrets)).
-- **R8 :** règles de conservation pour ONNX Runtime (JNI), SQLCipher, ML Kit, Room, Hilt ; un test
-  instrumenté s'exécute sur le build `release` pour détecter les suppressions abusives.
+- **R8 :** règles de conservation pour ONNX Runtime (JNI, `engine/embedding/consumer-rules.pro`) ;
+  SQLCipher, ML Kit, Room et Hilt apportent les leurs. Les tests instrumentés de `:app` s'exécutent
+  aussi sur le build `benchmark`, minifié comme `release`, pour détecter les suppressions abusives
+  ([06 §4.2](06-qualite-tests-ci.md#42-scénarios)).
 
 ## 10. Manifeste cible et garde-fous
 

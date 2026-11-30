@@ -59,6 +59,7 @@ class MonetizationE2ETest {
     }
 
     @Test
+    @DebugKeyring
     fun anActivationLinkActivatesTheSearch() {
         val link = Intent(Intent.ACTION_VIEW, Uri.parse("seekmind://activate?t=${code()}"))
             .setClass(context, LinkActivity::class.java)
