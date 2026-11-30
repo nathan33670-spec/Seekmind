@@ -122,10 +122,11 @@ jobs:
       - name: Install Android SDK packages
         run: bash scripts/setup-android-sdk.sh
 
+      # Same model list as the job above: the cache key includes it, and a rebuild is avoided.
       - name: Embedding models
         uses: ./.github/actions/model-artifacts
         with:
-          models: fr
+          models: fr multi
 
       - name: Build the fixture app and the minified APKs
         run: ./gradlew :fixtureapp:assembleDebug :app:assembleAdsBenchmark :app:assembleOfflineBenchmark :macrobenchmark:assembleAdsBenchmark :macrobenchmark:assembleOfflineBenchmark
