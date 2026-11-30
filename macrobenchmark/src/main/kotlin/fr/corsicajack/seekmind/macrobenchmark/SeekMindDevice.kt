@@ -95,6 +95,11 @@ class SeekMindDevice {
     fun openFixture(activity: String, marker: BySelector) {
         shell("am start -W -n $FIXTURE/.$activity")
         await(marker)
+        // A screen is read once it has stayed still for CaptureConfig.quietMs (1.5 s, docs/specs/capture.md),
+        // and nothing outside the app tells when: the screen stays shown twice that long, then the search
+        // decides, with its own attempts.
+        device.waitForIdle()
+        SystemClock.sleep(SCREEN_SHOWN_MS)
     }
 
     /**
@@ -160,6 +165,7 @@ class SeekMindDevice {
         )
         private const val OPTIONAL_STEPS = 2
         private const val POLL_MS = 250L
+        private const val SCREEN_SHOWN_MS = 3_000L
         private val BROKEN = listOf(
             "Your memory cannot be opened",
             "The search failed",
