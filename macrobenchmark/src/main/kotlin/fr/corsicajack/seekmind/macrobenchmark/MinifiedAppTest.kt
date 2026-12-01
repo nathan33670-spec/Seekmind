@@ -3,6 +3,7 @@ package fr.corsicajack.seekmind.macrobenchmark
 import android.os.SystemClock
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
+import java.util.regex.Pattern
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -33,7 +34,7 @@ class MinifiedAppTest {
         val plain = { seekMind.openFixture("PlainTextActivity", By.textContains("zanzibar")) }
         plain()
         // The result shows the captured text, which the query alone does not contain.
-        seekMind.searchUntilFound("zanzibar", By.textContains("SEEKMIND_FIXTURE_PLAIN"), plain)
+        seekMind.searchUntilFound("plain", "zanzibar", By.textContains("SEEKMIND_FIXTURE_PLAIN"), plain)
 
         // Text only visible as pixels: stored through the OCR of ML Kit. The sparse plain screen may have used
         // an OCR, and the policy allows the next one only after its minimal interval (OcrConfig.minIntervalMs,
@@ -42,9 +43,22 @@ class MinifiedAppTest {
         val image = { seekMind.openFixture("ImageTextActivity", By.pkg(SeekMindDevice.FIXTURE)) }
         image()
         // The OCR reads a screen once per process (its memo): an attempt after a miss needs a new process.
-        seekMind.searchUntilFound("4821", By.textContains("SEEKMIND IMAGE")) {
+        seekMind.searchUntilFound("image", "4821", By.textContains("SEEKMIND IMAGE")) {
             seekMind.restart()
             image()
+        }
+
+        // The other screens, which use Compose, Hilt and Room on paths that the search does not take.
+        seekMind.openTab("Journal")
+        seekMind.awaitShown(By.text("SeekMind test fixtures"))
+        seekMind.openTab("Settings")
+        seekMind.awaitShown(By.text(Pattern.compile("Memorisation|Security|Activation")))
+        // The credits sheet: opening it prepares an ad in the ads variant (docs/specs/monetisation.md §3), which
+        // this test does not request; the offline variant has the same sheet without any ad.
+        if (!seekMind.hasInternetPermission()) {
+            seekMind.openTab("Search")
+            seekMind.click(By.desc(Pattern.compile(".*\\d+ search(es)? left.*")))
+            seekMind.awaitShown(By.text("Keep searching"))
         }
 
         seekMind.failIfBroken()

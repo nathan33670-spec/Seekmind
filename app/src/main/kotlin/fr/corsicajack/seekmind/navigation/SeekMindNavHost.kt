@@ -1,5 +1,6 @@
 package fr.corsicajack.seekmind.navigation
 
+import androidx.activity.compose.ReportDrawn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -50,6 +51,9 @@ fun SeekMindNavHost(
     val openHelp: () -> Unit = { navController.navigate(ServiceHelpRoute) }
     NavHost(navController = navController, startDestination = SearchRoute, modifier = modifier) {
         composable<SearchRoute> {
+            // The start is complete once the search screen is drawn: the end of the cold start that
+            // ENF-PERF-06 measures (StartupBenchmark, ticket M10-04).
+            ReportDrawn()
             ContentWidth(modifier = Modifier.testTag(screenTag(TopLevelDestination.SEARCH))) {
                 searchContent(openCapture, openHelp)
             }

@@ -1,8 +1,11 @@
 package fr.corsicajack.seekmind.macrobenchmark
 
+import android.Manifest
 import android.app.UiAutomation
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.SystemClock
+import android.util.Log
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
@@ -117,11 +120,11 @@ class SeekMindDevice {
      * nothing outside the app tells when it is stored, so a search that finds nothing is repeated after
      * the screen has been shown again.
      */
-    fun searchUntilFound(query: String, expected: BySelector, showAgain: () -> Unit) {
+    fun searchUntilFound(step: String, query: String, expected: BySelector, showAgain: () -> Unit) {
         // A BySelector is changed in place by pkg(): built once, before the attempts.
         val result = expected.pkg(APP)
         val screens = mutableListOf<String>()
-        repeat(SEARCH_ATTEMPTS) {
+        repeat(SEARCH_ATTEMPTS) { attempt ->
             launch()
             val field = await(SEARCH_FIELD)
             field.click()
@@ -129,7 +132,11 @@ class SeekMindDevice {
             device.pressEnter()
             val found = device.wait(Until.hasObject(result), TIMEOUT_MS) == true
             failIfBroken()
-            if (found) return
+            if (found) {
+                // How many attempts the step needed, without any text: a trend to watch before M10-01.
+                Log.i(BENCH_TAG, "m10_04_search step=$step attempts=${attempt + 1}")
+                return
+            }
             screens += screen()
             showAgain()
         }
@@ -150,6 +157,24 @@ class SeekMindDevice {
         error("None of $selectors shown; ${screen()}")
     }
 
+    /** A tab of the navigation bar, by its label. */
+    fun openTab(label: String) {
+        // After a search the keyboard may still cover the navigation bar: back closes it first.
+        if (device.wait(Until.hasObject(By.text(label).pkg(APP)), POLL_MS) != true) device.pressBack()
+        click(By.text(label).pkg(APP))
+    }
+
+    fun awaitShown(selector: BySelector) {
+        await(selector.pkg(APP))
+        failIfBroken()
+    }
+
+    /** The ads variant asks for INTERNET; the offline one has no network permission at all (INV-01). */
+    fun hasInternetPermission(): Boolean {
+        val info = instrumentation.context.packageManager.getPackageInfo(APP, PackageManager.GET_PERMISSIONS)
+        return info.requestedPermissions.orEmpty().contains(Manifest.permission.INTERNET)
+    }
+
     private fun await(selector: BySelector): UiObject2 =
         checkNotNull(device.wait(Until.findObject(selector), TIMEOUT_MS)) { "Not shown: $selector; ${screen()}" }
 
@@ -159,7 +184,7 @@ class SeekMindDevice {
         return "screen of ${device.currentPackageName}: $texts"
     }
 
-    private fun click(selector: BySelector) = await(selector).click()
+    fun click(selector: BySelector) = await(selector).click()
 
     companion object {
         const val APP = "fr.corsicajack.seekmind"
@@ -175,6 +200,7 @@ class SeekMindDevice {
         )
         private const val OPTIONAL_STEPS = 2
         private const val POLL_MS = 250L
+        private const val BENCH_TAG = "SeekMindBench"
         private const val SCREEN_SHOWN_MS = 3_000L
         private val BROKEN = listOf(
             "Your memory cannot be opened",
