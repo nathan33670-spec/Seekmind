@@ -167,10 +167,11 @@ class RoutingDeviceTest {
         Log.i(TAG, "m2_01_router_event_p99_within_${BUDGET_MS.toInt()}ms=${p99Ms < BUDGET_MS}")
         assertThat(violations).isEmpty()
         assertThat(connection.connected.value).isFalse()
-        // Architecture §5: at most 2 ms per event on the main thread. Measured and logged only until
-        // ticket M10-04, which enforces it on a phone: the shared CI emulators give 2 to 9 ms at the 99th
-        // percentile with the same code (project owner's decision, 13 November 2026). StrictMode above
-        // stays blocking: no disk or database access on the main thread.
+        // Architecture §5 (ENF-PERF-01): at most 2 ms per event on the main thread. Enforced on the test
+        // phone, on the release build (ticket M10-04, [PerfTargets]); on the shared CI emulators, where the
+        // same code gives 2 to 9 ms at the 99th percentile, measured and logged only (project owner's
+        // decision, 13 November 2026). StrictMode above stays blocking everywhere.
+        if (PerfTargets.enforced()) assertThat(p99Ms).isLessThan(BUDGET_MS)
     }
 
     private fun shell(command: String) {

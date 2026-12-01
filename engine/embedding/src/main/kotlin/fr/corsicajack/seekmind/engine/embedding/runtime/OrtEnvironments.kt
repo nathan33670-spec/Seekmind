@@ -1,4 +1,4 @@
-package fr.corsicajack.seekmind.engine.embedding
+package fr.corsicajack.seekmind.engine.embedding.runtime
 
 import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtException

@@ -3,6 +3,7 @@ package fr.corsicajack.seekmind.engine.embedding
 import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtSession
 import android.content.Context
+import fr.corsicajack.seekmind.engine.embedding.runtime.OrtEnvironments
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileNotFoundException

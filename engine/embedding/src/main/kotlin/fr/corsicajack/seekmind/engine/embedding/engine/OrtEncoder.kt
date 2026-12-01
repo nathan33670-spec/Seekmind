@@ -4,7 +4,7 @@ import ai.onnxruntime.NodeInfo
 import ai.onnxruntime.OnnxTensor
 import ai.onnxruntime.OrtSession
 import ai.onnxruntime.TensorInfo
-import fr.corsicajack.seekmind.engine.embedding.OrtEnvironments
+import fr.corsicajack.seekmind.engine.embedding.runtime.OrtEnvironments
 import java.nio.LongBuffer
 
 /**

@@ -183,15 +183,35 @@ en français pour le modèle `fr`, sur tout le jeu pour `multi`.
 
 | Cible | Protocole |
 |---|---|
-| ENF-PERF-01 | Trace de méthode sur `onAccessibilityEvent` pendant le défilement de `ScrollActivity` ; test instrumenté (`RoutingDeviceTest`, `engine:capture`) qui mesure le temps passé sur le thread principal : 2 000 événements en régime établi, après 500 événements de préchauffage non mesurés, sous `StrictMode`. **Mesure seule** du 99ᵉ centile pendant le développement, décidée par le porteur du projet le 13 novembre 2026 : sur les émulateurs partagés de la CI, le même code varie de 2 à 9 ms. `StrictMode` reste bloquant (aucun accès au disque ni à la base sur le thread principal). Le seuil de 2 ms est exigé au ticket M10-04. |
+| ENF-PERF-01 | Trace de méthode sur `onAccessibilityEvent` pendant le défilement de `ScrollActivity` ; test instrumenté (`RoutingDeviceTest`, `engine:capture`) qui mesure le temps passé sur le thread principal : 2 000 événements en régime établi, après 500 événements de préchauffage non mesurés, sous `StrictMode`. **Mesure seule** du 99ᵉ centile pendant le développement, décidée par le porteur du projet le 13 novembre 2026 : sur les émulateurs partagés de la CI, le même code varie de 2 à 9 ms. `StrictMode` reste bloquant (aucun accès au disque ni à la base sur le thread principal). **Seuil de 2 ms bloquant sur le téléphone de test** (ticket M10-04) : voir la commande sous ce tableau. |
 | ENF-PERF-02 | Durée de `TreeExtractor.extract` enregistrée dans `metric_daily` ; rapport sur dix applications réelles (manuel). |
 | ENF-PERF-03, 04 | Microbenchmark sur une base synthétique de 100 000 captures et 100 000 vecteurs générée par `core:testing` (textes tirés des gabarits du corpus, vecteurs pseudo-aléatoires normalisés). |
-| ENF-PERF-05 | Mesure de `IngestService.ingest` sur la base chiffrée (`IngestDeviceTest`, `engine:index`) : 1 000 ingestions du corpus synthétique, **en régime établi**, après 300 ingestions de préchauffage non mesurées (APK de test debuggable, code interprété tant que le JIT ne l'a pas compilé). p50, p95, p99 et la part en mémoire sont journalisés. Le module `:benchmark` ne mesure que les modules `core`. **Mesure seule** pendant le développement, décidée par le porteur du projet le 13 novembre 2026 : sur les émulateurs partagés de la CI, le même code varie de 1,6 à 46 ms ; le test journalise la valeur et le respect de la cible sans échouer (ce choix remplace le seuil provisoire de 30 ms du même jour). Le seuil de 15 ms est exigé au ticket M10-04. |
+| ENF-PERF-05 | Mesure de `IngestService.ingest` sur la base chiffrée (`IngestDeviceTest`, `engine:index`) : 1 000 ingestions du corpus synthétique, **en régime établi**, après 300 ingestions de préchauffage non mesurées (APK de test debuggable, code interprété tant que le JIT ne l'a pas compilé). p50, p95, p99 et la part en mémoire sont journalisés. Le module `:benchmark` ne mesure que les modules `core`. **Mesure seule** pendant le développement, décidée par le porteur du projet le 13 novembre 2026 : sur les émulateurs partagés de la CI, le même code varie de 1,6 à 46 ms ; le test journalise la valeur et le respect de la cible sans échouer (ce choix remplace le seuil provisoire de 30 ms du même jour). **Seuil de 15 ms bloquant sur le téléphone de test** (ticket M10-04) : voir la commande sous ce tableau. |
 | ENF-PERF-06 | Macrobenchmark de démarrage à froid, avec profil de référence. |
 | ENF-BAT-01, 02 | **Manuel**, appareil réel : `dumpsys batterystats --reset`, 24 h d'usage type dont 4 h d'écran, puis `dumpsys batterystats --charged <appId>` ; rapport de la consommation estimée et du temps CPU. Répété avec la mémorisation en pause pour obtenir la différence. |
 | ENF-MEM-01, 02 | `dumpsys meminfo <appId>` au repos après 10 min de capture, puis pendant un lot d'embeddings. |
 | ENF-STO-01 | Taille de la base après le scénario de 24 h. |
 | ENF-STO-02 | `bundletool get-size total` sur l'AAB (`:app:verifyAdsReleaseBundle`, `:app:verifyOfflineReleaseBundle`). |
+
+**Seuils de performance sur le téléphone de test** (ENF-PERF-01 et 05, ticket M10-04, campagne M10-01).
+`RoutingDeviceTest` et `IngestDeviceTest` affirment leur seuil quand l'argument d'instrumentation
+`seekmind.enforcePerf=true` est passé. On les exécute sur le build `release` du module, non débogable :
+
+```bash
+./gradlew -Pseekmind.testBuildType=release \
+  -Pandroid.testInstrumentationRunnerArguments.seekmind.enforcePerf=true \
+  :engine:index:connectedReleaseAndroidTest \
+  -Pandroid.testInstrumentationRunnerArguments.class=fr.corsicajack.seekmind.engine.index.IngestDeviceTest
+./gradlew -Pseekmind.testBuildType=release \
+  -Pandroid.testInstrumentationRunnerArguments.seekmind.enforcePerf=true \
+  :engine:capture:connectedReleaseAndroidTest \
+  -Pandroid.testInstrumentationRunnerArguments.class=fr.corsicajack.seekmind.engine.capture.routing.RoutingDeviceTest
+```
+
+Sans cet argument (CI), les deux valeurs sont mesurées et journalisées seulement. Le démarrage à froid
+(ENF-PERF-06) se mesure sur le téléphone avec `:macrobenchmark:connectedAdsBenchmarkAndroidTest`, filtré sur
+`StartupBenchmark`, **sans** `androidx.benchmark.suppressErrors` : une batterie faible ou un appareil
+déverrouillé restent des erreurs de la mesure.
 
 Les résultats sont consignés dans `docs/mesures/` (un fichier par campagne : appareil, version, chiffres).
 
