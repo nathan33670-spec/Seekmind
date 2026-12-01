@@ -144,4 +144,22 @@ class ManifestRulesTest {
             ManifestRules.checkManifest(manifest(""), "app.id", permissions, exported, listOf("lib.Other")),
         )
     }
+
+    @Test
+    fun `a removed initializer of androidx startup is rejected`() {
+        val xml = """
+            <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app">
+                <application android:allowBackup="false" android:dataExtractionRules="@xml/rules">
+                    <provider android:name="androidx.startup.InitializationProvider" android:exported="false">
+                        <meta-data android:name="lib.TelemetryInitializer" android:value="androidx.startup" />
+                        <meta-data android:name="lib.Other" android:value="androidx.startup" />
+                    </provider>
+                </application>
+            </manifest>
+        """.trimIndent()
+        assertEquals(
+            listOf("Initializer must be removed: lib.TelemetryInitializer (androidx.startup)"),
+            ManifestRules.checkManifest(xml, "app.id", permissions, exported, listOf("lib.TelemetryInitializer")),
+        )
+    }
 }

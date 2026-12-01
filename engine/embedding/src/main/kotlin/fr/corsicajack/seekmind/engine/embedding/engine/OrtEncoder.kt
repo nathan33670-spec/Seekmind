@@ -2,9 +2,9 @@ package fr.corsicajack.seekmind.engine.embedding.engine
 
 import ai.onnxruntime.NodeInfo
 import ai.onnxruntime.OnnxTensor
-import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtSession
 import ai.onnxruntime.TensorInfo
+import fr.corsicajack.seekmind.engine.embedding.OrtEnvironments
 import java.nio.LongBuffer
 
 /**
@@ -12,7 +12,7 @@ import java.nio.LongBuffer
  * declares: `input_ids`, `attention_mask`, and `token_type_ids` at zero when the model asks for it.
  */
 class OrtEncoder(private val session: OrtSession) : Encoder {
-    private val environment = OrtEnvironment.getEnvironment()
+    private val environment = OrtEnvironments.get()
     private val inputs: List<String> = session.inputNames.toList()
     private val output: String
 

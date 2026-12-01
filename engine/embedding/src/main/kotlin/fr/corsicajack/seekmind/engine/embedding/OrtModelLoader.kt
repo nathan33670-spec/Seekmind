@@ -42,7 +42,7 @@ class OrtModelLoader(
     private val context: Context,
     private val openAsset: (String) -> InputStream = { context.assets.open(it) },
 ) {
-    private val environment: OrtEnvironment = OrtEnvironment.getEnvironment()
+    private val environment: OrtEnvironment = OrtEnvironments.get()
 
     // A failed check, by asset and manifest: rethrown without reading the model again, until another
     // application version brings another manifest.

@@ -12,6 +12,7 @@ private const val ANDROID_NS = "http://schemas.android.com/apk/res/android"
 object ManifestRules {
     private val componentTags = listOf("activity", "activity-alias", "service", "receiver", "provider")
     private const val DISABLED = "enabled=false"
+    private const val STARTUP_PROVIDER = "androidx.startup.InitializationProvider"
     private val allowedCapabilities = setOf("canRetrieveWindowContent", "canTakeScreenshot")
 
     /**
@@ -46,6 +47,13 @@ object ManifestRules {
             root.elements(tag).forEach { component ->
                 val name = component.android("name")
                 if (name in removed) violations += "Component must be removed: $tag $name"
+                // A library may also start itself through androidx.startup: its initializer is a <meta-data>
+                // of the InitializationProvider, not a component of its own.
+                if (name == STARTUP_PROVIDER) {
+                    component.elements("meta-data").map { it.android("name") }.filter { it in removed }.forEach {
+                        violations += "Initializer must be removed: $it (androidx.startup)"
+                    }
+                }
                 val exportedAttr = component.android("exported")
                 val hasFilter = component.getElementsByTagName("intent-filter").length > 0
                 val isExported = exportedAttr == "true" || (exportedAttr.isEmpty() && hasFilter)

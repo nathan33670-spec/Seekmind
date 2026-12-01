@@ -448,9 +448,12 @@ aucune statistique d'usage n'est planifiée ni émise ([ocr §4.1](specs/ocr.md)
 [prototype S2](prototypes/S2-mlkit-sans-telemetrie.md)). Il retire aussi le fournisseur de
 télémétrie d'ONNX Runtime (`ai.onnxruntime.TelemetryInitializer`), qui démarre au lancement de
 l'application un client HTTP 1DS : aucun code d'ONNX Runtime ne s'exécute avant la première inférence, et
-sa télémétrie n'a aucun client pour émettre (INV-08). Ces composants sont listés dans
-`gradle/removed-components.txt` : la vérification du manifeste échoue si l'un d'eux réapparaît, par exemple
-après une mise à jour de bibliothèque. La variante `offline` retire aussi `ACCESS_NETWORK_STATE`.
+sa télémétrie n'a aucun client pour émettre (INV-08). `engine:embedding` coupe aussi sa télémétrie dans le
+code (`OrtEnvironment.setTelemetry(false)`, `OrtEnvironments`), au cas où une version future la démarrerait
+depuis la bibliothèque native. Ces composants sont listés dans
+`gradle/removed-components.txt` : la vérification du manifeste échoue si l'un d'eux réapparaît, comme
+composant ou comme initialiseur d'`androidx.startup` (`<meta-data>` de son `InitializationProvider`), par
+exemple après une mise à jour de bibliothèque. La variante `offline` retire aussi `ACCESS_NETWORK_STATE`.
 
 ### 10.3 Permissions admises dans le manifeste fusionné `release`
 
