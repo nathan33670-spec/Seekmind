@@ -47,9 +47,11 @@ class IngestDeviceTest {
     }
 
     /**
-     * ENF-PERF-05: at most 15 ms per ingestion at the 95th percentile, in steady state. Measured and
-     * logged only until ticket M10-04, which enforces it on a phone: the shared CI emulators give 1.6 to
-     * 46 ms with the same code (project owner's decision, 13 November 2026). As a microbenchmark
+     * ENF-PERF-05: at most 15 ms per ingestion at the 95th percentile, in steady state. Enforced on the test
+     * phone, on the release build (ticket M10-04): `-Pseekmind.testBuildType=release` and the instrumentation
+     * argument `seekmind.enforcePerf=true` (docs/06-qualite-tests-ci.md §6). On the shared CI emulators,
+     * where the same code gives 1.6 to 46 ms, it is measured and logged only (project owner's decision,
+     * 13 November 2026). As a microbenchmark
      * does, [WARMUP] ingestions are run first and not measured: the test APK is debuggable, its code is
      * interpreted until the JIT has compiled it. The in-memory part (normalisation, SimHash, chunking) is
      * measured apart, so that the log tells where the time goes.
@@ -98,6 +100,7 @@ class IngestDeviceTest {
         Log.i(TAG, "m4_02_gc_during_ingest=$gcs")
         Log.i(TAG, "m4_02_ingest_p95_within_${TARGET_MS.toInt()}ms=${p95 <= TARGET_MS}")
         assertThat(durations.all { it > 0 }).isTrue()
+        if (PerfTargets.enforced()) assertThat(p95).isAtMost(TARGET_MS)
     }
 
     private fun raw(corpus: SyntheticCorpus, index: Int) = corpus.capture(index).let {
@@ -114,7 +117,7 @@ class IngestDeviceTest {
         const val COUNT = 1_000
         const val WARMUP = 300
 
-        /** ENF-PERF-05; logged, enforced from ticket M10-04. */
+        /** ENF-PERF-05; enforced on the test phone ([PerfTargets]), logged on the emulators. */
         const val TARGET_MS = 15.0
     }
 }

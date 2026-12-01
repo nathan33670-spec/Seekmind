@@ -44,6 +44,9 @@ K
 put "$clean/engine/search/src/test/kotlin/T.kt" <<'K'
 import java.net.URL // tests are not scanned
 K
+put "$clean/engine/embedding/src/main/kotlin/fr/corsicajack/seekmind/engine/embedding/runtime/OrtEnvironments.kt" <<'K'
+fun get() = OrtEnvironment.getEnvironment().also { it.setTelemetry(false) }
+K
 expect "forbidden APIs: compliant tree passes" 0 "$repo/scripts/check-forbidden-apis.sh" "$clean"
 
 check_bad() { # check_bad <description> <relative path> <source>
@@ -66,6 +69,7 @@ check_bad "android.util.Log outside core/common" "engine/index/src/main/kotlin/L
 check_bad "a WebView" "feature/search/src/main/kotlin/W.kt" "val view = WebView(context)"
 check_bad "the database key turned into text" "core/database/src/main/kotlin/fr/corsicajack/seekmind/core/database/key/K.kt" "val hex = key.joinToString(\"\")"
 check_bad "the database key logged" "core/database/src/main/kotlin/fr/corsicajack/seekmind/core/database/key/L.kt" "SmLog.i(TAG, \"key\")"
+check_bad "an ONNX Runtime environment outside OrtEnvironments" "engine/embedding/src/main/kotlin/fr/corsicajack/seekmind/engine/embedding/engine/E.kt" "val environment = OrtEnvironment.getEnvironment()"
 
 # --- check-site.sh -----------------------------------------------------------------------------
 csp='<meta http-equiv="Content-Security-Policy" content="default-src '"'"'none'"'"'; style-src '"'"'unsafe-inline'"'"'">'

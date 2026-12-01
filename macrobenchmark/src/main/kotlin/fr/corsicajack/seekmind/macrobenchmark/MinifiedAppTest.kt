@@ -42,11 +42,11 @@ class MinifiedAppTest {
         SystemClock.sleep(OCR_MIN_INTERVAL_MS)
         val image = { seekMind.openFixture("ImageTextActivity", By.pkg(SeekMindDevice.FIXTURE)) }
         image()
-        // The OCR reads a screen once per process (its memo): an attempt after a miss needs a new process.
-        seekMind.searchUntilFound("image", "4821", By.textContains("SEEKMIND IMAGE")) {
-            seekMind.restart()
-            image()
-        }
+        // The first OCR of a process loads the model (4 to 7 s on the CI emulators): the screen is stored
+        // late, after a first search that finds nothing, and found by the next one. Searched again without
+        // showing it again: the OCR never reads the same screen twice in a process (its memo), so a real
+        // miss of the OCR fails the test.
+        seekMind.searchUntilFound("image", "4821", By.textContains("SEEKMIND IMAGE")) {}
 
         // The other screens, which use Compose, Hilt and Room on paths that the search does not take.
         seekMind.openTab("Journal")

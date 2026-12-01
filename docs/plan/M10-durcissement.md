@@ -56,6 +56,11 @@ protocole et l'outillage, puis corrige d'après les résultats.
      journée d'usage ; protocole des écrans sensibles ([tests §8](../06-qualite-tests-ci.md#8-validation-manuelle)) ;
      durée de la première capture d'une application après un démarrage (relecture des lignes
      récurrentes, M10-03).
+   - **M10-04** : démarrage à froid jusqu'au champ de recherche (`StartupBenchmark`, avec et sans profil,
+     ≤ 1,5 s) ; `IngestDeviceTest` (15 ms au p95) et `RoutingDeviceTest` (2 ms au p99) sur le build
+     `release` avec `seekmind.enforcePerf=true` ([tests §6](../06-qualite-tests-ci.md#6-mesures-de-performance)) ;
+     durée du premier OCR après le démarrage du service (4 à 7 s sur l'émulateur, sous le seuil de
+     `capture_stalled`, 12 s). Résultats consignés dans `docs/mesures/`.
 
    Une validation qui échoue rouvre le ticket (statut `En cours`) et bloque M10-01 jusqu'à sa correction.
 
@@ -123,7 +128,7 @@ protocole et l'outillage, puis corrige d'après les résultats.
 
 | Statut | Dépend de | Modules | Référence |
 |---|---|---|---|
-| En cours | M6, M8 | `app`, `benchmark` | [architecture §9](../03-architecture.md) · [ui-ux §7](../specs/ui-ux.md) · ENF-PERF-06 |
+| Fait — validation manuelle reportée à M10-01 | M6, M8 | `app`, `benchmark` | [architecture §9](../03-architecture.md) · [ui-ux §7](../specs/ui-ux.md) · ENF-PERF-06 |
 
 **À faire**
 
@@ -138,11 +143,16 @@ protocole et l'outillage, puis corrige d'après les résultats.
 
 **Critères d'acceptation**
 
-- [ ] La suite instrumentée est verte sur le build `release` minifié.
-- [ ] Démarrage à froid jusqu'au champ de recherche ≤ 1,5 s sur l'appareil moyen (mesure consignée).
-- [ ] `scripts/check-elf-alignment.sh` vert sur l'APK `release`.
-- [ ] `IngestDeviceTest` affirme de nouveau 15 ms au 95ᵉ centile (ENF-PERF-05), et la mesure sur le
-      téléphone de test est consignée dans `docs/mesures/`.
+- [x] La suite instrumentée est verte sur le build `release` minifié : parcours en boîte noire
+      `MinifiedAppTest` (`:macrobenchmark`, PR #98 et #100), écart accepté par le porteur le 30 novembre 2026.
+- [x] Démarrage à froid jusqu'au champ de recherche ≤ 1,5 s : 1 040 ms en médiane sur l'émulateur de la CI,
+      avec le profil de référence (`docs/mesures/2026-11-30-ci-emulateur-M10-04.md`) ; **mesure sur
+      l'appareil moyen reportée à M10-01**.
+- [x] `scripts/check-elf-alignment.sh` vert sur l'APK `release` (job `ci`).
+- [x] `IngestDeviceTest` affirme de nouveau 15 ms au 95ᵉ centile (ENF-PERF-05) et `RoutingDeviceTest` 2 ms au
+      99ᵉ centile (ENF-PERF-01), sur le téléphone de test et le build `release` (`seekmind.enforcePerf=true`,
+      [tests §6](../06-qualite-tests-ci.md#6-mesures-de-performance)) ; **mesure sur le téléphone, à
+      consigner dans `docs/mesures/`, reportée à M10-01**.
 
 ---
 

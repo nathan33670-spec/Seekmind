@@ -30,6 +30,9 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
             testOptions {
                 targetSdk = libs.intVersion("targetSdk")
             }
+            // The instrumented tests run on `debug`; the performance measurements of the test phone run on
+            // the non-debuggable `release` build (ticket M10-04): -Pseekmind.testBuildType=release.
+            testBuildType = providers.gradleProperty("seekmind.testBuildType").getOrElse("debug")
         }
         configureKotlinWarningsAsErrors()
         declareMainSourcesAsTestInputs()

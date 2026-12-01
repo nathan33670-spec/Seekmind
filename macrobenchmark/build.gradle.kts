@@ -7,10 +7,8 @@ plugins {
 // process, with UI Automator, and share none of its classes.
 android {
     targetProjectPath = ":app"
-    defaultConfig {
-        // CI emulators: the startup figures are indicative there, the test phone gives the reference ones.
-        testInstrumentationRunnerArguments["androidx.benchmark.suppressErrors"] = "EMULATOR,LOW-BATTERY,UNLOCKED"
-    }
+    // The CI job passes androidx.benchmark.suppressErrors on its command line: on the test phone (M10-01), a low
+    // battery or an unlocked device stays a blocking error of the measurement.
     experimentalProperties["android.experimental.self-instrumenting"] = true
 
     flavorDimensions += "network"

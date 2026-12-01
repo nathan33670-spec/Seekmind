@@ -8,7 +8,7 @@ set -euo pipefail
 dir="${1:?usage: check-test-results.sh <directory of TEST-*.xml reports>}"
 [ -d "$dir" ] || { echo "check-test-results: $dir is missing" >&2; exit 2; }
 
-python3 - "$dir" <<'PY'
+python3 -I - "$dir" <<'PY'
 import pathlib, sys, xml.etree.ElementTree as ET
 
 root = pathlib.Path(sys.argv[1])
