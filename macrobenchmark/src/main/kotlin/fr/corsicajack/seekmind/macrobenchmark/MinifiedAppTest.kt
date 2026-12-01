@@ -40,12 +40,17 @@ class MinifiedAppTest {
         // an OCR, and the policy allows the next one only after its minimal interval (OcrConfig.minIntervalMs,
         // docs/specs/ocr.md §5), as in E2E-05: a known rule rather than an arbitrary delay.
         SystemClock.sleep(OCR_MIN_INTERVAL_MS)
-        val image = { seekMind.openFixture("ImageTextActivity", By.pkg(SeekMindDevice.FIXTURE)) }
+        val image = {
+            seekMind.openFixture(
+                "ImageTextActivity",
+                By.pkg(SeekMindDevice.FIXTURE),
+                SeekMindDevice.OCR_SCREEN_SHOWN_MS,
+            )
+        }
         image()
-        // The first OCR of a process loads the model (4 to 7 s on the CI emulators): the screen is stored
-        // late, after a first search that finds nothing, and found by the next one. Searched again without
-        // showing it again: the OCR never reads the same screen twice in a process (its memo), so a real
-        // miss of the OCR fails the test.
+        // The first OCR of a process loads the model (up to 8.6 s on the CI emulators): the screen stays shown
+        // longer than that, and a search that finds nothing is repeated without showing the screen again: the
+        // OCR never reads the same screen twice in a process (its memo), so a real miss of the OCR fails the test.
         seekMind.searchUntilFound("image", "4821", By.textContains("SEEKMIND IMAGE")) {}
 
         // The other screens, which use Compose, Hilt and Room on paths that the search does not take.
