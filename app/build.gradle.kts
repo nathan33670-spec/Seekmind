@@ -124,7 +124,11 @@ val verifyAdMobIds = tasks.register("verifyAdsReleaseAdMobIds") {
         }
     }
 }
-tasks.matching { it.name == "preAdsReleaseBuild" }.configureEach { dependsOn(verifyAdMobIds) }
+// On the tasks that produce something publishable only, the bundle and the APK: the manifest check
+// (:app:verifyAdsReleaseManifest, AGENTS.md §4) still runs without the production ids.
+tasks.matching { it.name in setOf("packageAdsReleaseBundle", "packageAdsRelease") }.configureEach {
+    dependsOn(verifyAdMobIds)
+}
 
 // A release bundle never ships a missing or altered pack (ticket M4-06).
 tasks.matching { it.name.matches(Regex("bundle.*Release|package.*ReleaseBundle")) }.configureEach {

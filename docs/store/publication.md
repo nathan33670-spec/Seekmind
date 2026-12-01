@@ -21,13 +21,14 @@ Une seule fois, dans GitHub → *Settings* → *Secrets and variables* → *Acti
 Le keystore d'import se crée avec `keytool` (RSA 4096, PKCS12). Ses mots de passe vont dans le gestionnaire
 de mots de passe du porteur ; le fichier ne reste sur aucun disque partagé.
 
-Les identifiants AdMob ne sont pas des secrets : ils figurent dans l'application publiée. Le build `release`
-de la variante `ads` **refuse** les identifiants de test de Google (`:app:verifyAdsReleaseAdMobIds`) : un
+Les identifiants AdMob ne sont pas des secrets : ils figurent dans l'application publiée. Le lot et l'APK
+`release` de la variante `ads` **refusent** les identifiants de test de Google (`:app:verifyAdsReleaseAdMobIds`) : un
 oubli fait échouer la construction, jamais une publication avec des annonces de test.
 
 ## 2. Construire une version
 
-1. Vérifier que la CI de `main` est verte sur le commit à publier.
+1. Vérifier que la CI de `main` est verte sur le commit à publier. Le workflow refuse une étiquette posée sur
+   un commit qui n'est pas sur `main`.
 2. Créer et pousser une étiquette `vX.Y.Z` sur ce commit :
 
    ```bash

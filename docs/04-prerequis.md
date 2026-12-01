@@ -58,8 +58,8 @@ retirée de `keys-release.json` dans une mise à jour de l'application.
 secrets (ils figurent dans l'application publiée). Ils sont fournis au build `release` par les propriétés
 `seekmind.admob.appId` et `seekmind.admob.rewardedUnitId` (variables GitHub `ADMOB_APP_ID` et
 `ADMOB_REWARDED_UNIT_ID` pour le workflow `release`). Le build `debug` utilise les identifiants de test
-publics de Google : aucun compte n'est nécessaire pour développer. Le build `release` de la variante `ads`
-**refuse** ces identifiants de test (`:app:verifyAdsReleaseAdMobIds`, M11-05) ; seuls les builds de
+publics de Google : aucun compte n'est nécessaire pour développer. Le lot et l'APK `release` de la variante `ads`
+**refusent** ces identifiants de test (`:app:verifyAdsReleaseAdMobIds`, M11-05) ; seuls les builds de
 développement qui ne sont jamais publiés (`ci`, `bundle` pour la piste interne) le déclarent avec
 `-Pseekmind.admob.allowTestIds=true`.
 
