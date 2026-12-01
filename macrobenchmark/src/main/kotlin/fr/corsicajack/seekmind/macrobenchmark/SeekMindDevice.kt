@@ -95,14 +95,14 @@ class SeekMindDevice {
     }
 
     /** Opens a screen of the fixture app and waits until it shows [marker]. */
-    fun openFixture(activity: String, marker: BySelector) {
+    fun openFixture(activity: String, marker: BySelector, shownMs: Long = SCREEN_SHOWN_MS) {
         shell("am start -W -n $FIXTURE/.$activity")
         await(marker)
         // A screen is read once it has stayed still for CaptureConfig.quietMs (1.5 s, docs/specs/capture.md),
-        // and nothing outside the app tells when: the screen stays shown twice that long, then the search
-        // decides, with its own attempts.
+        // and nothing outside the app tells when: the screen stays shown [shownMs], then the search decides,
+        // with its own attempts.
         device.waitForIdle()
-        SystemClock.sleep(SCREEN_SHOWN_MS)
+        SystemClock.sleep(shownMs)
     }
 
     /**
@@ -192,6 +192,12 @@ class SeekMindDevice {
         private const val POLL_MS = 250L
         private const val BENCH_TAG = "SeekMindBench"
         private const val SCREEN_SHOWN_MS = 3_000L
+
+        /**
+         * A screen read by the OCR stays shown longer: the first OCR of a process loads the model and took
+         * up to 8.6 s on the CI emulators, and a screen left before its screenshot is never read (M10-04).
+         */
+        const val OCR_SCREEN_SHOWN_MS = 10_000L
         private val BROKEN = listOf(
             "Your memory cannot be opened",
             "The search failed",
