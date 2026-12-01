@@ -1,7 +1,8 @@
 # Components that libraries declare and that must be absent from every release manifest: the
 # application removes them with tools:node="remove" (app/src/main/AndroidManifest.xml), and
 # :app:verify*ReleaseManifest fails if one comes back, for instance after a library update.
-# One fully qualified component name per line.
+# One fully qualified component name per line; an initializer of androidx.startup (a <meta-data> of its
+# InitializationProvider) is named the same way.
 
 # ML Kit telemetry (docs/specs/ocr.md §4.1, prototype S2).
 com.google.android.datatransport.runtime.backends.TransportBackendDiscovery
