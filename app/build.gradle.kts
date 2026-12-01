@@ -7,7 +7,7 @@ plugins {
 }
 
 // AdMob application id (docs/04-prerequis.md §3). Google's public sample id is used unless the
-// `seekmind.admob.appId` property is provided; ticket M11-05 makes it mandatory for release builds.
+// `seekmind.admob.appId` property is provided; a `release` build of the ads variant refuses it (M11-05).
 val admobAppId: String = providers.gradleProperty("seekmind.admob.appId")
     .getOrElse("ca-app-pub-3940256099942544~3347511713")
 
@@ -28,7 +28,8 @@ android {
         applicationId = "fr.corsicajack.seekmind"
         // Each bundle uploaded to Play needs a new version code: the bundle workflow passes its run number.
         versionCode = providers.gradleProperty("seekmind.versionCode").map(String::toInt).getOrElse(1)
-        versionName = "0.1.0"
+        // The release workflow passes the version of its tag (v1.2.3 → 1.2.3).
+        versionName = providers.gradleProperty("seekmind.versionName").getOrElse("0.1.0")
         buildConfigField("String", "PRIVACY_POLICY_URL", "\"$privacyPolicyUrl\"")
         // The end-to-end tests that replace a binding (@HiltAndroidTest) run apart, with the Hilt test
         // application (docs/06-qualite-tests-ci.md §4): -Pseekmind.hiltTests=true.
@@ -100,6 +101,30 @@ android {
     // The multilingual model, downloaded on demand from Google Play (docs/specs/embeddings.md §5.2).
     assetPacks += ":modelpack_multi"
 }
+
+// A release build of the ads variant never ships Google's test ad ids (ticket M11-05): the production ids are
+// build properties, and a missing one falls back to a test id, which this check refuses. The development
+// builds of the CI (`ci`, `bundle` for the internal track) state that test ids are fine with
+// -Pseekmind.admob.allowTestIds=true; nothing else lifts the check.
+val googleTestPublisher = "ca-app-pub-3940256099942544"
+val allowTestAdIds = providers.gradleProperty("seekmind.admob.allowTestIds").orNull == "true"
+val verifyAdMobIds = tasks.register("verifyAdsReleaseAdMobIds") {
+    group = "verification"
+    description = "Fails if the ads release build carries Google's test ad ids."
+    val ids = mapOf("seekmind.admob.appId" to admobAppId, "seekmind.admob.rewardedUnitId" to admobRewardedUnitId)
+    val allowed = allowTestAdIds
+    val testPublisher = googleTestPublisher
+    doLast {
+        val test = ids.filterValues { it.startsWith(testPublisher) }.keys
+        if (test.isNotEmpty() && !allowed) {
+            throw GradleException(
+                "The ads release build carries Google's test ad ids (${test.joinToString()}): pass the production " +
+                    "ids, or -Pseekmind.admob.allowTestIds=true for a development build that is never published.",
+            )
+        }
+    }
+}
+tasks.matching { it.name == "preAdsReleaseBuild" }.configureEach { dependsOn(verifyAdMobIds) }
 
 // A release bundle never ships a missing or altered pack (ticket M4-06).
 tasks.matching { it.name.matches(Regex("bundle.*Release|package.*ReleaseBundle")) }.configureEach {

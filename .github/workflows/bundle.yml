@@ -3,7 +3,8 @@
 # against model.lock.json, then the bundle and its checks. If the upload key secrets of
 # docs/04-prerequis.md §3 are set, the bundle is signed with the upload key; otherwise the run fails,
 # unless `require-signing` is turned off (an unsigned bundle, which Play refuses, for a check only). The
-# publication workflow of ticket M11-05 replaces this one.
+# publication workflow `release` (ticket M11-05) builds the bundles that are published; this one stays
+# for the internal track.
 name: bundle
 
 on:
@@ -58,6 +59,8 @@ jobs:
           args=(-Pseekmind.versionCode="${GITHUB_RUN_NUMBER}")
           if [ -n "$ADMOB_APP_ID" ]; then args+=(-Pseekmind.admob.appId="$ADMOB_APP_ID"); fi
           if [ -n "$ADMOB_REWARDED_UNIT_ID" ]; then args+=(-Pseekmind.admob.rewardedUnitId="$ADMOB_REWARDED_UNIT_ID"); fi
+          # Internal track only (M4-07): without the variables, Google's test ids are kept on purpose (M11-05).
+          if [ -z "$ADMOB_APP_ID" ] || [ -z "$ADMOB_REWARDED_UNIT_ID" ]; then args+=(-Pseekmind.admob.allowTestIds=true); fi
           ./gradlew "${args[@]}" :app:bundleAdsRelease :app:verifyAdsReleaseManifest :app:verifyAdsReleaseBundle
 
       - name: Sign with the upload key
@@ -68,7 +71,6 @@ jobs:
           UPLOAD_KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
           REQUIRE_SIGNING: ${{ inputs.require-signing }}
         run: |
-          aab=app/build/outputs/bundle/adsRelease/app-ads-release.aab
           if [ -z "$UPLOAD_KEYSTORE_B64" ]; then
             if [ "$REQUIRE_SIGNING" = "true" ]; then
               echo "::error::Upload key secrets not set: no unsigned bundle is uploaded."
@@ -77,22 +79,7 @@ jobs:
             echo "::warning::Upload key secrets not set: the bundle is unsigned and Play will refuse it."
             exit 0
           fi
-          keystore="$RUNNER_TEMP/upload.p12"
-          trap 'rm -f "$keystore"' EXIT
-          printf '%s' "$UPLOAD_KEYSTORE_B64" | base64 -d > "$keystore"
-          jarsigner -keystore "$keystore" -storetype PKCS12 \
-            -storepass:env UPLOAD_KEYSTORE_PASSWORD -keypass:env UPLOAD_KEY_PASSWORD \
-            -sigalg SHA256withRSA -digestalg SHA-256 "$aab" "$UPLOAD_KEY_ALIAS" > /dev/null
-          # -strict: an unsigned or partly signed bundle fails. The keystore makes the upload certificate the
-          # trusted one: a bundle signed by any other key fails too.
-          jarsigner -verify -strict -keystore "$keystore" -storetype PKCS12 -storepass:env UPLOAD_KEYSTORE_PASSWORD \
-            "$aab" > "$RUNNER_TEMP/verify.txt" || {
-            echo "::error::The bundle is not signed by the upload key."
-            exit 1
-          }
-          grep -q "jar verified" "$RUNNER_TEMP/verify.txt"
-          rm -f "$RUNNER_TEMP/verify.txt"
-          echo "Bundle signed by the upload key."
+          scripts/sign-bundle.sh app/build/outputs/bundle/adsRelease/app-ads-release.aab
 
       - name: Upload the bundle
         uses: actions/upload-artifact@v7

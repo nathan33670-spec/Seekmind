@@ -46,9 +46,13 @@ jobs:
           models: fr multi
           install-multi: "true"
 
+      # The release builds here are never published: Google's test ad ids are fine (M11-05). The test APKs of
+      # the performance measurements on the phone are built in release too, as the command of
+      # docs/06-qualite-tests-ci.md §6 builds them (review N1 of PR #102).
       - name: Formatting, lint, JVM tests and build of both variants
         run: >
           ./gradlew --continue
+          -Pseekmind.admob.allowTestIds=true
           spotlessCheck
           lint
           test
@@ -60,6 +64,9 @@ jobs:
           verifyAdsReleaseBundle verifyOfflineReleaseBundle
           verifyDependencies
           verifyModuleGraph
+
+      - name: Release test APKs of the performance measurements
+        run: ./gradlew -Pseekmind.testBuildType=release :engine:index:assembleReleaseAndroidTest :engine:capture:assembleReleaseAndroidTest
 
       # Guards of ticket M0-04 (docs/03-architecture.md §10.4).
       - name: Forbidden APIs

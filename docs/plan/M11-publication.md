@@ -108,7 +108,7 @@ prépare les contenus et les artefacts.
 
 | Statut | Dépend de | Modules | Référence |
 |---|---|---|---|
-| À faire | M10-04 | `.github/workflows`, `app` | [prérequis §3, §6](../04-prerequis.md) · [architecture §9](../03-architecture.md) |
+| En cours — reste la clé publique de licence du porteur (point 6) | M10-04 | `.github/workflows`, `app` | [prérequis §3, §6](../04-prerequis.md) · [architecture §9](../03-architecture.md) |
 
 **À faire**
 

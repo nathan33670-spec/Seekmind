@@ -56,8 +56,12 @@ retirée de `keys-release.json` dans une mise à jour de l'application.
 
 **Identifiants AdMob** : l'identifiant d'application et l'identifiant du bloc récompensé ne sont pas des
 secrets (ils figurent dans l'application publiée). Ils sont fournis au build `release` par les propriétés
-`seekmind.admob.appId` et `seekmind.admob.rewardedUnitId`. Le build `debug` utilise les identifiants de
-test publics de Google : aucun compte n'est nécessaire pour développer.
+`seekmind.admob.appId` et `seekmind.admob.rewardedUnitId` (variables GitHub `ADMOB_APP_ID` et
+`ADMOB_REWARDED_UNIT_ID` pour le workflow `release`). Le build `debug` utilise les identifiants de test
+publics de Google : aucun compte n'est nécessaire pour développer. Le build `release` de la variante `ads`
+**refuse** ces identifiants de test (`:app:verifyAdsReleaseAdMobIds`, M11-05) ; seuls les builds de
+développement qui ne sont jamais publiés (`ci`, `bundle` pour la piste interne) le déclarent avec
+`-Pseekmind.admob.allowTestIds=true`.
 
 Secrets GitHub Actions nécessaires à la publication (M11-05) : `UPLOAD_KEYSTORE_B64`,
 `UPLOAD_KEYSTORE_PASSWORD`, `UPLOAD_KEY_ALIAS`, `UPLOAD_KEY_PASSWORD`. La CI de développement n'a besoin
@@ -134,7 +138,7 @@ Créée par les tickets M0-02 à M0-04 et M0-08. GitHub Actions, exécuteurs `ub
 | `model` | Manuel, hebdomadaire, et sur les PR qui touchent `tools/model` ou `model.lock.json` | Reconstruit les deux modèles depuis leurs sources figées, vérifie les empreintes, régénère les jeux de référence et échoue s'ils changent, alimente le cache | ≤ 30 min |
 | `pages` | Modification de `site/` sur `main` | Publie le site statique | ≤ 2 min |
 | `bundle` | Manuel | AAB `release` de la variante `ads`, avec les deux modèles vérifiés, signé par la clé d'import et vérifié (`jarsigner -verify -strict`) ; sans ses secrets, l'exécution échoue, sauf si l'entrée `require-signing` est décochée ; numéro de version = numéro d'exécution. Play exige des numéros strictement croissants pour toute l'application : le workflow `release` (M11-05) devra partir au-dessus du plus grand numéro déjà téléversé par `bundle`. Sert la piste de test interne (validation de M4-07) jusqu'à `release` | ≤ 20 min |
-| `release` | Étiquette `v*` | AAB signé de la variante `ads` **et** de la variante `offline`, artefacts à téléverser | ≤ 20 min |
+| `release` | Étiquette `vX.Y.Z` | AAB signés (`scripts/sign-bundle.sh`) de la variante `ads` **et** de la variante `offline`, avec tous les garde-fous des builds `release` et l'alignement 16 Ko ; `versionName` = `X.Y.Z`, `versionCode` = `X×10000 + Y×100 + Z` (à partir de 10000, au-dessus des numéros de `bundle`) ; échoue sans les secrets de signature ni les identifiants AdMob de production. Artefacts : les deux lots et leurs `mapping.txt`. Procédure : [`docs/store/publication.md`](store/publication.md) | ≤ 25 min |
 
 Les modèles sont mis en cache par GitHub Actions (action `.github/actions/model-artifacts`), avec pour clé
 `model.lock.json` et l'outillage : `ci` et `device-tests` restaurent le jeu `fr`, ou le reconstruisent
