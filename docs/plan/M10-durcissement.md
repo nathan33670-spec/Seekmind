@@ -205,7 +205,7 @@ protocole et l'outillage, puis corrige d'après les résultats.
 
 | Statut | Dépend de | Modules | Référence |
 |---|---|---|---|
-| À faire | M5-07 | `tools/model`, `engine:embedding` | [ADR-0010](../adr/0010-modele-francais-et-packs-de-langue.md) · risque R-06 |
+| En cours — étude faite, décision du porteur attendue | M5-07 | `tools/model`, `engine:embedding` | [ADR-0010](../adr/0010-modele-francais-et-packs-de-langue.md) · risque R-06 |
 
 **À faire**
 
@@ -218,7 +218,8 @@ protocole et l'outillage, puis corrige d'après les résultats.
 
 **Critères d'acceptation**
 
-- [ ] Tableau comparatif : taille, Rappel@5 et MRR par type de requête et par langue, latence.
+- [x] Tableau comparatif : taille, Rappel@5 et MRR par type de requête et par langue, latence
+      ([étude du 3 décembre 2026](../mesures/2026-12-03-etude-M10-07.md)).
 - [ ] Décision consignée ; en cas d'adoption, taille de téléchargement mesurée.
 
 ---
