@@ -9,7 +9,9 @@ import fr.corsicajack.seekmind.core.model.port.ThermalGovernor
 /**
  * When to run the OCR (docs/specs/ocr.md §5): only if the screen needs it, has not been read already,
  * the governor allows it and the budget permits. A true answer counts against the budget and enters
- * the memo, whatever becomes of the screenshot: a screen whose OCR failed is not retried at once.
+ * the memo: a screen whose OCR ran is not read again. When no image could be had for it (screenshot
+ * refused, window changed), [forget] takes it out of the memo again, so that the next visit reads it;
+ * the budget, and so the minimal interval, still count that attempt.
  * Thread-safe. Times are monotonic ([Clock.elapsedRealtime]).
  */
 class OcrPolicy(private val config: OcrConfig, private val governor: ThermalGovernor, private val clock: Clock) {
@@ -34,6 +36,12 @@ class OcrPolicy(private val config: OcrConfig, private val governor: ThermalGove
         lastMinute.addLast(now)
         lastDay.addLast(now)
         return true
+    }
+
+    /** The OCR of this screen could not run, no image having been had: the next visit may read it. */
+    @Synchronized
+    fun forget(meta: ScreenMeta, treeSimHash: Long) {
+        memo.remove(meta.packageName to treeSimHash)
     }
 
     /** Little text, or text on a small part of a screen holding few characters (docs/specs/ocr.md §5). */

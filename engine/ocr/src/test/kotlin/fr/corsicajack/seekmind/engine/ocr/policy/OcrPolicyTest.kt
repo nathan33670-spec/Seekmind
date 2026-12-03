@@ -64,6 +64,16 @@ class OcrPolicyTest {
     }
 
     @Test
+    fun aScreenWhoseImageCouldNotBeHadIsReadAtItsNextVisit() {
+        assertThat(policy.shouldOcr(meta, needy, treeSimHash = 1)).isTrue()
+        policy.forget(meta, treeSimHash = 1)
+        // The attempt still counts against the budget: not before the minimal interval.
+        assertThat(policy.shouldOcr(meta, needy, treeSimHash = 1)).isFalse()
+        clock.advance(config.minIntervalMs)
+        assertThat(policy.shouldOcr(meta, needy, treeSimHash = 1)).isTrue()
+    }
+
+    @Test
     fun theMemoForgetsTheOldestScreen() {
         repeat(config.ocrMemoSize + 1) { i ->
             assertThat(policy.shouldOcr(meta, needy, treeSimHash = i.toLong())).isTrue()

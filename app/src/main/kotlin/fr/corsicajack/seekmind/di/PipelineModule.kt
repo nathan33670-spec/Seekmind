@@ -183,10 +183,17 @@ object PipelineModule {
         clock: Clock,
         governor: ThermalGovernor,
         database: Provider<DatabaseState>,
+        @ApplicationScope scope: CoroutineScope,
     ): ScreenshotStep {
         val probe = ScreenshotSecureWindowProbe(
             shots = ConnectedScreenshots(connected, ocr, clock),
-            ocr = ConnectedOcrEngine(connected, { MlKitOcrEngine(ocr) }, MlKitOcrEngine::close),
+            ocr = ConnectedOcrEngine(
+                connected,
+                { MlKitOcrEngine(ocr) },
+                MlKitOcrEngine::close,
+                scope,
+                MlKitOcrEngine::warmUp,
+            ),
             store = { (database.get() as? DatabaseState.Ready)?.database?.secureProbes },
             config = ocr,
             clock = clock,
