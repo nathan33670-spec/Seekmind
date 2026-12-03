@@ -31,9 +31,14 @@ class ConnectedOcrEngine<E>(
     init {
         if (scope != null) {
             connected.onConnected {
+                // Created here, not in the coroutine: a disconnection that comes first still finds it and
+                // closes it.
+                val engine = current()
                 scope.launch {
                     try {
-                        warmUp(current())
+                        val start = System.nanoTime()
+                        warmUp(engine)
+                        SmLog.i(TAG, "ocr_warm_up", "ms" to (System.nanoTime() - start) / 1_000_000)
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {

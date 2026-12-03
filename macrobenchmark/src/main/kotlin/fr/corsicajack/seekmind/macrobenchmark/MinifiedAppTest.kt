@@ -48,9 +48,9 @@ class MinifiedAppTest {
             )
         }
         image()
-        // The first OCR of a process loads the model (up to 8.6 s on the CI emulators): the screen stays shown
-        // longer than that, and a search that finds nothing is repeated without showing the screen again: the
-        // OCR never reads the same screen twice in a process (its memo), so a real miss of the OCR fails the test.
+        // The recognizer is warmed up when the service connects (ocr §4), so the image screen is shown no longer
+        // than a user glancing at it. A search that finds nothing is repeated without showing the screen again:
+        // a screen whose OCR ran is not read twice (its memo), so a real miss of the OCR fails the test.
         seekMind.searchUntilFound("image", "4821", By.textContains("SEEKMIND IMAGE")) {}
 
         // The other screens, which use Compose, Hilt and Room on paths that the search does not take.
