@@ -12,7 +12,7 @@ import common
 
 
 def export_vocab(source: common.ModelSource) -> int:
-    tokenizer = json.loads(common.fetch(source, source.tokenizer).read_text(encoding="utf-8"))
+    tokenizer = json.loads(common.tokenizer_file(source).read_text(encoding="utf-8"))
     pieces = common.unigram_pieces(tokenizer)
     if len(pieces) != source.vocab_size:
         raise SystemExit(f"{source.id}: {len(pieces)} tokens, expected {source.vocab_size}")

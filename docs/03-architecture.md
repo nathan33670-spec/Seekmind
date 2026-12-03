@@ -282,7 +282,7 @@ retient la combinaison stable la plus récente qui compile et corrige le tableau
 | Sérialisation | kotlinx-serialization-json | 1.13.0 |
 | OCR | ML Kit Text Recognition v2, modèle embarqué (`com.google.mlkit:text-recognition`) | 16.0.1 |
 | Embeddings | ONNX Runtime Android (`com.microsoft.onnxruntime:onnxruntime-android`) | 1.31.1 |
-| | Modèle embarqué `antoinelouis/french-me5-small` | révision `1605fe3b64cb22dde93f30e8fbfb1889742d2753` |
+| | Modèle embarqué `fr` : `intfloat/multilingual-e5-small` au vocabulaire réduit au français et à l'anglais (ADR-0013) | révision `614241f622f53c4eeff9890bdc4f31cfecc418b3` |
 | | Pack multilingue `intfloat/multilingual-e5-small` | révision `614241f622f53c4eeff9890bdc4f31cfecc418b3` |
 | Packs de langue | Play Asset Delivery (`com.google.android.play:asset-delivery`) | 2.3.0 |
 | Publicité (variante `ads`) | Google Mobile Ads SDK (`com.google.android.gms:play-services-ads`) | 25.5.0 |

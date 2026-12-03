@@ -26,10 +26,11 @@ fun interface ActiveModel {
 /** The models of docs/specs/embeddings.md §1; `modelId` values of §7. */
 object BuiltInModels {
     val FR = ModelSpec(
+        // multilingual-e5-small pruned to French and English (ADR-0013); the id keeps the setting and the asset path.
         id = "fr",
-        modelId = 1,
-        languages = setOf("fr"),
-        sizeBytes = 36_595_240L + 460_929L,
+        modelId = 3,
+        languages = setOf("fr", "en"),
+        sizeBytes = 37_646_632L + 502_306L,
         delivery = Delivery.BUNDLED,
         packName = null,
     )

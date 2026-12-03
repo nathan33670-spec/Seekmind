@@ -75,7 +75,7 @@ class VocabularyTest {
 
     @Test
     fun `the real vocabularies have the expected sizes`() {
-        assertThat(ModelVocabularies.require("fr").size).isEqualTo(37_200)
+        assertThat(ModelVocabularies.require("fr").size).isEqualTo(39_938)
         assertThat(ModelVocabularies.require("multi").size).isEqualTo(250_002)
     }
 

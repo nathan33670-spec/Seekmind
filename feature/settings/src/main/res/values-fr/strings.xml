@@ -124,8 +124,8 @@
     <string name="settings_wipe_word">EFFACER</string>
     <string name="settings_wipe_confirm">Tout effacer</string>
     <string name="settings_languages_title">Langues de recherche</string>
-    <string name="settings_languages_intro">La recherche par mots-clés fonctionne dans toutes les langues. Pour chercher aussi par le sens dans d\'autres langues que le français, ajoutez le pack multilingue.</string>
-    <string name="settings_languages_model_fr">Français</string>
+    <string name="settings_languages_intro">La recherche par mots-clés fonctionne dans toutes les langues. Pour chercher aussi par le sens dans d\'autres langues que le français et l\'anglais, ajoutez le pack multilingue.</string>
+    <string name="settings_languages_model_fr">Français et anglais</string>
     <string name="settings_languages_model_multi">Multilingue (une centaine de langues)</string>
     <string name="settings_languages_active">Utilisé pour la recherche par le sens</string>
     <string name="settings_languages_bundled">Intégré à l\'application</string>
@@ -142,7 +142,7 @@
     <string name="settings_languages_use_title">Utiliser le modèle %1$s ?</string>
     <string name="settings_languages_use_text">La recherche par le sens sera reconstruite en arrière-plan, ce qui peut prendre du temps, surtout si l\'appareil n\'est pas en charge. La recherche par mots-clés reste disponible pendant ce temps.</string>
     <string name="settings_languages_remove_title">Supprimer le pack %1$s ?</string>
-    <string name="settings_languages_remove_text">S\'il est utilisé, le modèle français le remplace et la recherche par le sens est reconstruite.</string>
+    <string name="settings_languages_remove_text">S\'il est utilisé, le modèle français et anglais le remplace et la recherche par le sens est reconstruite.</string>
     <string name="settings_languages_import_invalid">Ce fichier n\'est pas un pack valide : rien n\'a été installé.</string>
     <string name="settings_languages_activation_failed">Ce pack est introuvable ou abîmé : le modèle n\'a pas changé.</string>
     <string name="settings_languages_download_failed">Le téléchargement a échoué. Réessayez plus tard.</string>
