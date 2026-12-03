@@ -28,10 +28,6 @@ jobs:
     name: Build and verify both models
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    # issues: the report of a failed scheduled run (.github/actions/report-scheduled-failure).
-    permissions:
-      contents: read
-      issues: write
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -86,7 +82,24 @@ jobs:
           models: fr
           install-fr: "false"
 
-      # A failed weekly run opens an issue: nothing else would show it.
-      - name: Report a failed scheduled run
-        if: failure() && github.event_name == 'schedule'
+  # The weekly run reports its outcome in an issue: a failure opens it, a later success closes it. Apart, so
+  # that the build, which runs the code of the pull requests, never holds `issues: write`.
+  report:
+    name: Report the scheduled run
+    needs: build
+    if: always() && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github/actions
+
+      - name: Open, update or close the issue
         uses: ./.github/actions/report-scheduled-failure
+        with:
+          outcome: ${{ needs.build.result }}
