@@ -1,0 +1,134 @@
+# Publication (ticket M11-05, docs/store/publication.md): on a tag `vX.Y.Z`, the signed bundles of both
+# variants, `ads` (published) and `offline` (the fallback without network, ADR-0009), with every guard of the
+# release builds, and the APKs whose native libraries are checked for 16 KB pages. Needs the upload key secrets
+# and the AdMob ids of production (docs/04-prerequis.md §3): without them the run fails, it never produces an
+# unsigned bundle or one with Google's test ad ids. Artifacts: the two bundles and their R8 mapping files.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Signed bundles (ads, offline)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # Only a reviewed commit is published: the tagged commit must be on main, where ci and device-tests ran.
+      - name: Tagged commit on main
+        run: |
+          git fetch --no-tags origin main
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::The tagged commit is not on main: tag a commit of main, whose CI is green."
+            exit 1
+          fi
+
+      # vX.Y.Z gives versionName X.Y.Z and versionCode X*10000 + Y*100 + Z: from 10000 for 1.0.0, above any
+      # run number of the `bundle` workflow, which numbered the uploads of the internal track (§6).
+      - name: Version from the tag
+        id: version
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          if [[ ! "$tag" =~ ^v([1-9][0-9]*)\.([0-9]|[1-9][0-9])\.([0-9]|[1-9][0-9])$ ]]; then
+            echo "::error::Tag $tag is not vX.Y.Z (X ≥ 1, Y and Z below 100)."
+            exit 1
+          fi
+          code=$(( BASH_REMATCH[1] * 10000 + BASH_REMATCH[2] * 100 + BASH_REMATCH[3] ))
+          echo "name=${tag#v}" >> "$GITHUB_OUTPUT"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "Version ${tag#v}, code $code."
+
+      - name: Required secrets and variables
+        env:
+          UPLOAD_KEYSTORE_B64: ${{ secrets.UPLOAD_KEYSTORE_B64 }}
+          UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
+          UPLOAD_KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
+          UPLOAD_KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
+          ADMOB_APP_ID: ${{ vars.ADMOB_APP_ID }}
+          ADMOB_REWARDED_UNIT_ID: ${{ vars.ADMOB_REWARDED_UNIT_ID }}
+        run: |
+          missing=0
+          for name in UPLOAD_KEYSTORE_B64 UPLOAD_KEYSTORE_PASSWORD UPLOAD_KEY_ALIAS UPLOAD_KEY_PASSWORD; do
+            [ -n "${!name}" ] || { echo "::error::Secret $name is not set."; missing=1; }
+          done
+          [ -n "$ADMOB_APP_ID" ] || { echo "::error::Variable ADMOB_APP_ID is not set."; missing=1; }
+          [ -n "$ADMOB_REWARDED_UNIT_ID" ] || { echo "::error::Variable ADMOB_REWARDED_UNIT_ID is not set."; missing=1; }
+          exit $missing
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Install Android SDK packages
+        run: bash scripts/setup-android-sdk.sh
+
+      - name: Embedding models
+        uses: ./.github/actions/model-artifacts
+        with:
+          models: fr multi
+          install-multi: "true"
+
+      # :app:verifyAdsReleaseAdMobIds runs before the ads bundle and APK are packaged, and refuses Google's test ids.
+      - name: Bundles, APKs and their guards
+        env:
+          ADMOB_APP_ID: ${{ vars.ADMOB_APP_ID }}
+          ADMOB_REWARDED_UNIT_ID: ${{ vars.ADMOB_REWARDED_UNIT_ID }}
+        run: >
+          ./gradlew
+          -Pseekmind.versionCode=${{ steps.version.outputs.code }}
+          -Pseekmind.versionName=${{ steps.version.outputs.name }}
+          -Pseekmind.admob.appId="$ADMOB_APP_ID"
+          -Pseekmind.admob.rewardedUnitId="$ADMOB_REWARDED_UNIT_ID"
+          :app:bundleAdsRelease :app:bundleOfflineRelease
+          :app:assembleAdsRelease :app:assembleOfflineRelease
+          :app:verifyAdsReleaseManifest :app:verifyOfflineReleaseManifest
+          :app:verifyAdsReleaseBundle :app:verifyOfflineReleaseBundle
+          verifyDependencies verifyModuleGraph
+
+      - name: Forbidden APIs
+        run: scripts/check-forbidden-apis.sh
+
+      # The bundles hold the same native libraries as these APKs, built from the same commit.
+      - name: 16 KB alignment of native libraries
+        run: scripts/check-elf-alignment.sh
+
+      - name: Sign with the upload key
+        env:
+          UPLOAD_KEYSTORE_B64: ${{ secrets.UPLOAD_KEYSTORE_B64 }}
+          UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
+          UPLOAD_KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
+          UPLOAD_KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
+        run: >
+          scripts/sign-bundle.sh
+          app/build/outputs/bundle/adsRelease/app-ads-release.aab
+          app/build/outputs/bundle/offlineRelease/app-offline-release.aab
+
+      - name: Upload the bundles and their mapping files
+        uses: actions/upload-artifact@v7
+        with:
+          name: seekmind-${{ steps.version.outputs.name }}
+          path: |
+            app/build/outputs/bundle/adsRelease/app-ads-release.aab
+            app/build/outputs/bundle/offlineRelease/app-offline-release.aab
+            app/build/outputs/mapping/adsRelease/mapping.txt
+            app/build/outputs/mapping/offlineRelease/mapping.txt
+          if-no-files-found: error
+          retention-days: 90
