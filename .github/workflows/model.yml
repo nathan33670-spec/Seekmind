@@ -28,6 +28,10 @@ jobs:
     name: Build and verify both models
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    # issues: the report of a failed scheduled run (.github/actions/report-scheduled-failure).
+    permissions:
+      contents: read
+      issues: write
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -81,3 +85,8 @@ jobs:
         with:
           models: fr
           install-fr: "false"
+
+      # A failed weekly run opens an issue: nothing else would show it.
+      - name: Report a failed scheduled run
+        if: failure() && github.event_name == 'schedule'
+        uses: ./.github/actions/report-scheduled-failure

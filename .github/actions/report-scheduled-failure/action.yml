@@ -1,0 +1,28 @@
+# Opens an issue when a scheduled run fails, or comments on the one already open for the workflow: a
+# scheduled run has no pull request to show its failure, and the weekly `model` run failed ten days
+# unseen (November 2026). Needs `issues: write` and the run's GITHUB_TOKEN; carries no secret.
+name: Report a scheduled failure
+description: Opens or updates the issue of a failed scheduled run.
+
+runs:
+  using: composite
+  steps:
+    - name: Open or update the issue
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        WORKFLOW: ${{ github.workflow }}
+        RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      run: |
+        title="Scheduled run failed: $WORKFLOW"
+        body="The scheduled run of \`$WORKFLOW\` failed on $(date -u +%Y-%m-%d): $RUN_URL"
+        existing="$(gh api "repos/$GITHUB_REPOSITORY/issues?state=open&labels=scheduled-failure&per_page=100" \
+          --jq "[.[] | select(.title == \"$title\")][0].number // empty")"
+        if [ -n "$existing" ]; then
+          gh api "repos/$GITHUB_REPOSITORY/issues/$existing/comments" -f body="$body" > /dev/null
+          echo "Commented on issue #$existing."
+        else
+          number="$(gh api "repos/$GITHUB_REPOSITORY/issues" -f title="$title" -f body="$body" \
+            -f "labels[]=scheduled-failure" --jq .number)"
+          echo "Opened issue #$number."
+        fi
