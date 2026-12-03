@@ -237,7 +237,8 @@ def main() -> None:
     sentences = {lang: corpus(lang) for lang in sorted({l for v in args.variants for l in VARIANTS[v]})}
     reference = loaded(MULTI.out_dir / common.MODEL_FILE, common.fetch(MULTI, MULTI.tokenizer))
     fr = loaded(common.MODELS["fr"].out_dir / common.MODEL_FILE, common.fetch(common.MODELS["fr"], common.MODELS["fr"].tokenizer))
-    specials = list(range(4))  # <s>, <pad>, </s>, <unk>
+    # <s>, <pad>, </s>, <unk> and the other added tokens (<mask>): kept whatever the corpora use.
+    specials = sorted({0, 1, 2, 3} | {t["id"] for t in full_tokenizer_json().get("added_tokens", [])})
     report: dict[str, dict] = {
         "multi": {
             "tokens": MULTI.vocab_size,
