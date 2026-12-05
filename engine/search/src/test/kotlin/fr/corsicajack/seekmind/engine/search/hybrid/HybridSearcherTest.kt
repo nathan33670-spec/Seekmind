@@ -155,6 +155,16 @@ class HybridSearcherTest {
     }
 
     @Test
+    fun aScreenSeenAgainBetweenTwoIdenticalSearchesIsNotServedFromTheCache() = runTest {
+        val first = Models.capture("tarte aux pommes", id = 1, at = now)
+        store.add(first)
+        store.matches = listOf(1L)
+        searcher().search(request("tarte")).toList()
+        store.add(first.copy(lastSeenAt = first.lastSeenAt + 1_000)) // deduplicated: touched, not stored anew
+        assertThat(searcher().search(request("tarte")).toList()).hasSize(2)
+    }
+
+    @Test
     fun aVectorStoredBetweenTwoIdenticalSearchesIsNotServedFromTheCache() = runTest {
         store.add(Models.capture("tarte aux pommes", id = 1, at = now))
         store.matches = listOf(1L)
@@ -300,7 +310,11 @@ class HybridSearcherTest {
             captures[id - 100]?.let { FragmentSpan(id, it.id, 0, it.text.length) }
         }
 
-        override suspend fun lastIds(): LastIds = LastIds(captures.keys.maxOrNull() ?: 0, lastEmbeddingId)
+        override suspend fun lastIds(): LastIds = LastIds(
+            captures.keys.maxOrNull() ?: 0,
+            lastEmbeddingId,
+            captures.values.maxOfOrNull { it.lastSeenAt } ?: 0,
+        )
     }
 
     private inner class FakeSemantic : SemanticSource {

@@ -88,10 +88,11 @@ class Int8Row(val embeddingId: Long, val captureId: Long, val vecI8: ByteArray)
 data class FragmentSpan(val embeddingId: Long, val captureId: Long, val startOffset: Int, val endOffset: Int)
 
 /**
- * The highest capture and vector ids, 0 when there are none: they grow with every capture and every vector
- * stored, so a search result kept from before is known to be stale (docs/specs/recherche.md §9).
+ * The highest capture and vector ids and the latest `last_seen_at`, 0 when there are none: they grow with every
+ * capture and every vector stored, and with every screen seen again (deduplicated), so a search result kept
+ * from before is known to be stale (docs/specs/recherche.md §9).
  */
-data class LastIds(val captureId: Long, val embeddingId: Long)
+data class LastIds(val captureId: Long, val embeddingId: Long, val lastSeenAt: Long)
 
 interface CaptureStore {
     /** The capture, its full-text entry (trigger) and its pending chunks, in one transaction. */
