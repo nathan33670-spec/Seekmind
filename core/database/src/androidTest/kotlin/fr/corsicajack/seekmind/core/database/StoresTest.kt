@@ -4,6 +4,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
 import fr.corsicajack.seekmind.core.database.schema.FtsSchema
 import fr.corsicajack.seekmind.core.database.store.JournalCursor
+import fr.corsicajack.seekmind.core.database.store.LastIds
 import fr.corsicajack.seekmind.core.database.store.NewCapture
 import fr.corsicajack.seekmind.core.database.store.NewChunk
 import fr.corsicajack.seekmind.core.database.store.NewEmbedding
@@ -164,6 +165,17 @@ class StoresTest {
 
         handle.captures.delete(id) // nothing deleted: the generation does not move
         assertThat(handle.vectors.indexGeneration()).isEqualTo(1)
+    }
+
+    @Test
+    fun lastIdsGrowWithEveryCaptureAndVector() = runBlocking<Unit> {
+        assertThat(handle.search.lastIds()).isEqualTo(LastIds(0, 0))
+        val id = handle.captures.insert(capture("capture avec vecteur"), listOf(NewChunk(0, 0, 7)))
+        assertThat(handle.search.lastIds()).isEqualTo(LastIds(id, 0))
+        val chunk = handle.vectors.pendingChunks(10).single()
+        handle.vectors.saveEmbeddings(listOf(embedding(chunk.chunkId, id)))
+        val embeddingId = sql.long("SELECT max(id) FROM embedding")
+        assertThat(handle.search.lastIds()).isEqualTo(LastIds(id, embeddingId))
     }
 
     @Test
