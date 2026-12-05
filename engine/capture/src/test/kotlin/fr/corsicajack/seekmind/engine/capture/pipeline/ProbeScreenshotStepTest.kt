@@ -53,9 +53,9 @@ class ProbeScreenshotStepTest {
         durationMs = 5,
     )
 
-    private fun run(chars: Int) = runBlocking {
-        ProbeScreenshotStep(probe, OcrPolicy(OcrConfig(), governor, clock)).run(meta, extraction(chars), 7L)
-    }
+    private val step = ProbeScreenshotStep(probe, OcrPolicy(OcrConfig(), governor, clock))
+
+    private fun run(chars: Int) = runBlocking { step.run(meta, extraction(chars), 7L) }
 
     @Test
     fun `little text asks the probe for the image, and its lines come back`() {
@@ -90,5 +90,27 @@ class ProbeScreenshotStepTest {
         assertThat(run(chars = 10)).isEqualTo(ScreenshotOutcome.Checked(null))
         answer = ProbeResult.Skipped
         assertThat(run(chars = 2_000)).isEqualTo(ScreenshotOutcome.Checked(null))
+    }
+
+    @Test
+    fun `a screen whose image could not be had is read at its next visit`() {
+        answer = ProbeResult.Unknown
+        run(chars = 10)
+        clock.advance(OcrConfig().minIntervalMs)
+        answer = ProbeResult.NotSecure(null)
+        run(chars = 10)
+        clock.advance(OcrConfig().minIntervalMs)
+        answer = ProbeResult.NotSecure(OcrOutcome(listOf(line), durationMs = 30))
+        assertThat(run(chars = 10)).isEqualTo(ScreenshotOutcome.Checked(listOf(line)))
+        assertThat(asked).containsExactly(true, true, true)
+    }
+
+    @Test
+    fun `a screen read by the OCR is not read again`() {
+        answer = ProbeResult.NotSecure(OcrOutcome(emptyList(), durationMs = 30))
+        run(chars = 10)
+        clock.advance(OcrConfig().minIntervalMs)
+        run(chars = 10)
+        assertThat(asked).containsExactly(true, false)
     }
 }

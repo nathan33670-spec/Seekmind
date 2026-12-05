@@ -15,6 +15,7 @@ import fr.corsicajack.seekmind.engine.capture.tree.ActiveWindow
  */
 class ConnectedService {
     private val releases = java.util.concurrent.CopyOnWriteArrayList<() -> Unit>()
+    private val connections = java.util.concurrent.CopyOnWriteArrayList<() -> Unit>()
 
     @Volatile
     var service: AccessibilityService? = null
@@ -22,7 +23,13 @@ class ConnectedService {
             val wasConnected = field != null
             field = value
             if (value == null && wasConnected) releases.forEach { it() }
+            if (value != null && !wasConnected) connections.forEach { it() }
         }
+
+    /** [prepare] runs at every connection of the service, on the thread that connects it. */
+    fun onConnected(prepare: () -> Unit) {
+        connections += prepare
+    }
 
     /** [release] runs at every disconnection of the service. */
     fun onDisconnected(release: () -> Unit) {

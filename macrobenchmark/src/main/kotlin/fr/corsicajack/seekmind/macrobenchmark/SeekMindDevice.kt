@@ -194,10 +194,10 @@ class SeekMindDevice {
         private const val SCREEN_SHOWN_MS = 3_000L
 
         /**
-         * A screen read by the OCR stays shown longer: the first OCR of a process loads the model and took
-         * up to 8.6 s on the CI emulators, and a screen left before its screenshot is never read (M10-04).
+         * A screen read by the OCR: as long as the others since the recognizer is warmed up at the service's
+         * connection (docs/specs/ocr.md §4). It was 10 s before, the first OCR of a process taking up to 8.6 s.
          */
-        const val OCR_SCREEN_SHOWN_MS = 10_000L
+        const val OCR_SCREEN_SHOWN_MS = SCREEN_SHOWN_MS
         private val BROKEN = listOf(
             "Your memory cannot be opened",
             "The search failed",
