@@ -27,7 +27,8 @@ EVAL = common.REPO / "testdata" / "eval"
 MAX_LOST_QUERIES = 2
 
 
-# The filter of recurring lines (docs/specs/indexation.md §5.1, ticket M10-03), with the values of IndexConfig:
+# The filter of recurring lines (docs/specs/indexation.md §5.1, ticket M10-03), with the values of IndexConfig
+# (core/model/.../config/Configs.kt; tests/test_eval_set.py fails if they part ways):
 # a short line found in more than RECURRING_SHARE of an application's last RECURRING_WINDOW captures stays out
 # of the vectors. The passages embedded here are those of the application, as SearchEvalDeviceTest does.
 RECURRING_WINDOW = 50
@@ -41,10 +42,20 @@ def read(name: str) -> list[dict]:
     return [json.loads(line) for line in lines if line.strip()]
 
 
+def _lines(text: str) -> list[str]:
+    """The lines of a text as Kotlin's String.lines() cuts them: on \\n, \\r\\n and \\r only."""
+    return text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
+
+
+def _utf16_length(text: str) -> int:
+    """The length Kotlin's String.length gives: UTF-16 code units, two for a character beyond the BMP."""
+    return len(text.encode("utf-16-le")) // 2
+
+
 def _short(line: str) -> str | None:
     """A short line, trimmed; None for a blank or long one, which is never recurring."""
     trimmed = line.strip()
-    return trimmed if trimmed and len(trimmed) <= RECURRING_MAX_LINE_CHARS else None
+    return trimmed if trimmed and _utf16_length(trimmed) <= RECURRING_MAX_LINE_CHARS else None
 
 
 def without_recurring_lines(corpus: list[dict]) -> dict[str, str]:
@@ -53,7 +64,7 @@ def without_recurring_lines(corpus: list[dict]) -> dict[str, str]:
     SearchEvalDeviceTest (RecurringLines, core:common)."""
     histories: dict[str, list[set[str]]] = {}
     for item in sorted(corpus, key=lambda i: i["lastSeenAt"]):
-        lines = {key for key in map(_short, item["text"].splitlines()) if key is not None}
+        lines = {key for key in map(_short, _lines(item["text"])) if key is not None}
         history = histories.setdefault(item["package"], [])
         history.append(lines)
         del history[:-RECURRING_WINDOW]
@@ -69,7 +80,7 @@ def without_recurring_lines(corpus: list[dict]) -> dict[str, str]:
         recurring[package] = {line for line, n in counts.items() if n > RECURRING_SHARE * len(history)}
     return {
         item["key"]: "\n".join(
-            line for line in item["text"].splitlines() if _short(line) not in recurring[item["package"]]
+            line for line in _lines(item["text"]) if _short(line) not in recurring[item["package"]]
         )
         for item in corpus
     }
