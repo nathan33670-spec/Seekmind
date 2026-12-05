@@ -2,6 +2,7 @@ package fr.corsicajack.seekmind.engine.search.lexical
 
 import com.google.common.truth.Truth.assertThat
 import fr.corsicajack.seekmind.core.database.store.FragmentSpan
+import fr.corsicajack.seekmind.core.database.store.LastIds
 import fr.corsicajack.seekmind.core.database.store.LexicalRow
 import fr.corsicajack.seekmind.core.database.store.SearchStore
 import fr.corsicajack.seekmind.core.model.Capture
@@ -27,6 +28,8 @@ class LexicalSearcherFallbackTest {
         override suspend fun captures(ids: List<Long>): List<Capture> = emptyList()
 
         override suspend fun fragments(embeddingIds: List<Long>): List<FragmentSpan> = emptyList()
+
+        override suspend fun lastIds(): LastIds = LastIds(0, 0)
     }
 
     private val all = "(\"facture\" AND \"piscine\"*)"
