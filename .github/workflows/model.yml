@@ -13,6 +13,9 @@ on:
       - engine/embedding/model.lock.json
       - testdata/tokenizer_golden_*
       - testdata/embedding_golden_*
+      # The quantization check measures the lost queries on the search evaluation set (eval_set.py).
+      - testdata/eval/**
+      - tools/eval/**
       - .github/workflows/model.yml
       - .github/actions/model-artifacts/**
 

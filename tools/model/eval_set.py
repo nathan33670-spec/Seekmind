@@ -4,7 +4,8 @@
 
 Ranks the 298 captures of testdata/eval/corpus.jsonl by cosine with each of the 80 queries of
 testdata/eval/queries.jsonl, with the original (fp32) and the quantized model, and compares their
-Recall@5. Meaning only, without the time and application filters of the real search: it measures what
+Recall@5. The captures are embedded without the lines recurring in their application (tab bars, menus),
+which the application keeps out of the vectors (ticket M10-03). Meaning only, without the time and application filters of the real search: it measures what
 quantization costs, not the search itself (that is SearchEvalDeviceTest, on a device). Called by
 verify.py, hence by build_model.py, with strict=True: the build fails when the quantized model finds fewer
 queries than the original, by more than MAX_LOST_QUERIES (docs/specs/embeddings.md §2). Without --strict, the command line only reports the loss.
@@ -26,9 +27,52 @@ EVAL = common.REPO / "testdata" / "eval"
 MAX_LOST_QUERIES = 2
 
 
+# The filter of recurring lines (docs/specs/indexation.md §5.1, ticket M10-03), with the values of IndexConfig:
+# a short line found in more than RECURRING_SHARE of an application's last RECURRING_WINDOW captures stays out
+# of the vectors. The passages embedded here are those of the application, as SearchEvalDeviceTest does.
+RECURRING_WINDOW = 50
+RECURRING_SHARE = 0.6
+RECURRING_MAX_LINE_CHARS = 40
+RECURRING_MIN_CAPTURES = 10
+
+
 def read(name: str) -> list[dict]:
     lines = (EVAL / name).read_text(encoding="utf-8").splitlines()
     return [json.loads(line) for line in lines if line.strip()]
+
+
+def _short(line: str) -> str | None:
+    """A short line, trimmed; None for a blank or long one, which is never recurring."""
+    trimmed = line.strip()
+    return trimmed if trimmed and len(trimmed) <= RECURRING_MAX_LINE_CHARS else None
+
+
+def without_recurring_lines(corpus: list[dict]) -> dict[str, str]:
+    """The text embedded for each capture, by key: without the lines recurring in its application, in the
+    established state (each application's history learnt from the whole corpus first), as in
+    SearchEvalDeviceTest (RecurringLines, core:common)."""
+    histories: dict[str, list[set[str]]] = {}
+    for item in sorted(corpus, key=lambda i: i["lastSeenAt"]):
+        lines = {key for key in map(_short, item["text"].splitlines()) if key is not None}
+        history = histories.setdefault(item["package"], [])
+        history.append(lines)
+        del history[:-RECURRING_WINDOW]
+    recurring: dict[str, set[str]] = {}
+    for package, history in histories.items():
+        if len(history) < RECURRING_MIN_CAPTURES:
+            recurring[package] = set()
+            continue
+        counts: dict[str, int] = {}
+        for lines in history:
+            for line in lines:
+                counts[line] = counts.get(line, 0) + 1
+        recurring[package] = {line for line, n in counts.items() if n > RECURRING_SHARE * len(history)}
+    return {
+        item["key"]: "\n".join(
+            line for line in item["text"].splitlines() if _short(line) not in recurring[item["package"]]
+        )
+        for item in corpus
+    }
 
 
 def found5(source: common.ModelSource, model_file: str) -> tuple[int, int]:
@@ -38,8 +82,9 @@ def found5(source: common.ModelSource, model_file: str) -> tuple[int, int]:
     session = runtime.session(source.out_dir / model_file)
     passage_tok = runtime.tokenizer(source, runtime.max_tokens("passage"))
     query_tok = runtime.tokenizer(source, runtime.max_tokens("query"))
+    texts = without_recurring_lines(corpus)
     passages = np.stack([
-        runtime.embed_ids(session, passage_tok.encode(runtime.prefixed("passage", item["text"])).ids)
+        runtime.embed_ids(session, passage_tok.encode(runtime.prefixed("passage", texts[item["key"]])).ids)
         for item in corpus
     ])
     keys = [item["key"] for item in corpus]

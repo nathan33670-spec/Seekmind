@@ -58,6 +58,8 @@ internal class Int8Result(val id: Long, val capture_id: Long, val vec_i8: ByteAr
 
 internal class FragmentResult(val id: Long, val capture_id: Long, val start_offset: Int, val end_offset: Int)
 
+internal class LastIdsResult(val captureId: Long, val embeddingId: Long)
+
 @Dao
 internal abstract class CaptureDao {
     @Insert
@@ -106,6 +108,15 @@ internal abstract class CaptureDao {
         """,
     )
     abstract suspend fun fragments(embeddingIds: List<Long>): List<FragmentResult>
+
+    /** Two lookups of the last rowid of each table: no scan. */
+    @Query(
+        """
+        SELECT (SELECT COALESCE(MAX(id), 0) FROM capture) AS captureId,
+               (SELECT COALESCE(MAX(id), 0) FROM embedding) AS embeddingId
+        """,
+    )
+    abstract suspend fun lastIds(): LastIdsResult
 
     @Query(
         """

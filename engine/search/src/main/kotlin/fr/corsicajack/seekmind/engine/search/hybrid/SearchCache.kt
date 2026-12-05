@@ -10,18 +10,24 @@ import fr.corsicajack.seekmind.core.model.config.SearchConfig
  * §9). Thread-safe. In memory only: the results hold captured text (INV-06).
  */
 class SearchCache(private val config: SearchConfig, private val clock: Clock) {
-    private class Entry(val results: SearchResults, val storedAt: Long, val generation: Long)
+    /**
+     * The state of the index a result was computed from: `meta.index_generation`, incremented by every
+     * deletion, and the last capture and vector ids, which grow with every capture and vector stored.
+     */
+    data class Stamp(val generation: Long, val lastCaptureId: Long, val lastEmbeddingId: Long)
+
+    private class Entry(val results: SearchResults, val storedAt: Long, val stamp: Stamp)
 
     private val entries = LinkedHashMap<String, Entry>(16, 0.75f, true)
 
     /**
-     * The results stored under [key] at the same [generation] (`meta.index_generation`, incremented by
-     * every deletion): a deleted capture never comes back from the cache.
+     * The results stored under [key] at the same [stamp]: a deleted capture never comes back from the cache,
+     * and a capture or a vector stored since is never missing from it.
      */
     @Synchronized
-    fun get(key: String, generation: Long): SearchResults? {
+    fun get(key: String, stamp: Stamp): SearchResults? {
         val entry = entries[key] ?: return null
-        if (entry.generation != generation || clock.elapsedRealtime() - entry.storedAt > config.cacheTtlMs) {
+        if (entry.stamp != stamp || clock.elapsedRealtime() - entry.storedAt > config.cacheTtlMs) {
             entries.remove(key)
             return null
         }
@@ -29,8 +35,8 @@ class SearchCache(private val config: SearchConfig, private val clock: Clock) {
     }
 
     @Synchronized
-    fun put(key: String, results: SearchResults, generation: Long) {
-        entries[key] = Entry(results, clock.elapsedRealtime(), generation)
+    fun put(key: String, results: SearchResults, stamp: Stamp) {
+        entries[key] = Entry(results, clock.elapsedRealtime(), stamp)
         while (entries.size > config.cacheSize) entries.remove(entries.keys.first())
     }
 
