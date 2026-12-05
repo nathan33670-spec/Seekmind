@@ -121,7 +121,7 @@ internal class RoomSearchStore(private val dao: CaptureDao) : SearchStore {
         embeddingIds.chunked(MAX_BOUND_IDS).flatMap { dao.fragments(it) }
             .map { FragmentSpan(it.id, it.capture_id, it.start_offset, it.end_offset) }
 
-    override suspend fun lastIds(): LastIds = dao.lastIds().let { LastIds(it.captureId, it.embeddingId) }
+    override suspend fun lastIds(): LastIds = dao.lastIds().let { LastIds(it.captureId, it.embeddingId, it.lastSeenAt) }
 
     internal companion object {
         /** Stays under SQLite's limit of bound parameters. */

@@ -85,7 +85,7 @@ class HybridSearcher(
         // Unknown state of the index (meta unreadable): search without reading or writing the cache.
         val stampAtStart = try {
             val last = store.lastIds()
-            SearchCache.Stamp(generation(), last.captureId, last.embeddingId)
+            SearchCache.Stamp(generation(), last.captureId, last.embeddingId, last.lastSeenAt)
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (failure: Exception) {

@@ -12,9 +12,10 @@ import fr.corsicajack.seekmind.core.model.config.SearchConfig
 class SearchCache(private val config: SearchConfig, private val clock: Clock) {
     /**
      * The state of the index a result was computed from: `meta.index_generation`, incremented by every
-     * deletion, and the last capture and vector ids, which grow with every capture and vector stored.
+     * deletion, the last capture and vector ids, which grow with every capture and vector stored, and the
+     * latest `last_seen_at`, which grows with every screen seen again.
      */
-    data class Stamp(val generation: Long, val lastCaptureId: Long, val lastEmbeddingId: Long)
+    data class Stamp(val generation: Long, val lastCaptureId: Long, val lastEmbeddingId: Long, val lastSeenAt: Long)
 
     private class Entry(val results: SearchResults, val storedAt: Long, val stamp: Stamp)
 

@@ -58,7 +58,7 @@ internal class Int8Result(val id: Long, val capture_id: Long, val vec_i8: ByteAr
 
 internal class FragmentResult(val id: Long, val capture_id: Long, val start_offset: Int, val end_offset: Int)
 
-internal class LastIdsResult(val captureId: Long, val embeddingId: Long)
+internal class LastIdsResult(val captureId: Long, val embeddingId: Long, val lastSeenAt: Long)
 
 @Dao
 internal abstract class CaptureDao {
@@ -109,11 +109,12 @@ internal abstract class CaptureDao {
     )
     abstract suspend fun fragments(embeddingIds: List<Long>): List<FragmentResult>
 
-    /** Two lookups of the last rowid of each table: no scan. */
+    /** Three lookups at the end of a primary key or of idx_capture_last_seen: no scan. */
     @Query(
         """
         SELECT (SELECT COALESCE(MAX(id), 0) FROM capture) AS captureId,
-               (SELECT COALESCE(MAX(id), 0) FROM embedding) AS embeddingId
+               (SELECT COALESCE(MAX(id), 0) FROM embedding) AS embeddingId,
+               (SELECT COALESCE(MAX(last_seen_at), 0) FROM capture) AS lastSeenAt
         """,
     )
     abstract suspend fun lastIds(): LastIdsResult
