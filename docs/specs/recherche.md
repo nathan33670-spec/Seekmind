@@ -401,8 +401,11 @@ sémantique (`VectorSemanticSource` : moteur d'embeddings et `VectorIndex`) :
   (calculé une fois). Si seuls des paquets sont filtrés, l'étape `TIME` est sautée.
 - Une requête trouvée dans `SearchCache` donne directement son résultat `HYBRID`, en une émission.
   Seuls les résultats complets (`semanticAvailable = true`) sont mis en cache. Chaque entrée retient
-  `meta.index_generation` : après une suppression (journal, « Tout effacer »), l'entrée est ignorée et la
-  recherche refaite, si bien qu'une capture supprimée ne revient jamais du cache. Clé : texte normalisé
+  l'état de l'index au début de la recherche : `meta.index_generation` et les derniers identifiants de
+  capture et de vecteur (`SearchStore.lastIds`). Après une suppression (journal, « Tout effacer »), une
+  nouvelle capture ou un nouveau vecteur, l'entrée est ignorée et la recherche refaite : une capture
+  supprimée ne revient jamais du cache, et un écran mémorisé depuis n'y manque jamais (une recherche
+  vide, refaite après avoir revu l'écran, le trouve). Clé : texte normalisé
   (mots vides compris, que la branche sémantique lit), mots utiles, jetons de code, intervalle, paquets
   triés et `limit`.
 - Repli des quasi-doublons : à rang égal de la paire, c'est la place la mieux classée qui est gardée,

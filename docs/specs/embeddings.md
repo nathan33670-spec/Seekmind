@@ -60,9 +60,12 @@ Contrôles de qualité, pour chaque modèle (échec du script sinon) :
   premiers résultats, par le sens, au plus **deux requêtes de moins** que le modèle d'origine
   (`eval_set.py`, `MAX_LOST_QUERIES`, ticket M5-07 ; décision du porteur du 15 novembre 2026). Le
   seuil est un nombre de requêtes et non une fraction, pour ne pas dériver si le jeu change de taille.
-  La marge est nulle pour `fr`, qui en perd exactement deux (0,863 → 0,838) : une requête de plus
-  perdue, à un changement d'outil ou de version d'ONNX Runtime, fait échouer la construction et
-  rouvre la décision. `multi` n'en perd aucune.
+  Les captures y sont vectorisées **sans leurs lignes récurrentes** (barres d'onglets, menus), comme
+  l'application le fait depuis M10-03 (indexation §5.1), dans l'état établi de `SearchEvalDeviceTest`.
+  Sans ce filtre, les barres ajoutées au jeu par M10-03 faisaient perdre 3 requêtes à `fr` et 4 à `multi`,
+  et le workflow `model` échouait depuis le 23 novembre 2026 sans qu'aucune PR ne le voie : il se déclenche
+  désormais aussi sur `testdata/eval` et `tools/eval`. Avec le filtre (3 décembre 2026) : `fr`
+  0,850 → 0,838 (1 requête perdue), `multi` 0,850 → 0,863 (une requête de plus trouvée).
 
 Le modèle `fr` est exporté par `torch.onnx.export` (exportateur TorchScript, opset 17) : entrées
 `input_ids` et `attention_mask`, sortie `last_hidden_state`, axes de lot et de séquence dynamiques. Le

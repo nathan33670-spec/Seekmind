@@ -44,7 +44,7 @@ class HybridSearcher(
     private val semantic: SemanticSource,
     private val store: SearchStore,
     private val cache: SearchCache,
-    /** `meta.index_generation`: a deletion since a result was cached makes it stale. */
+    /** `meta.index_generation`: a deletion since a result was cached makes it stale ([SearchCache.Stamp]). */
     private val generation: suspend () -> Long,
     private val config: SearchConfig = SearchConfig(),
 ) : SearchEngine {
@@ -82,16 +82,17 @@ class HybridSearcher(
 
     private fun searchParsed(parsed: ParsedQuery, request: SearchRequest): Flow<SearchResults> = flow {
         val key = SearchCache.keyOf(parsed, request.limit)
-        // Unknown generation (meta unreadable): search without reading or writing the cache.
-        val generationAtStart = try {
-            generation()
+        // Unknown state of the index (meta unreadable): search without reading or writing the cache.
+        val stampAtStart = try {
+            val last = store.lastIds()
+            SearchCache.Stamp(generation(), last.captureId, last.embeddingId)
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (failure: Exception) {
             SmLog.w(TAG, "index_generation_failed", failure)
             null
         }
-        generationAtStart?.let { cache.get(key, it) }?.let {
+        stampAtStart?.let { cache.get(key, it) }?.let {
             emit(it)
             return@flow
         }
@@ -136,7 +137,7 @@ class HybridSearcher(
                 fuse(parsed, request, lexicalHits, semanticHits.orEmpty())
             }
             val results = SearchResults(Stage.HYBRID, parsed, hits, relaxed, semanticAvailable = !semanticFailed)
-            if (!semanticFailed && generationAtStart != null) cache.put(key, results, generationAtStart)
+            if (!semanticFailed && stampAtStart != null) cache.put(key, results, stampAtStart)
             emit(results)
         }
     }

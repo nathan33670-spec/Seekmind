@@ -2,6 +2,7 @@ package fr.corsicajack.seekmind.engine.search.hybrid
 
 import com.google.common.truth.Truth.assertThat
 import fr.corsicajack.seekmind.core.database.store.FragmentSpan
+import fr.corsicajack.seekmind.core.database.store.LastIds
 import fr.corsicajack.seekmind.core.database.store.LexicalRow
 import fr.corsicajack.seekmind.core.database.store.SearchStore
 import fr.corsicajack.seekmind.core.model.Capture
@@ -143,6 +144,27 @@ class HybridSearcherTest {
     }
 
     @Test
+    fun aCaptureStoredBetweenTwoIdenticalSearchesIsFound() = runTest {
+        // The screen is searched before its capture is stored, seen again, then searched again (M10-04).
+        assertThat(searcher().search(request("tarte")).toList().last().hits).isEmpty()
+        store.add(Models.capture("tarte aux pommes", id = 1, at = now))
+        store.matches = listOf(1L)
+        val again = searcher().search(request("tarte")).toList()
+        assertThat(again).hasSize(2) // searched again, not from the cache
+        assertThat(again.last().hits.map { it.captureId }).containsExactly(1L)
+    }
+
+    @Test
+    fun aVectorStoredBetweenTwoIdenticalSearchesIsNotServedFromTheCache() = runTest {
+        store.add(Models.capture("tarte aux pommes", id = 1, at = now))
+        store.matches = listOf(1L)
+        searcher().search(request("tarte")).toList()
+        store.lastEmbeddingId++ // the capture's fragments were embedded since
+        assertThat(searcher().search(request("tarte")).toList()).hasSize(2)
+        assertThat(semantic.queries).hasSize(2)
+    }
+
+    @Test
     fun anUnreadableGenerationSearchesWithoutTheCache() = runTest {
         store.add(Models.capture("tarte", id = 1, at = now))
         store.matches = listOf(1L)
@@ -260,6 +282,7 @@ class HybridSearcherTest {
         val captures = LinkedHashMap<Long, Capture>()
         var matches: List<Long> = emptyList()
         var lexicalCalls = 0
+        var lastEmbeddingId = 0L
 
         fun add(capture: Capture) {
             captures[capture.id] = capture
@@ -276,6 +299,8 @@ class HybridSearcherTest {
         override suspend fun fragments(embeddingIds: List<Long>): List<FragmentSpan> = embeddingIds.mapNotNull { id ->
             captures[id - 100]?.let { FragmentSpan(id, it.id, 0, it.text.length) }
         }
+
+        override suspend fun lastIds(): LastIds = LastIds(captures.keys.maxOrNull() ?: 0, lastEmbeddingId)
     }
 
     private inner class FakeSemantic : SemanticSource {
