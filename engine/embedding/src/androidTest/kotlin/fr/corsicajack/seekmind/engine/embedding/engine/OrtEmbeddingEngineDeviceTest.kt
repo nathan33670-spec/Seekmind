@@ -49,7 +49,7 @@ class OrtEmbeddingEngineDeviceTest {
     fun frMatchesTheReferenceVectorsFromText() = runBlocking {
         val golden = golden("fr")
         factory.open(BuiltInModels.bundledFr, config.threadsDefault).use { engine ->
-            assertThat(engine.modelId).isEqualTo(1)
+            assertThat(engine.modelId).isEqualTo(BuiltInModels.FR.modelId)
             assertThat(engine.dimensions).isEqualTo(384)
             var lowest = 1.0
             for (item in golden) {
