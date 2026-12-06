@@ -12,7 +12,7 @@ Un **catalogue** de modèles, dont un seul est actif à la fois.
 
 | Identifiant | Modèle | Révision figée | Langues | Vocabulaire | Taille quantifiée | Livraison |
 |---|---|---|---|---|---|---|
-| `fr` | `intfloat/multilingual-e5-small` (MIT) au vocabulaire réduit ([ADR-0013](../adr/0013-modele-embarque-francais-anglais.md)) | `614241f622f53c4eeff9890bdc4f31cfecc418b3` | Français, anglais | 39 938 jetons | ~36 Mo | Embarqué (asset du module) |
+| `fr` | `intfloat/multilingual-e5-small` (MIT) au vocabulaire réduit ([ADR-0013](../adr/0013-modele-embarque-francais-anglais.md)) | `614241f622f53c4eeff9890bdc4f31cfecc418b3` | Français, anglais | 39 938 jetons | ~38 Mo | Embarqué (asset du module) |
 | `multi` | `intfloat/multilingual-e5-small` (MIT) | `614241f622f53c4eeff9890bdc4f31cfecc418b3` | Une centaine de langues | 250 002 jetons | ~118 Mo | Pack de langue à la demande |
 
 Le modèle `fr` est le modèle `multi` dont le vocabulaire a été réduit aux jetons qu'utilisent 290 000 phrases de
@@ -374,7 +374,10 @@ Chaque entrée du catalogue porte un `modelId` entier, enregistré avec chaque v
 dès que change l'un de : fichier du modèle, vocabulaire, règles de tokenisation, préfixes, longueurs
 maximales, échelle `S`. Valeurs initiales : `fr` = 1, `multi` = 2 ; `fr` = 3 depuis son vocabulaire français et
 anglais (ADR-0013). Un vecteur dont le `modelId` n'est
-pas celui du modèle actif n'est jamais utilisé par la recherche.
+pas celui du modèle actif n'est jamais utilisé par la recherche : tant que `meta.model_id` diffère du
+`modelId` du modèle actif, `VectorSemanticSource.hasVectors` répond faux et la recherche se fait par mots-clés
+seulement. À la création du catalogue, un tel écart (mise à jour qui change le modèle embarqué, ADR-0013) vide
+les vecteurs et planifie leur recalcul, comme une activation (§5.3).
 
 ## 8. Cibles de performance
 

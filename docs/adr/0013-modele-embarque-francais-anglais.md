@@ -30,9 +30,10 @@ requêtes bilingues retrouvées (1,000 contre 0,900), 98 % des phrases anglaises
    est vérifié contre `model.lock.json` comme avant.
 3. Il garde l'identifiant de catalogue **`fr`** : le réglage enregistré et le chemin des assets
    (`model/fr`) ne changent pas. Ses langues deviennent français et anglais ; il prend le **`modelId` 3**.
-   Au premier lancement après la mise à jour, l'écart de `modelId` avec `meta.model_id` déclenche le recalcul
-   des vecteurs déjà stockés (mécanisme du ticket M4-06) ; la recherche par mots-clés reste disponible pendant
-   ce temps.
+   Au premier lancement après la mise à jour, à la création du catalogue, l'écart entre `meta.model_id` et le
+   `modelId` du modèle actif vide les vecteurs et planifie leur recalcul (mécanisme du ticket M4-06, comme une
+   activation). La recherche par le sens n'utilise jamais des vecteurs d'un autre modèle : tant que
+   `meta.model_id` diffère du modèle actif, elle est indisponible et la recherche par mots-clés reste seule.
 4. Le pack multilingue est proposé à la fin de l'accueil quand aucune langue du téléphone n'est le français
    **ni l'anglais** (embeddings §5.4).
 

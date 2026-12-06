@@ -24,6 +24,6 @@ Cette version n'a pas l'autorisation d'accéder à Internet. Des recherches sont
 POUR QUI
 Pour tous ceux qui voient passer chaque jour des informations utiles qu'ils ne savent plus où retrouver, sans multiplier les captures d'écran.
 
-Android 11 ou plus récent. Recherche optimisée pour le français ; un pack de langues peut être installé depuis Google Play ou importé depuis un fichier.
+Android 11 ou plus récent. Recherche optimisée pour le français et l'anglais ; un pack de langues peut être installé depuis Google Play ou importé depuis un fichier.
 
 Politique de confidentialité : https://nathan33670-spec.github.io/Seekmind/confidentialite.html
