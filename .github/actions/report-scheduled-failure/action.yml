@@ -1,0 +1,53 @@
+# Reports the outcome of a scheduled run in an issue (labelled scheduled-failure): a failure opens it, or
+# comments on the one already open for the workflow; a later success comments on it and closes it. A
+# scheduled run has no pull request to show its failure, and the weekly `model` run failed ten days unseen
+# (November 2026). Needs `issues: write` and the run's GITHUB_TOKEN; carries no secret.
+name: Report a scheduled run
+description: Opens, updates or closes the issue of a scheduled run.
+
+inputs:
+  outcome:
+    description: Result of the reported job (success, failure, cancelled, skipped).
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Open, update or close the issue
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        WORKFLOW: ${{ github.workflow }}
+        OUTCOME: ${{ inputs.outcome }}
+        RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      run: |
+        title="Scheduled run failed: $WORKFLOW"
+        existing="$(gh api "repos/$GITHUB_REPOSITORY/issues?state=open&labels=scheduled-failure&per_page=100" \
+          --jq "[.[] | select(.title == \"$title\")][0].number // empty")"
+        case "$OUTCOME" in
+          success)
+            if [ -n "$existing" ]; then
+              gh api "repos/$GITHUB_REPOSITORY/issues/$existing/comments" \
+                -f body="The scheduled run of \`$WORKFLOW\` passed again on $(date -u +%Y-%m-%d): $RUN_URL" > /dev/null
+              gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/$existing" -f state=closed > /dev/null
+              echo "Closed issue #$existing."
+            fi
+            ;;
+          failure)
+            body="The scheduled run of \`$WORKFLOW\` failed on $(date -u +%Y-%m-%d): $RUN_URL"
+            if [ -n "$existing" ]; then
+              gh api "repos/$GITHUB_REPOSITORY/issues/$existing/comments" -f body="$body" > /dev/null
+              echo "Commented on issue #$existing."
+            else
+              # The label first: an issue that names a missing label could be refused, when it matters most.
+              gh api "repos/$GITHUB_REPOSITORY/labels" -f name=scheduled-failure -f color=d73a4a \
+                -f description="A scheduled workflow run failed" > /dev/null 2>&1 || true
+              number="$(gh api "repos/$GITHUB_REPOSITORY/issues" -f title="$title" -f body="$body" \
+                -f "labels[]=scheduled-failure" --jq .number)"
+              echo "Opened issue #$number."
+            fi
+            ;;
+          *)
+            echo "Outcome $OUTCOME: nothing reported."
+            ;;
+        esac
