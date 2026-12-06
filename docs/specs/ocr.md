@@ -176,6 +176,12 @@ data class OcrLine(val text: String, val bounds: IntRect, val confidence: Float?
 - Un seul `TextRecognizer` pour le processus, fermé à la déconnexion du service. `ConnectedOcrEngine` (`:app`) le crée à
   la première reconnaissance et le ferme quand le service se déconnecte (`ConnectedService.onDisconnected`) ; la
   fermeture attend les reconnaissances en cours.
+- **Préchauffage** : à chaque connexion du service (`ConnectedService.onConnected`), `ConnectedOcrEngine` crée le
+  reconnaisseur et lui fait lire une petite image blanche (`MlKitOcrEngine.warmUp`, 32 × 32 px, dessinée en
+  mémoire et recyclée aussitôt, INV-03), hors du thread principal. La première reconnaissance charge les
+  modèles : jusqu'à 8,6 s sur les émulateurs de la CI (M10-04), pendant lesquelles un écran quitté avant sa
+  capture d'écran n'était pas lu. Un échec du préchauffage est journalisé par son seul nom de classe ; la
+  première vraie reconnaissance charge alors les modèles.
 - La `Task` de ML Kit est adaptée en fonction suspendue par `suspendCancellableCoroutine` (pas de
   dépendance supplémentaire).
 - Filtrage : lignes d'au moins 3 caractères alphanumériques ; confiance ≥ 0,45 lorsqu'elle est fournie.
@@ -236,8 +242,11 @@ consigne les mesures (validation reportée à M10-01, décision du porteur du 15
 
 Implémentation (M3-04), paquet `fr.corsicajack.seekmind.engine.ocr.policy` : `OcrPolicy.shouldOcr`
 vérifie les conditions dans l'ordre du tableau. Une réponse positive compte dans le budget et entre
-dans le mémo, quel que soit le sort de la capture d'écran : un écran dont l'OCR a échoué n'est pas
-relu aussitôt. La minute et le jour sont des fenêtres glissantes sur l'horloge monotone
+dans le mémo : un écran déjà passé à l'OCR n'est pas relu, même si l'OCR n'y a rien trouvé. Quand
+**aucune image n'a pu être obtenue** (capture d'écran refusée, fenêtre changée, sonde `Unknown`),
+l'étape 6 appelle `OcrPolicy.forget` : l'écran sort du mémo et sera lu à sa prochaine visite. La
+tentative reste comptée dans le budget, donc l'intervalle minimal s'applique (décision du porteur du
+1er décembre 2026, PR de correction du premier OCR). La minute et le jour sont des fenêtres glissantes sur l'horloge monotone
 (`Clock.elapsedRealtime`).
 
 ## 6. Gouverneur thermique et énergétique

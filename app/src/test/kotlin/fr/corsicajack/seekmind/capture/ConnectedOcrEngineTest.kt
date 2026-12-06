@@ -5,6 +5,8 @@ import com.google.common.truth.Truth.assertThat
 import fr.corsicajack.seekmind.core.model.OcrOutcome
 import fr.corsicajack.seekmind.core.model.port.OcrEngine
 import fr.corsicajack.seekmind.engine.capture.pipeline.ConnectedService
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.junit.Test
 
@@ -40,6 +42,34 @@ class ConnectedOcrEngineTest {
         ocr.recognize(BITMAP)
         assertThat(created).hasSize(2)
         assertThat(created.last().closed).isFalse()
+    }
+
+    @Test
+    fun `the engine is created and warmed up at each connection`() {
+        val warmed = mutableListOf<Engine>()
+        val scope = CoroutineScope(Dispatchers.Unconfined)
+        ConnectedOcrEngine(connected, { Engine().also(created::add) }, { it.closed = true }, scope) { engine ->
+            warmed += engine
+        }
+        connected.service = SERVICE
+        assertThat(created).hasSize(1)
+        assertThat(warmed).containsExactly(created.single())
+
+        connected.service = null
+        connected.service = SERVICE
+        assertThat(created).hasSize(2)
+        assertThat(warmed).containsExactlyElementsIn(created).inOrder()
+    }
+
+    @Test
+    fun `a failed warm-up leaves the engine usable`() = runBlocking<Unit> {
+        val scope = CoroutineScope(Dispatchers.Unconfined)
+        val engine = ConnectedOcrEngine(connected, { Engine().also(created::add) }, { it.closed = true }, scope) {
+            error("no model")
+        }
+        connected.service = SERVICE
+        engine.recognize(BITMAP)
+        assertThat(created.single().calls).isEqualTo(1)
     }
 
     @Test
