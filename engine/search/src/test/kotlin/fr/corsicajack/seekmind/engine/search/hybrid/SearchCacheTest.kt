@@ -17,7 +17,7 @@ class SearchCacheTest {
     private fun parsed(text: String, range: TimeRange? = null, packages: Set<String> = emptySet()) =
         ParsedQuery(text, text.split(' '), emptyList(), range, null, packages, QueryProfile.DEFAULT)
 
-    private val stamp = SearchCache.Stamp(generation = 0, lastCaptureId = 0, lastEmbeddingId = 0)
+    private val stamp = SearchCache.Stamp(generation = 0, lastCaptureId = 0, lastEmbeddingId = 0, lastSeenAt = 0)
 
     private fun results(text: String) = SearchResults(Stage.HYBRID, parsed(text), emptyList(), null, true)
 
@@ -59,6 +59,10 @@ class SearchCacheTest {
 
         cache.put("k", results("q"), before)
         assertThat(cache.get("k", before.copy(lastEmbeddingId = 13))).isNull()
+
+        // A screen seen again: its capture is touched, not stored anew.
+        cache.put("k", results("q"), before)
+        assertThat(cache.get("k", before.copy(lastSeenAt = 1))).isNull()
     }
 
     @Test

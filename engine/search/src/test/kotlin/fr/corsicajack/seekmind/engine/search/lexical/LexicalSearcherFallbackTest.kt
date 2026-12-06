@@ -29,7 +29,7 @@ class LexicalSearcherFallbackTest {
 
         override suspend fun fragments(embeddingIds: List<Long>): List<FragmentSpan> = emptyList()
 
-        override suspend fun lastIds(): LastIds = LastIds(0, 0)
+        override suspend fun lastIds(): LastIds = LastIds(0, 0, 0)
     }
 
     private val all = "(\"facture\" AND \"piscine\"*)"

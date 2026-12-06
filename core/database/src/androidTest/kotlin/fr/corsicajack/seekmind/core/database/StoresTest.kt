@@ -169,13 +169,16 @@ class StoresTest {
 
     @Test
     fun lastIdsGrowWithEveryCaptureAndVector() = runBlocking<Unit> {
-        assertThat(handle.search.lastIds()).isEqualTo(LastIds(0, 0))
+        assertThat(handle.search.lastIds()).isEqualTo(LastIds(0, 0, 0))
         val id = handle.captures.insert(capture("capture avec vecteur"), listOf(NewChunk(0, 0, 7)))
-        assertThat(handle.search.lastIds()).isEqualTo(LastIds(id, 0))
+        val seen = sql.long("SELECT last_seen_at FROM capture WHERE id = ?", id)
+        assertThat(handle.search.lastIds()).isEqualTo(LastIds(id, 0, seen))
         val chunk = handle.vectors.pendingChunks(10).single()
         handle.vectors.saveEmbeddings(listOf(embedding(chunk.chunkId, id)))
         val embeddingId = sql.long("SELECT max(id) FROM embedding")
-        assertThat(handle.search.lastIds()).isEqualTo(LastIds(id, embeddingId))
+        assertThat(handle.search.lastIds()).isEqualTo(LastIds(id, embeddingId, seen))
+        handle.captures.touch(id, seen + 1_000) // the screen seen again
+        assertThat(handle.search.lastIds()).isEqualTo(LastIds(id, embeddingId, seen + 1_000))
     }
 
     @Test
