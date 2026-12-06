@@ -80,6 +80,20 @@ class MlKitOcrEngine(
     }
 
     /**
+     * Loads the models with one recognition on a small blank image, drawn in memory and recycled at once
+     * (INV-03): the first recognition of a screen then does not pay for it (ticket M10-04).
+     */
+    suspend fun warmUp() {
+        val blank = Bitmap.createBitmap(WARM_UP_SIDE_PX, WARM_UP_SIDE_PX, Bitmap.Config.ARGB_8888)
+        try {
+            blank.eraseColor(android.graphics.Color.WHITE)
+            recognize(blank)
+        } finally {
+            blank.recycle()
+        }
+    }
+
+    /**
      * Releases the native resources, at once or when the running recognitions end; the engine is
      * unusable afterwards.
      */
@@ -101,5 +115,6 @@ class MlKitOcrEngine(
 
     private companion object {
         val EMPTY = IntRect(0, 0, 0, 0)
+        const val WARM_UP_SIDE_PX = 32
     }
 }
