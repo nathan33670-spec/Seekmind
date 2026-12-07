@@ -1,16 +1,16 @@
 {
   "fr": {
-    "modelId": 1,
-    "repo": "antoinelouis/french-me5-small",
-    "revision": "1605fe3b64cb22dde93f30e8fbfb1889742d2753",
+    "modelId": 3,
+    "repo": "intfloat/multilingual-e5-small",
+    "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
     "files": {
       "model.onnx": {
-        "sha256": "ded7f9f9557df388009a8b54b70b4ce006d427f44e06f161bb5a3a29afc172be",
-        "size": 36595240
+        "sha256": "4e785a189ecc85cb1f9efe59746eca690d67fe08eb38ae755f0782de103102d3",
+        "size": 37646632
       },
       "vocab.bin": {
-        "sha256": "3bb4a5d9e2d381b3774fab1201855402ac50ea8226b5c4fdfe3a92bf5ad36084",
-        "size": 460929
+        "sha256": "0557a5c99733bee4feca5ab59e0b7d462c8d4c8f58aec83b5a67c724aa6ef496",
+        "size": 502306
       }
     }
   },
@@ -31,16 +31,16 @@
   },
   "testdata": {
     "embedding_golden_fr.json": {
-      "sha256": "49adbea46bda6e13f0428c4ec26e95624d55c5eb279be97d5946b242215bee54",
-      "size": 190836
+      "sha256": "48d089417b06443809600432cdde9df9f4d8b75d256b01cf6ea49bded3df11df",
+      "size": 190822
     },
     "embedding_golden_multi.json": {
       "sha256": "bb9bd6887ff6f0f9b32ca41d1ab3b4244a68e6aa213052b456de64a1aaa19555",
       "size": 191091
     },
     "tokenizer_golden_fr.jsonl": {
-      "sha256": "1fa7a362d879d9c8f3a8630c2fd41462934e23f86500a5b511388d56062c5ff9",
-      "size": 200789
+      "sha256": "b3cb12e4ac41e1fe2724f724e65b59b044b4df910b28a521bd5bf9334d82d5bf",
+      "size": 199277
     },
     "tokenizer_golden_multi.jsonl": {
       "sha256": "6fc0c31ec574df5e33b630423db79e0ad6e85fc59fdb392f821b90dbbfc47f51",

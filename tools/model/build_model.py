@@ -3,7 +3,8 @@
     python tools/model/build_model.py --model fr [--install] [--update-lock]
     python tools/model/build_model.py --model multi
 
-Steps: download the pinned weights; export them to ONNX (model `fr`, distributed as safetensors only);
+Steps: download the pinned weights; for the model `fr`, prune its vocabulary to French and English
+(prune_vocab.py, ADR-0013) and export it to ONNX;
 quantize them (dynamic int8); write vocab.bin and MODEL_MANIFEST.json; run the quality checks of
 verify.py; compare with engine/embedding/model.lock.json. `--install` copies the set into the assets of
 :engine:embedding. `--update-lock` records the digests of this build in model.lock.json (to be done only
@@ -19,19 +20,24 @@ from pathlib import Path
 
 import common
 import export_vocab
+import prune_vocab
 import verify
 
 OPSET = 17
 
 
-def export_fr(source: common.ModelSource, target: Path) -> None:
-    """Exports the safetensors weights to an ONNX graph: input_ids, attention_mask -> last_hidden_state."""
+def export_safetensors(source: common.ModelSource, target: Path) -> None:
+    """Exports the safetensors weights, pruned first if the model is, to an ONNX graph:
+    input_ids, attention_mask -> last_hidden_state."""
     import torch
     from transformers import AutoModel
 
-    weights = common.fetch(source, source.weights)
-    common.fetch(source, source.config)
-    model = AutoModel.from_pretrained(weights.parent, local_files_only=True).eval()
+    if source.pruning is None:
+        directory = common.fetch(source, source.weights).parent
+        common.fetch(source, source.config)
+    else:
+        directory = prune_vocab.pruned(source)
+    model = AutoModel.from_pretrained(directory, local_files_only=True).eval()
 
     class Encoder(torch.nn.Module):
         def __init__(self, inner: torch.nn.Module) -> None:
@@ -84,7 +90,7 @@ def build(source: common.ModelSource) -> None:
     fp32 = out / common.FP32_FILE
     if source.weights_format == "safetensors":
         print(f"{source.id}: exporting {source.weights.path} to ONNX (opset {OPSET})")
-        export_fr(source, fp32)
+        export_safetensors(source, fp32)
     else:
         print(f"{source.id}: using {source.weights.path}")
         shutil.copyfile(common.fetch(source, source.weights), fp32)
@@ -107,6 +113,12 @@ def write_manifest(source: common.ModelSource) -> None:
                 "weights": source.weights.path,
                 "weightsSha256": source.weights.sha256,
                 "tokenizerSha256": source.tokenizer.sha256,
+            },
+            "pruning": None
+            if source.pruning is None
+            else {
+                "corpora": [{"url": c.url, "sha256": c.sha256} for c in source.pruning.corpora],
+                "sentences": source.pruning.sentences,
             },
             "dimensions": common.DIMENSIONS,
             "vocabSize": source.vocab_size,

@@ -24,6 +24,6 @@ Some searches are offered to start with. To get more, you can watch an ad, only 
 WHO IT IS FOR
 For anyone who sees useful information go by every day and can no longer find it again, without piling up screenshots.
 
-Android 11 or later. Search is optimised for French; a language pack can be downloaded for other languages.
+Android 11 or later. Search is optimised for French and English; a language pack can be downloaded for other languages.
 
 Privacy policy: https://nathan33670-spec.github.io/Seekmind/privacy.html

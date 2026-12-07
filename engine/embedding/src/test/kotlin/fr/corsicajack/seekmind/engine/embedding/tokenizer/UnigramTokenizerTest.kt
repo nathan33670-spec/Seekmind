@@ -109,14 +109,14 @@ class UnigramTokenizerTest {
         fun ids(text: String) = fr.encode(text, 512).inputIds.toList()
         assertThat(ids("")).isEqualTo(listOf(0, 2))
         assertThat(ids("   ")).isEqualTo(listOf(0, 6, 2))
-        assertThat(ids(" a  b ")).isEqualTo(listOf(0, 10, 593, 6, 2))
+        assertThat(ids(" a  b ")).isEqualTo(listOf(0, 10, 607, 6, 2))
         // Two emojis in a row: one unknown token.
         val emojis = String(Character.toChars(0x1F600)) + String(Character.toChars(0x1F601))
         assertThat(ids("$emojis a")).isEqualTo(listOf(0, 6, 3, 10, 2))
         // Joined by a zero-width joiner, which becomes a space.
         val family = String(Character.toChars(0x1F468)) + Char(0x200D) + String(Character.toChars(0x1F469)) + " x"
-        assertThat(ids(family)).isEqualTo(listOf(0, 6, 3, 6, 3, 682, 2))
-        assertThat(ids("ﬁ ½ ² Ｓ")).isEqualTo(listOf(0, 555, 20846, 102, 139, 2))
+        assertThat(ids(family)).isEqualTo(listOf(0, 6, 3, 6, 3, 692, 2))
+        assertThat(ids("ﬁ ½ ² Ｓ")).isEqualTo(listOf(0, 567, 21846, 102, 140, 2))
         // A passage of 256 tokens at most, </s> kept.
         val long = fr.encode(List(400) { "mot" }.joinToString(" "), 256).inputIds
         assertThat(long.size).isEqualTo(256)

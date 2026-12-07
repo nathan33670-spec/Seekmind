@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Statut** | Accepté — décision du porteur du projet |
+| **Statut** | Accepté — décision du porteur du projet ; §1 modifié par [ADR-0013](0013-modele-embarque-francais-anglais.md) (modèle `fr` français et anglais) |
 | **Date** | 2026-11-12 |
 | **Remplace** | [ADR-0006](0006-modele-d-embeddings.md) pour le choix du modèle embarqué (son analyse reste valable) |
 

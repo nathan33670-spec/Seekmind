@@ -56,7 +56,7 @@ class SearchStack(
             parser = parser.get(),
             apps = { apps.matcher() },
             lexical = LexicalSearcher(handle.search, config.lexicalAllOfMinHits),
-            semantic = VectorSemanticSource(embeddings, index),
+            semantic = VectorSemanticSource(embeddings, index, storedModelId = { handle.vectors.modelId() }),
             store = handle.search,
             cache = cache,
             generation = { handle.vectors.indexGeneration() },

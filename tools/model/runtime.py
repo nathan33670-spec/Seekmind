@@ -15,7 +15,7 @@ def tokenizer(source: common.ModelSource, max_tokens: int | None = None):
     """The reference tokenizer of the model: `<s> … </s>`, no padding, truncation at `max_tokens`."""
     from tokenizers import Tokenizer
 
-    instance = Tokenizer.from_file(str(common.fetch(source, source.tokenizer)))
+    instance = Tokenizer.from_file(str(common.tokenizer_file(source)))
     instance.no_padding()
     if max_tokens is None:
         instance.no_truncation()

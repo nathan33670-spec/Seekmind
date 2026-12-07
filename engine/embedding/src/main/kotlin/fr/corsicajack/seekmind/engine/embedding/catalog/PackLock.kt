@@ -13,8 +13,8 @@ object PackLock {
 
     /** `fr`: the bundled model; also the files of the test pack of the automated tests. */
     val FR: Map<String, ExpectedFile> = mapOf(
-        MODEL_FILE to ExpectedFile("ded7f9f9557df388009a8b54b70b4ce006d427f44e06f161bb5a3a29afc172be", 36_595_240),
-        VOCABULARY_FILE to ExpectedFile("3bb4a5d9e2d381b3774fab1201855402ac50ea8226b5c4fdfe3a92bf5ad36084", 460_929),
+        MODEL_FILE to ExpectedFile("4e785a189ecc85cb1f9efe59746eca690d67fe08eb38ae755f0782de103102d3", 37_646_632),
+        VOCABULARY_FILE to ExpectedFile("0557a5c99733bee4feca5ab59e0b7d462c8d4c8f58aec83b5a67c724aa6ef496", 502_306),
     )
 
     val MULTI: Map<String, ExpectedFile> = mapOf(

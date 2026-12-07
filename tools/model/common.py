@@ -41,6 +41,7 @@ MAX_QUERY_TOKENS = 64
 PREFIXES = {"query": "query: ", "passage": "passage: "}
 SPECIAL_TOKENS = ("<s>", "<pad>", "</s>", "<unk>")
 VOCAB_MAGIC = b"SMV1"
+LEIPZIG = "https://downloads.wortschatz-leipzig.de/corpora/{name}.tar.gz"
 
 
 @dataclass(frozen=True)
@@ -49,6 +50,24 @@ class SourceFile:
 
     path: str
     sha256: str
+
+
+@dataclass(frozen=True)
+class Corpus:
+    """A sentence corpus of the Leipzig collection, pinned by the SHA-256 of its archive."""
+
+    name: str
+    url: str
+    sha256: str
+
+
+@dataclass(frozen=True)
+class Pruning:
+    """Vocabulary pruning (ADR-0013): only the tokens that the first `sentences` of each corpus use are kept,
+    with the special and added tokens; the other rows of the embedding matrix are dropped (prune_vocab.py)."""
+
+    corpora: tuple[Corpus, ...]
+    sentences: int
 
 
 @dataclass(frozen=True)
@@ -62,6 +81,7 @@ class ModelSource:
     tokenizer: SourceFile
     config: SourceFile
     vocab_size: int
+    pruning: Pruning | None = None
 
     @property
     def out_dir(self) -> Path:
@@ -69,16 +89,24 @@ class ModelSource:
 
 
 MODELS: dict[str, ModelSource] = {
+    # multilingual-e5-small pruned to the tokens of French and English news (ADR-0013, ticket M10-07).
     "fr": ModelSource(
         id="fr",
-        model_id=1,
-        repo="antoinelouis/french-me5-small",
-        revision="1605fe3b64cb22dde93f30e8fbfb1889742d2753",
-        weights=SourceFile("model.safetensors", "de4508e0e6fa9b71605ce5e00af423d741a8f28a40239d31a63ffbbd80bf900d"),
+        model_id=3,
+        repo="intfloat/multilingual-e5-small",
+        revision="614241f622f53c4eeff9890bdc4f31cfecc418b3",
+        weights=SourceFile("model.safetensors", "1a55775f53449dac10a2bcbc312469fac40b96d53198c407081a831f81c98477"),
         weights_format="safetensors",
-        tokenizer=SourceFile("tokenizer.json", "ddd4c161657f579d21beabbde3e1d89022f7c3795e40750a4b2de87ac7330030"),
-        config=SourceFile("config.json", "fcd0dd36fcce391163ddca395e4c7c1b5930ec26c8539aad0c1a1fcd1b4b359a"),
-        vocab_size=37_200,
+        tokenizer=SourceFile("tokenizer.json", "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39"),
+        config=SourceFile("config.json", "69137736cab8b8903a07fe8afaafdda25aac55415a12a55d1bffa9f581abf959"),
+        vocab_size=39_938,
+        pruning=Pruning(
+            corpora=(
+                Corpus("fra_news_2020_300K", LEIPZIG.format(name="fra_news_2020_300K"), "092e552697de24b15e2904bcde92ac0b112f9c5c69869da84344b21284248c6e"),
+                Corpus("eng_news_2020_300K", LEIPZIG.format(name="eng_news_2020_300K"), "3c6534d670b2bf19e9152367f3c61c35782823ad96543051c4708a438ac6e3b3"),
+            ),
+            sentences=290_000,
+        ),
     ),
     "multi": ModelSource(
         id="multi",
@@ -125,6 +153,15 @@ def fetch(source: ModelSource, file: SourceFile) -> Path:
     if actual != file.sha256:
         raise SystemExit(f"{source.repo}@{source.revision}/{file.path}: SHA-256 {actual}, expected {file.sha256}")
     return path
+
+
+def tokenizer_file(source: ModelSource) -> Path:
+    """The tokenizer.json of a model: the pinned one, or the pruned one built from it (prune_vocab.py)."""
+    if source.pruning is None:
+        return fetch(source, source.tokenizer)
+    import prune_vocab
+
+    return prune_vocab.pruned(source) / "tokenizer.json"
 
 
 def read_lock() -> dict:

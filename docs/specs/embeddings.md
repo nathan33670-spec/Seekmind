@@ -12,10 +12,13 @@ Un **catalogue** de modèles, dont un seul est actif à la fois.
 
 | Identifiant | Modèle | Révision figée | Langues | Vocabulaire | Taille quantifiée | Livraison |
 |---|---|---|---|---|---|---|
-| `fr` | `antoinelouis/french-me5-small` (MIT) | `1605fe3b64cb22dde93f30e8fbfb1889742d2753` | Français | 37 200 jetons | ~36 Mo | Embarqué (asset du module) |
+| `fr` | `intfloat/multilingual-e5-small` (MIT) au vocabulaire réduit ([ADR-0013](../adr/0013-modele-embarque-francais-anglais.md)) | `614241f622f53c4eeff9890bdc4f31cfecc418b3` | Français, anglais | 39 938 jetons | ~38 Mo | Embarqué (asset du module) |
 | `multi` | `intfloat/multilingual-e5-small` (MIT) | `614241f622f53c4eeff9890bdc4f31cfecc418b3` | Une centaine de langues | 250 002 jetons | ~118 Mo | Pack de langue à la demande |
 
-Le modèle `fr` est le modèle `multi` dont le vocabulaire a été réduit au français. Tout le reste est commun :
+Le modèle `fr` est le modèle `multi` dont le vocabulaire a été réduit aux jetons qu'utilisent 290 000 phrases de
+presse française et 290 000 de presse anglaise (corpus Leipzig `fra_news_2020_300K` et `eng_news_2020_300K`,
+épinglés par leur SHA-256), plus les jetons spéciaux et ajoutés. Son identifiant reste `fr` (ADR-0013). Tout le
+reste est commun :
 
 | | |
 |---|---|
@@ -36,7 +39,8 @@ Scripts Python, versions figées dans `tools/model/requirements.txt`. Un jeu d'a
 
 | Script | Rôle |
 |---|---|
-| `build_model.py --model fr` | Télécharge `model.safetensors` de la révision figée (144 Mo, SHA-256 `de4508e0e6fa9b71605ce5e00af423d741a8f28a40239d31a63ffbbd80bf900d`), l'exporte au format ONNX, puis le quantifie |
+| `build_model.py --model fr` | Télécharge `model.safetensors` de la révision figée de `multi` (SHA-256 `1a55775f53449dac10a2bcbc312469fac40b96d53198c407081a831f81c98477`), en réduit le vocabulaire (`prune_vocab.py`), l'exporte au format ONNX, puis le quantifie |
+| `prune_vocab.py --model fr` | Télécharge les deux corpus épinglés, garde les jetons qu'ils utilisent comme passages et comme requêtes, et écrit le modèle réduit (`config.json`, `model.safetensors`, `tokenizer.json`) dans `tools/model/out/fr/hf/` |
 | `build_model.py --model multi` | Télécharge `onnx/model.onnx` de la révision figée (470 Mo, SHA-256 `ca456c06b3a9505ddfd9131408916dd79290368331e7d76bb621f1cba6bc8665`), puis le quantifie |
 | `export_vocab.py --model <id>` | Convertit le `tokenizer.json` du modèle en `vocab.bin` (§3.2) |
 | `gen_tokenizer_golden.py --model <id>` | Produit `testdata/tokenizer_golden_<id>.jsonl` à partir des 1 000 phrases versionnées |
@@ -318,11 +322,11 @@ l'avancement. Le changement de modèle demande une confirmation qui annonce ce d
 
 ### 5.4 Quand proposer le pack multilingue
 
-- À la fin de l'accueil, si aucune des langues du téléphone n'est le français.
+- À la fin de l'accueil, si aucune des langues du téléphone n'est le français ni l'anglais (langues du modèle `fr`).
 - Dans Réglages → Langues de recherche, à tout moment.
 
 Le texte dit ce que le pack change : « La recherche par mots-clés fonctionne dans toutes les langues.
-Pour chercher aussi *par le sens* dans d'autres langues que le français, ajoutez le pack multilingue (118 Mo). »
+Pour chercher aussi *par le sens* dans d'autres langues que le français et l'anglais, ajoutez le pack multilingue (118 Mo). »
 
 ## 6. Codage des vecteurs
 
@@ -368,8 +372,12 @@ Dans le code binaire, le bit `i` est le bit `i mod 8` de l'octet `i / 8`, ce qui
 
 Chaque entrée du catalogue porte un `modelId` entier, enregistré avec chaque vecteur. Il est incrémenté
 dès que change l'un de : fichier du modèle, vocabulaire, règles de tokenisation, préfixes, longueurs
-maximales, échelle `S`. Valeurs initiales : `fr` = 1, `multi` = 2. Un vecteur dont le `modelId` n'est
-pas celui du modèle actif n'est jamais utilisé par la recherche.
+maximales, échelle `S`. Valeurs initiales : `fr` = 1, `multi` = 2 ; `fr` = 3 depuis son vocabulaire français et
+anglais (ADR-0013). Un vecteur dont le `modelId` n'est
+pas celui du modèle actif n'est jamais utilisé par la recherche : tant que `meta.model_id` diffère du
+`modelId` du modèle actif, `VectorSemanticSource.hasVectors` répond faux et la recherche se fait par mots-clés
+seulement. À la création du catalogue, un tel écart (mise à jour qui change le modèle embarqué, ADR-0013) vide
+les vecteurs et planifie leur recalcul, comme une activation (§5.3).
 
 ## 8. Cibles de performance
 

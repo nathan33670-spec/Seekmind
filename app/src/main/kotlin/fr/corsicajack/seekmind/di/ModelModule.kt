@@ -62,7 +62,8 @@ object ModelModule {
     /**
      * Activation (§5.3): the engine session is closed, so that the next one loads the new model, and the
      * vectors are emptied, so that the embedding batches compute them again; the work on charge is planned
-     * at once, if none is.
+     * at once, if none is. At creation, the same when the stored vectors are of another model than the active
+     * one.
      */
     @Provides
     @Singleton
@@ -75,7 +76,15 @@ object ModelModule {
         config: EmbeddingConfig,
         @ApplicationScope scope: CoroutineScope,
     ): Deferred<DefaultModelCatalog> = scope.async(DefaultDispatcherProvider.io) {
-        DefaultModelCatalog.create(
+        // Vectors emptied and computed again for the active model; the work on charge is planned at once.
+        val recompute: suspend (Int) -> Unit = { modelId ->
+            (database.get() as? DatabaseState.Ready)?.database?.vectors?.let { vectors ->
+                vectors.resetForModel(modelId)
+                vectors.setInt8Scale(config.int8Scale)
+            }
+            EmbeddingScheduler.scheduleCharging(WorkManager.getInstance(context), after = false)
+        }
+        val catalog = DefaultModelCatalog.create(
             installer = installer,
             io = DefaultDispatcherProvider.io,
             setting = object : ActiveModelSetting {
@@ -85,11 +94,13 @@ object ModelModule {
             },
         ) { spec ->
             embeddings.get().release()
-            (database.get() as? DatabaseState.Ready)?.database?.vectors?.let { vectors ->
-                vectors.resetForModel(spec.modelId)
-                vectors.setInt8Scale(config.int8Scale)
-            }
-            EmbeddingScheduler.scheduleCharging(WorkManager.getInstance(context), after = false)
+            recompute(spec.modelId)
         }
+        // An update may change the active model's modelId (ADR-0013): its stored vectors are of the former one,
+        // and are computed again from the first start, not at the next embedding batch.
+        val active = catalog.active.value.modelId
+        val stored = ((database.get() as? DatabaseState.Ready)?.database?.vectors)?.modelId()
+        if (stored != null && stored != active) recompute(active)
+        catalog
     }
 }

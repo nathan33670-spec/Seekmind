@@ -197,7 +197,7 @@ private const val PERCENT = 100
 @SeekMindPreviews
 @Composable
 private fun LanguageSettingsSectionPreview() {
-    val fr = ModelSpec("fr", 1, setOf("fr"), 37_000_000, Delivery.BUNDLED, null)
+    val fr = ModelSpec("fr", 3, setOf("fr", "en"), 38_000_000, Delivery.BUNDLED, null)
     val multi = ModelSpec("multi", 2, emptySet(), 118_000_000, Delivery.PACK, "modelpack_multi")
     SeekMindTheme(dynamicColor = false) {
         LanguageSettingsSection(

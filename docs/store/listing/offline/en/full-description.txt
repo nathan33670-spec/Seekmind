@@ -24,6 +24,6 @@ This version has no permission to access the Internet. Some searches are offered
 WHO IT IS FOR
 For anyone who sees useful information go by every day and can no longer find it again, without piling up screenshots.
 
-Android 11 or later. Search is optimised for French; a language pack can be installed from Google Play or imported from a file.
+Android 11 or later. Search is optimised for French and English; a language pack can be installed from Google Play or imported from a file.
 
 Privacy policy: https://nathan33670-spec.github.io/Seekmind/privacy.html

@@ -122,8 +122,8 @@
     <string name="settings_wipe_word">ERASE</string>
     <string name="settings_wipe_confirm">Erase everything</string>
     <string name="settings_languages_title">Search languages</string>
-    <string name="settings_languages_intro">Keyword search works in every language. To also search by meaning in other languages than French, add the multilingual pack.</string>
-    <string name="settings_languages_model_fr">French</string>
+    <string name="settings_languages_intro">Keyword search works in every language. To also search by meaning in other languages than French and English, add the multilingual pack.</string>
+    <string name="settings_languages_model_fr">French and English</string>
     <string name="settings_languages_model_multi">Multilingual (about a hundred languages)</string>
     <string name="settings_languages_active">Used for the search by meaning</string>
     <string name="settings_languages_bundled">Built into the app</string>
@@ -140,7 +140,7 @@
     <string name="settings_languages_use_title">Use the %1$s model?</string>
     <string name="settings_languages_use_text">The search by meaning will be rebuilt in the background, which can take a while, mostly when the phone is not charging. Keyword search stays available meanwhile.</string>
     <string name="settings_languages_remove_title">Delete the %1$s pack?</string>
-    <string name="settings_languages_remove_text">If it is in use, the French model replaces it and the search by meaning is rebuilt.</string>
+    <string name="settings_languages_remove_text">If it is in use, the French and English model replaces it and the search by meaning is rebuilt.</string>
     <string name="settings_languages_import_invalid">This file is not a valid pack: nothing was installed.</string>
     <string name="settings_languages_activation_failed">This pack is missing or damaged: the model did not change.</string>
     <string name="settings_languages_download_failed">The download failed. Try again later.</string>

@@ -40,6 +40,7 @@ import fr.corsicajack.seekmind.di.ApplicationScope
 import fr.corsicajack.seekmind.engine.capture.pause.PauseController
 import fr.corsicajack.seekmind.engine.capture.status.AdvancedProtectionState
 import fr.corsicajack.seekmind.engine.capture.status.CaptureStatusRepository
+import fr.corsicajack.seekmind.engine.embedding.engine.BuiltInModels
 import fr.corsicajack.seekmind.engine.monetization.RewardFlow
 import fr.corsicajack.seekmind.engine.monetization.license.LicenseActivator
 import fr.corsicajack.seekmind.engine.privacy.apps.AppFamilies
@@ -344,7 +345,7 @@ class MainActivity : SecureActivity() {
                 serviceBlocked = advancedProtection.blocked,
                 isDeviceSecure = appLock::isDeviceSecure,
                 now = System::currentTimeMillis,
-                offerLanguagePack = start == OnboardingStart.WELCOME && noFrenchLocale(),
+                offerLanguagePack = start == OnboardingStart.WELCOME && noBundledLanguage(),
             )
         }
         val apps by produceState(emptyMap<AppFamily, List<FamilyApp>>()) {
@@ -422,10 +423,13 @@ class MainActivity : SecureActivity() {
         )
     }
 
-    /** No language of the phone is French: the multilingual pack is offered (docs/specs/embeddings.md §5.4). */
-    private fun noFrenchLocale(): Boolean {
+    /**
+     * No language of the phone is one of the bundled model (French, English): the multilingual pack is offered
+     * (docs/specs/embeddings.md §5.4).
+     */
+    private fun noBundledLanguage(): Boolean {
         val locales = android.content.res.Resources.getSystem().configuration.locales
-        return (0 until locales.size()).none { locales[it].language == "fr" }
+        return (0 until locales.size()).none { locales[it].language in BuiltInModels.FR.languages }
     }
 
     private companion object {

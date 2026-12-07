@@ -101,7 +101,7 @@ class OrtEmbeddingEngineTest {
     @Test
     fun modelIdAndDimensionsComeFromTheModel() = runTest {
         val engine = engine(dispatcher = StandardTestDispatcher(testScheduler))
-        assertThat(engine.modelId).isEqualTo(1)
+        assertThat(engine.modelId).isEqualTo(3)
         assertThat(engine.dimensions).isEqualTo(RecordingEncoder.DIMENSIONS)
     }
 }

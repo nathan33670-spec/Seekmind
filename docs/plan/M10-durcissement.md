@@ -205,7 +205,7 @@ protocole et l'outillage, puis corrige d'après les résultats.
 
 | Statut | Dépend de | Modules | Référence |
 |---|---|---|---|
-| À faire | M5-07 | `tools/model`, `engine:embedding` | [ADR-0010](../adr/0010-modele-francais-et-packs-de-langue.md) · risque R-06 |
+| Fait | M5-07 | `tools/model`, `engine:embedding` | [ADR-0010](../adr/0010-modele-francais-et-packs-de-langue.md) · [ADR-0013](../adr/0013-modele-embarque-francais-anglais.md) · risque R-06 |
 
 **À faire**
 
@@ -218,8 +218,11 @@ protocole et l'outillage, puis corrige d'après les résultats.
 
 **Critères d'acceptation**
 
-- [ ] Tableau comparatif : taille, Rappel@5 et MRR par type de requête et par langue, latence.
-- [ ] Décision consignée ; en cas d'adoption, taille de téléchargement mesurée.
+- [x] Tableau comparatif : taille, Rappel@5 et MRR par type de requête et par langue, latence
+      ([étude du 3 décembre 2026](../mesures/2026-12-03-etude-M10-07.md)).
+- [x] Décision consignée ([ADR-0013](../adr/0013-modele-embarque-francais-anglais.md) : le modèle `fr` devient
+      français et anglais ; packs par langue non retenus) ; taille mesurée : `model.onnx` 37 646 632 octets et
+      `vocab.bin` 502 306 octets, soit +1,09 Mo d'assets non compressés par rapport à `french-me5-small`.
 
 ---
 

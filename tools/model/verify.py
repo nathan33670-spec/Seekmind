@@ -2,7 +2,7 @@
 
     python tools/model/verify.py --model fr|multi [--lock]
 
-- vocab.bin decodes, and matches the tokenizer of the pinned revision;
+- vocab.bin decodes, and matches the tokenizer of the pinned revision (pruned, for a pruned model);
 - MODEL_MANIFEST.json describes the files of the set;
 - mean cosine between the original and the quantized model >= 0.98 on 200 sentences;
 - Recall@5 by meaning on testdata/eval: the quantized model loses at most 2 queries (eval_set.py);
@@ -31,7 +31,7 @@ def verify(source: common.ModelSource) -> float:
             raise SystemExit(f"{source.id}: {name} missing in {out}: run build_model.py --model {source.id}")
 
     pieces = common.decode_vocab((out / common.VOCAB_FILE).read_bytes())
-    expected = common.unigram_pieces(json.loads(common.fetch(source, source.tokenizer).read_text(encoding="utf-8")))
+    expected = common.unigram_pieces(json.loads(common.tokenizer_file(source).read_text(encoding="utf-8")))
     if len(pieces) != len(expected) or any(p != e[0] or abs(s - e[1]) > 1e-5 for (p, s), e in zip(pieces, expected)):
         raise SystemExit(f"{source.id}: vocab.bin differs from tokenizer.json")
 
