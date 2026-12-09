@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import fr.corsicajack.seekmind.core.database.schema.AppRuleEntity
 import fr.corsicajack.seekmind.core.database.schema.CreditLedgerEntity
 import fr.corsicajack.seekmind.core.database.schema.LicenseEntity
@@ -81,6 +82,12 @@ internal abstract class SideDao {
         "INSERT INTO metric_daily(day, key, value) VALUES (:day, :key, :by) ON CONFLICT(day, key) DO UPDATE SET value = value + :by",
     )
     abstract suspend fun increment(day: String, key: String, by: Long)
+
+    /** Several counters of [day] in one transaction: one write to the journal instead of one per key. */
+    @Transaction
+    open suspend fun incrementAll(day: String, counters: Map<String, Long>) {
+        counters.forEach { (key, by) -> increment(day, key, by) }
+    }
 
     @Query("SELECT * FROM metric_daily WHERE day BETWEEN :from AND :to ORDER BY day, key")
     abstract suspend fun metrics(from: String, to: String): List<MetricDailyEntity>

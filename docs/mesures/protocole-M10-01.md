@@ -17,10 +17,19 @@ dans `docs/mesures/AAAA-MM-JJ-campagne-M10-01.md`, selon la grille du §6.
 
 ## 2. Préparation
 
-1. **Build** : APK `release` de la variante `ads`, installé par `adb install`. C'est le build mesuré, car le
-   build `debug` n'est pas optimisé. Sans les identifiants AdMob de production, construire avec
-   `-Pseekmind.admob.allowTestIds=true` : les annonces sont alors celles de test de Google, ce qui ne
-   change pas la mesure.
+1. **Build** : le build `benchmark` de la variante `ads`. C'est le build `release` (réduit par R8, non
+   débogable), mais signé avec la clé de debug : l'APK `release` n'est signé que par le workflow de
+   publication, et `adb install` refuse un APK non signé. Le build `debug` n'est pas optimisé et ne
+   convient pas à la mesure.
+
+   ```bash
+   ./gradlew -Pseekmind.admob.allowTestIds=true :app:assembleAdsBenchmark
+   adb install -r app/build/outputs/apk/ads/benchmark/app-ads-benchmark.apk
+   ```
+
+   Sans les identifiants AdMob de production, les annonces sont celles de test de Google, ce qui ne
+   change pas la mesure. Le build `benchmark` inclut aussi l'ABI `x86_64` des émulateurs, ce qui
+   grossit l'APK sans changer ce qui tourne sur le téléphone.
 2. **Téléphone** : chargé à 100 %, puis débranché. Wi-Fi actif, données mobiles comme d'habitude,
    luminosité automatique. Aucune autre installation pendant la campagne.
 3. **SeekMind** : accueil terminé, familles d'applications choisies, consentement donné, mémorisation
@@ -115,6 +124,14 @@ Le texte partagé du diagnostic donne, pour la journée, des durées cumulées e
 | `wake_embedding`, `wake_maintenance` | Réveils du processus par les travaux planifiés de SeekMind |
 | `wake_other_work` | Réveils par les travaux planifiés d'une bibliothèque (§5.3) |
 | `capture_stored`, `capture_dropped_<motif>` | Issues des captures |
+
+`work_probe_ms` mesure surtout de l'**attente** : la durée de l'étape 6, OCR exclu, comprend l'intervalle
+que le système impose entre deux captures d'écran, et la seconde demande de la sonde quand la première
+expire. Une valeur élevée ne désigne donc pas un calcul coûteux ; on la rapporte à `work_probe_runs`, et
+le coût réel de la sonde se lit dans le temps de calcul total de `batterystats`.
+
+Chaque capture écrit ses compteurs en une seule transaction (et son issue dans une autre) : le diagnostic
+ne pèse presque rien dans la mesure.
 
 On compare la part de chaque poste au temps de calcul total de `batterystats`. Le poste le plus coûteux
 est celui que le point 4 du ticket corrige en premier (`CaptureConfig`, `OcrConfig`, `IndexConfig`).

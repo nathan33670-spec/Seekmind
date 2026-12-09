@@ -94,6 +94,10 @@ internal class RoomSearchHistoryStore(private val dao: SideDao) : SearchHistoryS
 internal class RoomMetricsStore(private val dao: SideDao) : MetricsStore {
     override suspend fun increment(day: String, key: String, by: Long) = dao.increment(day, key, by)
 
+    override suspend fun incrementAll(day: String, counters: Map<String, Long>) {
+        if (counters.isNotEmpty()) dao.incrementAll(day, counters)
+    }
+
     override suspend fun day(day: String): Map<String, Long> = range(day, day)[day].orEmpty()
 
     override suspend fun range(fromDay: String, toDay: String): Map<String, Map<String, Long>> =
