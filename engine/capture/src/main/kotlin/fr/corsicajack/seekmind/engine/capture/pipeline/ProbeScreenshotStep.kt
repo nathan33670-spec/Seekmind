@@ -21,6 +21,6 @@ class ProbeScreenshotStep(private val probe: SecureWindowProbe, private val poli
         // The OCR was wanted but no image came (screenshot refused, window changed): the screen is not
         // marked as read, and the next visit reads it (ocr §5).
         if (needImage && ocr == null && result != ProbeResult.Secure) policy.forget(meta, treeSimHash)
-        return ScreenshotOutcome.Checked(ocr?.lines)
+        return ScreenshotOutcome.Checked(ocr?.lines, ocr?.durationMs ?: 0)
     }
 }

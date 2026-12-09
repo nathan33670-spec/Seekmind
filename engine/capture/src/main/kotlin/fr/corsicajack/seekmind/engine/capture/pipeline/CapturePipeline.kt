@@ -45,7 +45,8 @@ interface ScreenSource {
 sealed interface ScreenshotOutcome {
     data object Secure : ScreenshotOutcome
 
-    data class Checked(val ocrLines: List<OcrLine>?) : ScreenshotOutcome
+    /** [ocrMs]: the time the OCR took, 0 when none ran (diagnostic, M10-01). */
+    data class Checked(val ocrLines: List<OcrLine>?, val ocrMs: Long = 0) : ScreenshotOutcome
 }
 
 /**
@@ -106,6 +107,8 @@ class CapturePipeline(
     private val sink: CaptureSink,
     /** Diagnostics only: a capture still running after this many milliseconds is logged. */
     private val stallMs: Long = STALL_MS,
+    /** Diagnostics only: the work of each capture that read a tree, by stage ([CaptureWork]). */
+    private val work: suspend (CaptureWork) -> Unit = {},
     private val outcomes: suspend (PipelineEvent) -> Unit,
 ) : StableScreenHandler {
     private val mutableEvents = MutableSharedFlow<PipelineEvent>(extraBufferCapacity = EVENT_BUFFER)
@@ -121,8 +124,13 @@ class CapturePipeline(
     @Volatile
     private var stepStartedAt = 0L
 
+    /** The work of the capture in progress, reported with its outcome. */
+    @Volatile
+    private var captureWork = CaptureWork()
+
     override suspend fun onStable(): PipelineEvent {
         var watchdog: TimerTask? = null
+        captureWork = CaptureWork()
         val event = try {
             // Logged on another thread, the capture's may be the one held: the step and its age, nothing else.
             // A diagnostic never stops a capture: a failing timer or task is ignored.
@@ -161,6 +169,16 @@ class CapturePipeline(
         } catch (e: Exception) {
             SmLog.w(TAG, "outcome_failed", e)
         }
+        val done = captureWork
+        if (!done.isEmpty) {
+            try {
+                work(done)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                SmLog.w(TAG, "work_failed", e)
+            }
+        }
         mutableEvents.tryEmit(event)
         // The outcome's name only; shown in debug builds, where E2E-18 waits for it (scripts/e2e/).
         if (event !is PipelineEvent.Dropped) SmLog.i(TAG, metricKey(event))
@@ -198,9 +216,12 @@ class CapturePipeline(
 
         // 4. The tree.
         enter(4)
-        val extraction = when (val outcome = extractor.extract(window.root)) {
-            is Outcome.Failure -> return dropped(outcome.error)
-            is Outcome.Success -> outcome.value
+        val treeStart = clock.elapsedRealtime()
+        val extracted = extractor.extract(window.root)
+        captureWork = captureWork.copy(treeMs = clock.elapsedRealtime() - treeStart, treeRuns = 1)
+        val extraction = when (extracted) {
+            is Outcome.Failure -> return dropped(extracted.error)
+            is Outcome.Success -> extracted.value
         }
         val meta = metas.completed(first, extraction)
 
@@ -212,7 +233,17 @@ class CapturePipeline(
         enter(6)
         val treeLines = extraction.lines.map { it.text }
         val treeSimHash = simHash(treeLines.joinToString("\n"))
-        val ocrLines = when (val shot = screenshot.run(meta, extraction, treeSimHash)) {
+        val shotStart = clock.elapsedRealtime()
+        val shot = screenshot.run(meta, extraction, treeSimHash)
+        val shotMs = clock.elapsedRealtime() - shotStart
+        val ocrMs = (shot as? ScreenshotOutcome.Checked)?.ocrMs ?: 0
+        captureWork = captureWork.copy(
+            probeMs = (shotMs - ocrMs).coerceAtLeast(0),
+            probeRuns = 1,
+            ocrMs = ocrMs,
+            ocrRuns = if ((shot as? ScreenshotOutcome.Checked)?.ocrLines != null) 1 else 0,
+        )
+        val ocrLines = when (shot) {
             ScreenshotOutcome.Secure -> return dropped(DropReason.SECURE_WINDOW)
             is ScreenshotOutcome.Checked -> shot.ocrLines
         }

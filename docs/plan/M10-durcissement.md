@@ -15,7 +15,7 @@ protocole et l'outillage, puis corrige d'après les résultats.
 
 | Statut | Dépend de | Modules | Référence |
 |---|---|---|---|
-| À faire | M3, M4, M8 | `docs/mesures`, modules concernés | [tests §6](../06-qualite-tests-ci.md#6-mesures-de-performance) · ENF-BAT-01, ENF-BAT-02, ENF-MEM-01, ENF-STO-01 |
+| En cours — protocole et compteurs faits (points 1 et 2) ; reste la campagne sur le téléphone (points 3 à 5) | M3, M4, M8 | `docs/mesures`, modules concernés | [tests §6](../06-qualite-tests-ci.md#6-mesures-de-performance) · ENF-BAT-01, ENF-BAT-02, ENF-MEM-01, ENF-STO-01 |
 
 **À faire**
 

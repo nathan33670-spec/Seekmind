@@ -51,6 +51,8 @@ class CapturePipelineTest {
     private val calls = mutableListOf<String>()
     private val stored = mutableListOf<RawCapture>()
     private val outcomes = mutableListOf<PipelineEvent>()
+    private val works = mutableListOf<CaptureWork>()
+    private var screenshotMs = 0L
 
     private val screens = object : ScreenSource {
         override fun isDeviceLocked(): Boolean = locked
@@ -114,12 +116,14 @@ class CapturePipelineTest {
         extractor = extractor.real,
         screenshot = { _, _, _ ->
             calls += "screenshot"
+            clock.advance(screenshotMs)
             screenshot
         },
         merger = LineMerger.Append,
         url = { _, _, _ -> null },
         simHash = { it.length.toLong() },
         sink = sink,
+        work = { works += it },
     ) { outcomes += it }
 
     private fun run(): PipelineEvent = runBlocking { pipeline().onStable() }
@@ -244,6 +248,71 @@ class CapturePipelineTest {
         assertThat(run()).isEqualTo(PipelineEvent.Stored(42))
         assertThat(stored.single().text).endsWith("\nText in an image")
         assertThat(stored.single().textSource).isEqualTo(TextSource.TREE or TextSource.OCR)
+    }
+
+    @Test
+    fun `the work of a capture is reported by stage, the OCR apart from the probe`() {
+        screenshotMs = 250
+        screenshot = ScreenshotOutcome.Checked(
+            listOf(OcrLine("Text in an image", IntRect(0, 0, 10, 10), 0.9f)),
+            ocrMs = 200,
+        )
+        assertThat(run()).isEqualTo(PipelineEvent.Stored(42))
+        val work = works.single()
+        assertThat(work.treeRuns).isEqualTo(1)
+        assertThat(work.probeRuns).isEqualTo(1)
+        assertThat(work.probeMs).isEqualTo(50)
+        assertThat(work.ocrRuns).isEqualTo(1)
+        assertThat(work.ocrMs).isEqualTo(200)
+        assertThat(work.counters()).containsAtLeast(CaptureWork.PROBE_MS, 50L, CaptureWork.OCR_MS, 200L)
+    }
+
+    @Test
+    fun `a capture without OCR counts no OCR run`() {
+        screenshotMs = 40
+        assertThat(run()).isEqualTo(PipelineEvent.Stored(42))
+        val work = works.single()
+        assertThat(work.probeMs).isEqualTo(40)
+        assertThat(work.ocrRuns).isEqualTo(0)
+        assertThat(work.counters()).doesNotContainKey(CaptureWork.OCR_RUNS)
+    }
+
+    @Test
+    fun `a secure window still counts the work of its probe`() {
+        screenshotMs = 30
+        screenshot = ScreenshotOutcome.Secure
+        assertThat(run()).isEqualTo(dropped(DropReason.SECURE_WINDOW))
+        assertThat(works.single().probeMs).isEqualTo(30)
+    }
+
+    @Test
+    fun `a capture stopped before the tree reports no work`() {
+        packageDecision = GateDecision.Deny(DropReason.APP_EXCLUDED)
+        run()
+        locked = true
+        run()
+        assertThat(works).isEmpty()
+    }
+
+    @Test
+    fun `a failing work report never changes the outcome`() {
+        val failing = CapturePipeline(
+            config = config,
+            clock = clock,
+            gate = { gate },
+            screens = screens,
+            metas = ScreenMetaReader(ActivityTracker({ _, _ -> true }), clock),
+            privacy = privacy,
+            extractor = extractor.real,
+            screenshot = { _, _, _ -> screenshot },
+            merger = LineMerger.Append,
+            url = { _, _, _ -> null },
+            simHash = { it.length.toLong() },
+            sink = sink,
+            work = { throw IllegalStateException("database closed") },
+        ) { outcomes += it }
+        assertThat(runBlocking { failing.onStable() }).isEqualTo(PipelineEvent.Stored(42))
+        assertThat(outcomes).containsExactly(PipelineEvent.Stored(42))
     }
 
     @Test

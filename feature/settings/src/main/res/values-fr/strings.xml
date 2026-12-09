@@ -161,6 +161,8 @@
     <string name="settings_diagnostic_stored">Écrans mémorisés : %1$d</string>
     <string name="settings_diagnostic_deduplicated">Écrans déjà connus : %1$d</string>
     <string name="settings_diagnostic_dropped">Écartés, %1$s : %2$d</string>
+    <string name="settings_diagnostic_work">Temps de calcul : lecture de l\'écran %1$.1f s, contrôle des fenêtres protégées %2$.1f s, reconnaissance du texte %3$.1f s, recherche par le sens %4$.1f s</string>
+    <string name="settings_diagnostic_wakes">Réveils en arrière-plan : %1$d</string>
     <string name="settings_diagnostic_share">Partager le diagnostic</string>
     <string name="settings_diagnostic_share_summary">Des compteurs seulement : aucun texte, titre, adresse ni recherche.</string>
     <string name="settings_diagnostic_share_title">Diagnostic de SeekMind</string>

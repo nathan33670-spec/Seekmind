@@ -58,9 +58,9 @@ class ProbeScreenshotStepTest {
     private fun run(chars: Int) = runBlocking { step.run(meta, extraction(chars), 7L) }
 
     @Test
-    fun `little text asks the probe for the image, and its lines come back`() {
+    fun `little text asks the probe for the image, and its lines and duration come back`() {
         answer = ProbeResult.NotSecure(OcrOutcome(listOf(line), durationMs = 30))
-        assertThat(run(chars = 10)).isEqualTo(ScreenshotOutcome.Checked(listOf(line)))
+        assertThat(run(chars = 10)).isEqualTo(ScreenshotOutcome.Checked(listOf(line), ocrMs = 30))
         assertThat(asked).containsExactly(true)
     }
 
@@ -101,7 +101,7 @@ class ProbeScreenshotStepTest {
         run(chars = 10)
         clock.advance(OcrConfig().minIntervalMs)
         answer = ProbeResult.NotSecure(OcrOutcome(listOf(line), durationMs = 30))
-        assertThat(run(chars = 10)).isEqualTo(ScreenshotOutcome.Checked(listOf(line)))
+        assertThat(run(chars = 10)).isEqualTo(ScreenshotOutcome.Checked(listOf(line), ocrMs = 30))
         assertThat(asked).containsExactly(true, true, true)
     }
 
