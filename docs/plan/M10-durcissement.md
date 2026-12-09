@@ -98,7 +98,8 @@ protocole et l'outillage, puis corrige d'après les résultats.
 
 - [ ] Deux décisions argumentées et consignées (ADR ou rapport) : moteur d'embeddings, SDK publicitaire.
 - [ ] Si isolement : l'arrêt du processus du moteur n'interrompt pas le service de capture (test).
-- [ ] Pic mémoire mesuré sous les seuils P90 de Google Play, ou plan de réduction consigné.
+- [ ] Pic mémoire estimé sous les seuils P90 de Google Play, sur le téléphone de test et l'émulateur à 2 Go, ou plan de
+      réduction consigné. Le P90 réel se lit dans Android vitals après la mise en ligne ([conformité §11](../05-conformite-play-store.md#11-exigences-techniques-de-google-play)).
 
 ---
 
