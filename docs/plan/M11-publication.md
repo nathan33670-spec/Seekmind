@@ -88,7 +88,7 @@ prépare les contenus et les artefacts.
 
 | Statut | Dépend de | Modules | Référence |
 |---|---|---|---|
-| À faire | M6-08 | `docs/store` | [conformité §6](../05-conformite-play-store.md#6-vidéo-de-démonstration) |
+| En cours — scénario rédigé ; reste le tournage et la mise en ligne par le porteur | M6-08 | `docs/store` | [conformité §6](../05-conformite-play-store.md#6-vidéo-de-démonstration) |
 
 **À faire**
 
