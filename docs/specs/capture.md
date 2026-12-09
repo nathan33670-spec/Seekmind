@@ -316,6 +316,21 @@ Deux événements de journal, sans contenu (INV-07), aident à trouver une captu
 Une seule capture tourne à la fois. Le chien de garde ne peut jamais interrompre une capture : une
 défaillance du minuteur est ignorée.
 
+### 6.2 Travail par poste (diagnostic, M10-01)
+
+Chaque capture qui a lu un arbre rapporte son travail (`CaptureWork`), après son issue, par le rappel
+`work` du pipeline. `:app` l'ajoute aux compteurs du jour de `metric_daily` :
+
+| Compteur | Mesure |
+|---|---|
+| `work_tree_ms`, `work_tree_runs` | Durée écoulée de l'étape 4 (`TreeExtractor.extract`), y compris quand elle échoue |
+| `work_probe_ms`, `work_probe_runs` | Durée de l'étape 6, moins celle de l'OCR : la sonde et la capture d'écran |
+| `work_ocr_ms`, `work_ocr_runs` | Durée de l'OCR (`OcrOutcome.durationMs`, transmise par `ScreenshotOutcome.Checked.ocrMs`) |
+
+Une capture arrêtée avant l'étape 4 ne rapporte rien, et les valeurs nulles ne sont pas écrites. Ces
+durées sont du temps écoulé : elles majorent le temps de calcul du poste. Une panne du rappel ne change
+pas l'issue de la capture. La lecture des compteurs est décrite dans `docs/mesures/protocole-M10-01.md`.
+
 ## 7. Pause
 
 - État : `pausedUntil: Long?` dans les réglages (`null` = active, `Long.MAX_VALUE` = sans limite).

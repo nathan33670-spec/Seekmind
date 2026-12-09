@@ -497,8 +497,9 @@ exemple après une mise à jour de bibliothèque. La variante `offline` retire a
   nom de sa classe, car son message peut citer du texte capturé. `SmLog` écrit par `java.util.logging`,
   qu'Android redirige vers logcat : `core:common` reste en JVM pur et `android.util.Log` n'apparaît
   nulle part.
-- Le diagnostic local (`metric_daily`) compte par jour : captures stockées, rejets par motif, OCR
-  effectués ou sautés, fragments vectorisés, durées médianes. Il est consultable dans Réglages → Diagnostic
+- Le diagnostic local (`metric_daily`) compte par jour : captures stockées, rejets par motif, temps
+  de calcul cumulé par poste (arbre, sonde, OCR, embeddings) et nombre de passages, réveils par les
+  travaux planifiés (M10-01). `:app` écrit ces compteurs par `DailyMetrics`, au jour local. Il est consultable dans Réglages → Diagnostic
   et exportable en texte par un partage explicite de l'utilisateur.
 
 ## 12. Nommage
