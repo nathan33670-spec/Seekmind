@@ -36,7 +36,8 @@ open class SeekMindBaseApplication :
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder()
             .setWorkerFactory(
-                LazyWorkerFactory {
+                // Only the Hilt test application creates its graph after the start of the process.
+                LazyWorkerFactory(graphMayBeLate = this !is SeekMindApp) {
                     EntryPointAccessors.fromApplication(this, WorkerEntryPoint::class.java).workerFactory()
                 },
             )
