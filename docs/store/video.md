@@ -29,7 +29,12 @@ Une seule prise, sans coupe, sur l'écran d'un appareil réel. Durée visée : 9
    désinstaller d'abord : la vidéo doit montrer la **première exécution**.
 3. **Aucune donnée personnelle à l'écran** : pas de notification (mode Ne pas déranger), fond d'écran
    neutre, aucun compte ni nom visible. Seules la page web publique du plan 8 et la recherche de SeekMind
-   apparaissent : il n'y a pas d'autre donnée à préparer.
+   apparaissent : il n'y a pas d'autre donnée à préparer. En particulier :
+   - **Chrome sans compte connecté** (ni avatar, ni suggestions, ni onglets synchronisés) : un profil
+     sans compte suffit. L'article est ouvert dans un **onglet normal** : un onglet de navigation privée
+     est exclu par SeekMind, et le plan 9 ne trouverait rien ;
+   - **liste des services d'accessibilité neutre** : le plan 7 l'affiche, avec les autres applications
+     installées qui en déclarent un. Mieux vaut un téléphone où elle est courte.
 4. **Barre d'état propre** (facultatif) : le mode démo d'Android fige l'heure et la batterie.
 
    ```bash
@@ -54,14 +59,14 @@ Une seule prise, sans coupe, sur l'écran d'un appareil réel. Durée visée : 9
 | Plan | Durée | À l'écran | Geste |
 |---|---|---|---|
 | 1 | 5 s | Écran d'accueil du téléphone, icône SeekMind | Tap sur l'icône |
-| 2 | 10 s | Trois écrans de présentation | « Next », « Next », « Continue » ; laisser lire chaque écran |
+| 2 | 8 s | Trois écrans de présentation | « Next », « Next », « Continue » ; laisser lire chaque écran |
 | 3 | 30 s | Divulgation « SeekMind needs to read what is shown on your screen » | **Défilement lent jusqu'en bas**, en marquant une pause sur chaque rubrique : ce que SeekMind lit, pourquoi, ce que deviennent les données, ce qu'il écarte, aucune action à votre place |
 | 4 | 8 s | Boutons « No thanks » et « I agree » | Tap sur **« No thanks »** : l'écran de recherche s'ouvre en mode limité, avec le bandeau « Remembering is not turned on » |
-| 5 | 15 s | Bandeau « Turn on remembering » | Tap sur le bandeau : la divulgation se rouvre. Défilement rapide jusqu'en bas, puis **« I agree »** |
-| 6 | 8 s | « What do you want to remember? » | Laisser les familles proposées, montrer la mention sur les mots de passe et les banques, puis continuer |
-| 7 | 20 s | Écran « Turn on SeekMind », puis réglages d'accessibilité d'Android | « Open the settings » → « SeekMind — screen memory » → interrupteur → confirmation d'Android → retour : « Memorisation is on ». Répondre « Later » au verrouillage (le pack de langue n'est pas proposé sur un téléphone en anglais) |
-| 8 | 10 s | Chrome, article sur le phare d'Ar-Men | Ouvrir Chrome depuis les applications récentes, faire défiler l'article quelques secondes |
-| 9 | 15 s | SeekMind, champ « Search what you have seen » | Revenir dans SeekMind, taper « Ar-Men », montrer le résultat, puis tap sur le résultat et « Open the page » : Chrome rouvre l'article |
+| 5 | 12 s | Bandeau « Turn on remembering » | Tap sur le bandeau : la divulgation se rouvre. Défilement rapide jusqu'en bas, puis **« I agree »** |
+| 6 | 6 s | « What do you want to remember? » | Laisser les familles proposées, montrer la mention sur les mots de passe et les banques, puis continuer |
+| 7 | 18 s | Écran « Turn on SeekMind », puis réglages d'accessibilité d'Android | « Open the settings » → « SeekMind — screen memory » → interrupteur → confirmation d'Android → retour : « Memorisation is on ». Répondre « Later » au verrouillage (le pack de langue n'est pas proposé sur un téléphone en anglais) |
+| 8 | 12 s | Chrome, article sur le phare d'Ar-Men | Ouvrir Chrome depuis les applications récentes, faire défiler l'article quelques secondes, puis **le laisser immobile 3 s** : SeekMind mémorise un écran resté stable un instant |
+| 9 | 13 s | SeekMind, champ « Search what you have seen » | Revenir dans SeekMind, taper « Ar-Men », montrer le résultat, puis tap sur le résultat et « Open the page » : Chrome rouvre l'article |
 | 10 | 8 s | Réglages rapides | Descendre les réglages rapides, tap sur la tuile « Screen memory » : elle passe à « Paused » |
 
 ## 4. Sous-titres
@@ -98,7 +103,8 @@ Avant :
 
 - [ ] Téléphone en anglais, installation neuve depuis la piste interne, SeekMind jamais ouvert.
 - [ ] Ne pas déranger actif, aucune notification ni donnée personnelle visible, mode démo (facultatif).
-- [ ] Article sur le phare d'Ar-Men ouvert une fois dans Chrome, puis Chrome laissé en arrière-plan.
+- [ ] Chrome sans compte connecté ; article sur le phare d'Ar-Men ouvert une fois dans un onglet normal, puis Chrome laissé en arrière-plan.
+- [ ] Liste des services d'accessibilité courte et sans rien de personnel.
 - [ ] Tuile « Screen memory » présente dans les réglages rapides.
 - [ ] Batterie au-dessus de 50 %, luminosité fixe, rotation bloquée en portrait.
 
@@ -107,6 +113,7 @@ Pendant :
 - [ ] Une seule prise, sans coupe, du plan 1 au plan 10.
 - [ ] La divulgation défile assez lentement pour être lisible sur une pause de la vidéo.
 - [ ] Le refus (« No thanks ») et la réouverture par le bandeau sont visibles.
+- [ ] Au plan 8, l'article reste immobile 3 s avant le retour dans SeekMind.
 - [ ] La confirmation d'Android à l'activation du service est visible.
 
 Après :
