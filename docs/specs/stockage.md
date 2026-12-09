@@ -222,7 +222,9 @@ interface WipeService { suspend fun wipeEverything() }                        //
 ```
 
 Auxquels s'ajoutent `AppRuleStore`, `SecureProbeStore`, `MonetizationStore`, `SearchHistoryStore`,
-`MetricsStore` (un par table) et `SettingsRepository` (DataStore).
+`MetricsStore` (un par table) et `SettingsRepository` (DataStore). `MetricsStore.incrementAll` ajoute
+plusieurs compteurs d'un jour en une seule transaction : les compteurs d'une capture ou d'un lot
+d'embeddings ne coûtent qu'une écriture au journal (M10-01).
 
 Ces dépôts annexes lisent et écrivent des lignes ; les règles (plafonds de crédits, gratuité d'une
 requête répétée, familles) appartiennent aux moteurs qui les emploient. `MonetizationStore` porte le

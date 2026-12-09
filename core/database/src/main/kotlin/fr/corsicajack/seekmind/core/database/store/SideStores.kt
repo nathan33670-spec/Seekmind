@@ -100,6 +100,9 @@ interface SearchHistoryStore {
 interface MetricsStore {
     suspend fun increment(day: String, key: String, by: Long = 1)
 
+    /** Adds every counter of [counters] to [day], in a single transaction. */
+    suspend fun incrementAll(day: String, counters: Map<String, Long>)
+
     /** Counters of [day], by key. */
     suspend fun day(day: String): Map<String, Long>
 

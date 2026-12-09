@@ -32,8 +32,8 @@ class DailyMetrics @Inject constructor(private val database: Provider<DatabaseSt
         fun day(now: Long, zone: ZoneId): String = Instant.ofEpochMilli(now).atZone(zone).toLocalDate().toString()
 
         suspend fun add(metrics: MetricsStore, now: Long, zone: ZoneId, counters: Map<String, Long>) {
-            val day = day(now, zone)
-            counters.forEach { (key, value) -> if (value > 0) metrics.increment(day, key, value) }
+            // One transaction for all the counters of a capture or of a run (M10-01).
+            metrics.incrementAll(day(now, zone), counters.filterValues { it > 0 })
         }
     }
 }

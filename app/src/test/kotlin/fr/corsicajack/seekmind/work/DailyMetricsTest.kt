@@ -13,9 +13,15 @@ import org.junit.Test
 class DailyMetricsTest {
     private class Metrics : MetricsStore {
         val rows = mutableMapOf<Pair<String, String>, Long>()
+        var transactions = 0
 
         override suspend fun increment(day: String, key: String, by: Long) {
             rows.merge(day to key, by, Long::plus)
+        }
+
+        override suspend fun incrementAll(day: String, counters: Map<String, Long>) {
+            transactions++
+            counters.forEach { (key, by) -> increment(day, key, by) }
         }
 
         override suspend fun day(day: String): Map<String, Long> = emptyMap()
@@ -37,6 +43,15 @@ class DailyMetricsTest {
             DailyMetrics.add(metrics, now, paris, mapOf(DailyMetrics.WAKE_EMBEDDING to 1L))
         }
         assertThat(metrics.rows).containsExactly("2026-12-09" to DailyMetrics.WAKE_EMBEDDING, 2L)
+    }
+
+    @Test
+    fun `the counters of a capture are written in one transaction`() {
+        val metrics = Metrics()
+        val work = CaptureWork(treeMs = 4, treeRuns = 1, probeMs = 9, probeRuns = 1, ocrMs = 120, ocrRuns = 1)
+        runBlocking { DailyMetrics.add(metrics, 0, paris, work.counters()) }
+        assertThat(metrics.transactions).isEqualTo(1)
+        assertThat(metrics.rows).hasSize(6)
     }
 
     @Test
