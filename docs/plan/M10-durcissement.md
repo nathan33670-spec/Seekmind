@@ -90,11 +90,15 @@ protocole et l'outillage, puis corrige d'après les résultats.
 4. **SDK publicitaire** : étudier son exécution dans un processus dédié (activité d'annonce, composant
    d'initialisation et travaux d'arrière-plan du SDK), pour qu'il ne partage plus le processus du
    service d'accessibilité. Prototype, mesure de la stabilité, puis décision consignée par un ADR.
+5. Comparer le pic mémoire relevé aux seuils P90 que Google Play impose à partir du 15 février 2027
+   ([conformité §11](../05-conformite-play-store.md#11-exigences-techniques-de-google-play)). Si le pic
+   les dépasse, réduire la mémoire avant la publication, même sans isoler le moteur.
 
 **Critères d'acceptation**
 
 - [ ] Deux décisions argumentées et consignées (ADR ou rapport) : moteur d'embeddings, SDK publicitaire.
 - [ ] Si isolement : l'arrêt du processus du moteur n'interrompt pas le service de capture (test).
+- [ ] Pic mémoire mesuré sous les seuils P90 de Google Play, ou plan de réduction consigné.
 
 ---
 
