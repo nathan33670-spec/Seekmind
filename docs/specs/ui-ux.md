@@ -201,7 +201,7 @@ pas de `engine:monetization`.
 | Langues de recherche | Modèle actif ; packs disponibles (taille, état, progression du téléchargement) ; utiliser, supprimer ; import d'un fichier de pack ; avancement de la reconstruction de l'index |
 | Recherche | Historique : activer, effacer |
 | Activation | Solde ou licence ; coller un code ; retirer l'activation ; « Confidentialité des publicités » lorsque la réglementation l'exige (variante `ads`) |
-| Diagnostic | Compteurs du jour et des 7 derniers jours (captures, rejets par motif, OCR, vecteurs en attente) ; « Partager le diagnostic » (texte sans contenu) |
+| Diagnostic | Compteurs du jour et des 7 derniers jours (captures, rejets par motif, temps de calcul par poste, réveils en arrière-plan, vecteurs en attente) ; « Partager le diagnostic » (texte sans contenu) |
 | À propos | Version ; politique de confidentialité (ouvre le navigateur) ; licences tierces |
 
 « Tout effacer » demande de saisir le mot « EFFACER », puis ferme l'application sur l'écran d'accueil.
@@ -229,7 +229,10 @@ Implémentation (M6-06) : `feature:settings`, une section et un ViewModel par ru
   - hors Google Play, un fichier `.smpack` est choisi dans le sélecteur de documents.
 - `DiagnosticSettingsViewModel` : il lit les compteurs de `metric_daily`. Seules les clés faites de
   minuscules, de chiffres et de soulignés sont gardées. Le texte partagé, par `ACTION_SEND` à la demande
-  de l'utilisateur, se compose de la version, du niveau d'Android, puis de lignes `clé=nombre`.
+  de l'utilisateur, se compose de la version, du niveau d'Android, puis de lignes `clé=nombre`. L'écran
+  montre en plus, quand ils ne sont pas nuls, le temps de calcul cumulé par poste (lecture de l'écran,
+  contrôle des fenêtres protégées, reconnaissance du texte, recherche par le sens), en secondes, et le
+  nombre de réveils en arrière-plan ([capture §6.2](capture.md), [indexation §7](indexation.md)).
 - À propos : l'URL de la politique de confidentialité est un paramètre de build (`seekmind.privacyPolicyUrl`).
   Les licences tierces sont dans `app/src/main/res/raw/third_party_licences.txt`.
 - La liste des applications est une destination à part (`AppsSettingsRoute`).

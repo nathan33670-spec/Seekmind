@@ -134,4 +134,14 @@ class SideStoresTest {
         assertThat(metrics.deleteBefore("2026-11-12")).isEqualTo(1)
         assertThat(metrics.range("2026-01-01", "2026-12-31").keys).containsExactly("2026-11-12")
     }
+
+    @Test
+    fun metricsIncrementAllAddsEveryCounterOfTheDay() = runBlocking<Unit> {
+        val metrics = handle.metrics
+        metrics.increment("2026-12-09", "work_ocr_ms", by = 100)
+        metrics.incrementAll("2026-12-09", mapOf("work_ocr_ms" to 20L, "work_ocr_runs" to 1L, "wake_embedding" to 1L))
+        metrics.incrementAll("2026-12-09", emptyMap())
+        assertThat(metrics.day("2026-12-09"))
+            .containsExactly("work_ocr_ms", 120L, "work_ocr_runs", 1L, "wake_embedding", 1L)
+    }
 }

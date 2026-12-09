@@ -16,6 +16,7 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import fr.corsicajack.seekmind.core.common.SmLog
 import java.util.concurrent.TimeUnit
+import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * Runs the embedding batches (docs/specs/indexation.md §7). Built by the worker factory of :app, which
@@ -29,6 +30,8 @@ class EmbeddingWorker(
     params: WorkerParameters,
     private val runner: () -> EmbeddingBatchRunner?,
     private val pendingCount: suspend () -> Int,
+    /** Diagnostics only: the report of each run (ticket M10-01), counters and durations. */
+    private val reported: suspend (BatchReport) -> Unit = {},
 ) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         // An unavailable database is the interface's business: nothing to embed.
@@ -45,6 +48,14 @@ class EmbeddingWorker(
             "duration_ms" to report.durationMs,
             "median_ms_per_chunk" to report.medianMsPerChunk,
         )
+        try {
+            reported(report)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // A diagnostic never fails the work.
+            SmLog.w(TAG, "report_failed", e)
+        }
         if (report.reason == StopReason.MODEL_UNAVAILABLE) return Result.retry()
         if (tags.contains(EmbeddingScheduler.CHARGING) && EmbeddingScheduler.planAgain(report.reason, pendingCount())) {
             EmbeddingScheduler.scheduleCharging(WorkManager.getInstance(applicationContext), after = true)

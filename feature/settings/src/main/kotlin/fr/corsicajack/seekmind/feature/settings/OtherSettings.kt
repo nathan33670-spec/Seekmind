@@ -97,8 +97,20 @@ private fun countersLabel(counters: Counters): String {
     counters.dropped.forEach { (reason, count) ->
         lines += stringResource(R.string.settings_diagnostic_dropped, dropLabel(reason), count)
     }
+    if (counters.hasWork) {
+        lines += stringResource(
+            R.string.settings_diagnostic_work,
+            seconds(counters.treeMs),
+            seconds(counters.probeMs),
+            seconds(counters.ocrMs),
+            seconds(counters.embeddingMs),
+        )
+    }
+    if (counters.wakes > 0) lines += stringResource(R.string.settings_diagnostic_wakes, counters.wakes)
     return lines.joinToString("\n")
 }
+
+private fun seconds(ms: Long): Float = ms / 1_000f
 
 @Composable
 private fun dropLabel(reason: DropReason): String = stringResource(
@@ -162,7 +174,15 @@ private fun DiagnosticSettingsSectionPreview() {
     SeekMindTheme(dynamicColor = false) {
         DiagnosticSettingsSection(
             state = DiagnosticUiState(
-                today = Counters.of(mapOf("capture_stored" to 12, "capture_dropped_password_field" to 2)),
+                today = Counters.of(
+                    mapOf(
+                        "capture_stored" to 12,
+                        "capture_dropped_password_field" to 2,
+                        "work_tree_ms" to 4_200,
+                        "work_ocr_ms" to 31_000,
+                        "wake_embedding" to 9,
+                    ),
+                ),
                 lastWeek = Counters.of(mapOf("capture_stored" to 80)),
                 pendingFragments = 3,
             ),

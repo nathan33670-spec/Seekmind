@@ -101,6 +101,30 @@ class OtherSettingsViewModelsTest {
         assertThat(report).contains("capture_stored=5")
     }
 
+    @Test
+    fun `the work by stage and the wake-ups are read from their counters`() {
+        val counters = Counters.of(
+            mapOf(
+                "work_tree_ms" to 1_200L,
+                "work_probe_ms" to 300L,
+                "work_ocr_ms" to 9_000L,
+                "work_embedding_ms" to 40_000L,
+                "work_ocr_runs" to 12L,
+                "wake_embedding" to 30L,
+                "wake_maintenance" to 1L,
+                "wake_other_work" to 2L,
+            ),
+        )
+        assertThat(counters.hasWork).isTrue()
+        assertThat(listOf(counters.treeMs, counters.probeMs, counters.ocrMs, counters.embeddingMs))
+            .containsExactly(1_200L, 300L, 9_000L, 40_000L).inOrder()
+        assertThat(counters.wakes).isEqualTo(33)
+        val report = DiagnosticSettingsViewModel.report(DiagnosticUiState(counters, counters, 0), "0.1.0", 34)
+        assertThat(report).contains("work_ocr_ms=9000")
+        assertThat(report).contains("wake_other_work=2")
+        assertThat(Counters.of(mapOf("capture_stored" to 3L)).hasWork).isFalse()
+    }
+
     private companion object {
         val TODAY: LocalDate = LocalDate.of(2026, 11, 21)
     }

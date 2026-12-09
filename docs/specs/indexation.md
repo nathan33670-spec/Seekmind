@@ -182,6 +182,15 @@ libérer le moteur
   par mots-clés). Échec de chargement du modèle : `Result.retry()` avec temporisation exponentielle.
 - Le travail rend `Result.success()` même s'il reste des fragments : la prochaine période reprend.
 - Compteurs de diagnostic : fragments vectorisés, durée médiane par fragment, arrêts par motif.
+  `EmbeddingWorker` passe le `BatchReport` de chaque passage au rappel `reported` ; `:app` en écrit dans
+  `metric_daily` la durée (`work_embedding_ms`) et les fragments vectorisés (`work_embedding_chunks`).
+  La fabrique de travaux de `:app` compte chaque passage d'un travail planifié comme un réveil du
+  processus : `wake_embedding`, `wake_maintenance`, et `wake_other_work` pour un travail d'une
+  bibliothèque, construit par la fabrique par défaut de WorkManager (M10-01).
+  WorkManager est configuré avec `LazyWorkerFactory`, qui ne lit la fabrique du graphe Hilt qu'à la
+  construction d'un travail : dans l'application de test Hilt, un travail planifié par un processus
+  antérieur peut démarrer le service de tâches de WorkManager avant que la règle de test crée le graphe.
+  Le travail est alors décliné, sans arrêter le processus.
 
 Implémentation (M4-05), paquet `fr.corsicajack.seekmind.engine.index.embedding` :
 

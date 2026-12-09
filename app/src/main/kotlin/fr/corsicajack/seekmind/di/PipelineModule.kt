@@ -46,8 +46,7 @@ import fr.corsicajack.seekmind.engine.privacy.apps.AndroidPackageFacts
 import fr.corsicajack.seekmind.engine.privacy.apps.AppFamilies
 import fr.corsicajack.seekmind.engine.privacy.apps.FamilyLists
 import fr.corsicajack.seekmind.engine.privacy.apps.SensitiveApps
-import java.time.Instant
-import java.time.ZoneId
+import fr.corsicajack.seekmind.work.DailyMetrics
 import javax.inject.Provider
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
@@ -131,9 +130,9 @@ object PipelineModule {
         privacy: PrivacyGate,
         browsers: BrowserProfiles,
         sink: CaptureSink,
-        database: Provider<DatabaseState>,
         status: CaptureStatusRepository,
         screenshot: ScreenshotStep,
+        metrics: DailyMetrics,
     ): CapturePipeline {
         val urls = UrlExtractor(browsers)
         val tracker = UrlTracker(config, clock)
@@ -161,13 +160,10 @@ object PipelineModule {
             },
             simHash = SimHash::of,
             sink = sink,
+            work = { metrics.add(it.counters()) },
         ) { event ->
             if (event is PipelineEvent.Stored) status.onCaptureStored(clock.nowMillis())
-            val day = Instant.ofEpochMilli(clock.nowMillis()).atZone(ZoneId.systemDefault()).toLocalDate()
-            (database.get() as? DatabaseState.Ready)?.database?.metrics?.increment(
-                day.toString(),
-                CapturePipeline.metricKey(event),
-            )
+            metrics.add(mapOf(CapturePipeline.metricKey(event) to 1L))
         }
     }
 

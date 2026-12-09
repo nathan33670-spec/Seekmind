@@ -25,9 +25,27 @@ data class Counters(val values: Map<String, Long>) {
         get() = DropReason.entries.mapNotNull { reason -> values[dropKey(reason)]?.let { reason to it } }
             .sortedByDescending { it.second }
 
+    /** Elapsed milliseconds by stage (ticket M10-01): tree reading, probe, OCR, embedding batches. */
+    val treeMs: Long get() = values[TREE_MS] ?: 0
+    val probeMs: Long get() = values[PROBE_MS] ?: 0
+    val ocrMs: Long get() = values[OCR_MS] ?: 0
+    val embeddingMs: Long get() = values[EMBEDDING_MS] ?: 0
+
+    /** Runs of the background workers, of any kind. */
+    val wakes: Long get() = values.filterKeys { it.startsWith(WAKE_PREFIX) }.values.sum()
+
+    val hasWork: Boolean get() = treeMs + probeMs + ocrMs + embeddingMs > 0
+
     companion object {
         const val STORED = "capture_stored"
         const val DEDUPLICATED = "capture_deduplicated"
+
+        /** The keys written by the capture pipeline (CaptureWork) and the worker factory of :app (DailyMetrics). */
+        const val TREE_MS = "work_tree_ms"
+        const val PROBE_MS = "work_probe_ms"
+        const val OCR_MS = "work_ocr_ms"
+        const val EMBEDDING_MS = "work_embedding_ms"
+        const val WAKE_PREFIX = "wake_"
         private val KEY = Regex("^[a-z0-9_]{1,64}$")
 
         fun dropKey(reason: DropReason) = "capture_dropped_${reason.name.lowercase()}"
