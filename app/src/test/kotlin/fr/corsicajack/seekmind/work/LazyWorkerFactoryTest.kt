@@ -18,7 +18,7 @@ class LazyWorkerFactoryTest {
 
     @Test
     fun `building the factory does not read the graph`() {
-        LazyWorkerFactory {
+        LazyWorkerFactory(graphMayBeLate = true) {
             lookups++
             error("The component was not created.")
         }
@@ -27,8 +27,15 @@ class LazyWorkerFactoryTest {
 
     @Test
     fun `a worker asked for before the graph exists is declined, never thrown`() {
-        val factory = LazyWorkerFactory { error("The component was not created.") }
+        val factory = LazyWorkerFactory(graphMayBeLate = true) { error("The component was not created.") }
         assertThat(factory.createWorker(CONTEXT, "any.Worker", PARAMS)).isNull()
+    }
+
+    @Test
+    fun `in the application, a graph that cannot be read is thrown, not hidden`() {
+        val factory = LazyWorkerFactory(graphMayBeLate = false) { error("broken graph") }
+        val thrown = runCatching { factory.createWorker(CONTEXT, "any.Worker", PARAMS) }.exceptionOrNull()
+        assertThat(thrown).isInstanceOf(IllegalStateException::class.java)
     }
 
     @Test
@@ -44,7 +51,7 @@ class LazyWorkerFactoryTest {
                 return null
             }
         }
-        val factory = LazyWorkerFactory {
+        val factory = LazyWorkerFactory(graphMayBeLate = true) {
             lookups++
             graph
         }

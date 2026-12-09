@@ -190,7 +190,10 @@ libérer le moteur
   WorkManager est configuré avec `LazyWorkerFactory`, qui ne lit la fabrique du graphe Hilt qu'à la
   construction d'un travail : dans l'application de test Hilt, un travail planifié par un processus
   antérieur peut démarrer le service de tâches de WorkManager avant que la règle de test crée le graphe.
-  Le travail est alors décliné, sans arrêter le processus.
+  Dans cette application de test seulement, le travail est alors décliné, sans arrêter le processus :
+  l'exécution échoue, un travail périodique reprend à sa période suivante, un travail unique attend sa
+  prochaine planification. Dans l'application, un graphe illisible est une vraie panne : l'exception
+  n'est pas masquée.
 
 Implémentation (M4-05), paquet `fr.corsicajack.seekmind.engine.index.embedding` :
 
