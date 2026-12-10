@@ -262,12 +262,15 @@ Durée visée : 90 à 120 secondes. Hébergement : lien YouTube non répertorié
 
 ## 11. Exigences techniques de Google Play
 
-Annoncées par Google Play le 9 décembre 2026. Elles s'appliquent à partir du **15 février 2027**. Une
+Source : « Developer Update » de Google Play reçu par courriel par le porteur le 9 décembre 2026. Il renvoie
+à la page des annonces du Developer Program et à la documentation des « Product Requirements » de la
+Play Console, où figurent les seuils chiffrés. Relire ces pages au moment de M10-02 et le jour de la
+soumission. Les exigences s'appliquent à partir du **15 février 2027**. Une
 application qui ne les respecte pas peut voir sa visibilité réduite, ses mises à jour limitées ou ses
 nouvelles installations suspendues.
 
 | Exigence | Règle | Situation de SeekMind |
 |---|---|---|
 | Mémoire | Au 90e centile (P90), la mémoire anonyme (RSS anonyme et swap) et la mémoire des bitmaps restent sous les seuils documentés par Google, sur téléphone et tablette. Contrôle : vue d'ensemble d'Android vitals dans la Play Console. | **Concernée.** Le pic vient du calcul des embeddings (ENF-MEM-02 : 400 Mo au plus). Les captures d'écran sont recyclées aussitôt après l'OCR (INV-03), donc la mémoire des bitmaps reste brève. Mesure pendant la campagne M10-01, décision dans M10-02, puis suivi dans Android vitals après la mise en ligne. |
-| Code DEX | Au-delà de 10 Mo de DEX pour une application, au moins 25 % d'optimisation, de réduction et d'obscurcissement. | **Non concernée à ce jour.** R8 est actif en release. Après R8, `classes.dex` pèse 8,1 Mo pour la variante `ads` et 4,6 Mo pour la variante `offline` (mesure du 9 décembre 2026). À revérifier sur chaque AAB, puisque le SDK publicitaire peut grossir. |
+| Code DEX | Au-delà de 10 Mo de DEX pour une application, au moins 25 % d'optimisation, de réduction et d'obscurcissement. | **Non concernée à ce jour.** R8 est actif en release. Après R8, le DEX pèse au total 8,1 Mo pour la variante `ads` et 4,6 Mo pour la variante `offline` : un seul `classes.dex` par APK, somme de tous les `classes*.dex`. Mesure faite sur les APK release le 9 décembre 2026 ; celle qui fait foi se fait sur l'AAB, dans l'explorateur d'app bundles. À revérifier sur chaque AAB, puisque le SDK publicitaire peut grossir. |
 | Comportement trompeur | Les sceaux d'État figurent désormais parmi les exemples interdits. | **Non concernée.** L'application, sa fiche et ses visuels n'en utilisent aucun. |
